@@ -6,11 +6,17 @@ Please quote two assembled engineering samples, including the minimum bare PCB l
 
 - A1-PCB.zip contains the six copper layers, two masks, two legends, top paste, routed outline and separate PTH / NPTH drills.
 - BOM.csv contains 40 lines. CPL.csv contains 98 placements, millimetres, absolute Gerber frame with positive Y up. Use the solder-paste layer as a population cross-check. Do not populate J1, J2, J4, J6 or the 20 bare backside test pads. Include J3 shell stakes in the process review.
-- Keep the 65 × 55 mm finished outline, FR-4 1.6 mm, ENIG, green solder mask, white legends and lead-free assembly. Add temporary rails and tooling for Standard PCBA. Do not put tabs under the overhanging radio module or USB shell.
+- Keep the 65 × 55 mm finished outline, FR-4 1.6 mm, ENIG, green solder mask, white legends and lead-free assembly. Please design a routed carrier of at least 70 × 70 mm including temporary rails, fiducials and tooling holes for Standard PCBA. Do not put tabs under the overhanging radio module or USB shell.
 
 ## Sourcing
 
 Please confirm the listed JLCPCB inventory for two assemblies plus attrition, including Q2 C5290311 and R53 C2073455. Flag any shortages or special handling before ordering. Do not substitute, bridge or omit components.
+
+## Assembly review required
+
+The [Standard process](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) lists 0.35 mm IC pitch and 0.30 mm BGA pitch. [Q2 C5290311](https://jlcpcb.com/partdetail/C5290311) is listed for assembly. Its CSP has 0.325 mm minimum terminal pitch. Please confirm the applicable placement process and stencil for the exact Gerbers. Do not assume BGA capability applies to these oblong lands.
+
+Please review the four footprints in DFM.txt against the [general 0.25 × 0.25 mm SMD pad guidance](https://jlcpcb.com/capabilities/Capabilities). U7 includes joined 0.125 mm extensions on pins 9 and 10. Review the merged lands. The [spacing recommendations](https://jlcpcb.com/help/article/minimum-spacing-for-smd-components) use component extremities. DFM.txt flags nearby rectangular pad bounds using 1 mm as a conservative QFN proxy. Check actual component clearance and rework access, especially C11/U7 and Q2/R53. Confirm X-ray inspection for U1 and U3.
 
 ## DFM questions
 

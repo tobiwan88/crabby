@@ -8,9 +8,9 @@ Open [crabby.kicad_pro](crabby.kicad_pro) in KiCad 10 with both local library ta
 
 Use the A1-BENCH package for two assembled engineering samples for simulator and electronic-load tests. Battery approval, measured peak current and thermal results come after assembly. No live pack is needed for this build.
 
-Before paying, obtain the following from the assembler.
+Follow the [JLCPCB DFM checklist](JLCPCB.md). Before paying, obtain the following from the assembler.
 
-1. Confirm the six-layer build, capped via-in-pad process, solder mask and stencil. U3 reaches the [published 0.15 mm spacing](https://jlcpcb.com/capabilities/pcb-capabilities). Review the 0.20 mm wide U4 lands, 0.225 mm sections of U5 and 0.24 mm U7 lands against the general 0.25 mm pad guidance. Evaluate the merged copper for composite pads. Keep the TI land patterns unless a reviewed alternative is agreed.
+1. Confirm the six-layer build, capped via-in-pad process, solder mask and stencil. U3 reaches the [published 0.15 mm spacing](https://jlcpcb.com/capabilities/pcb-capabilities). Review Q2 CSP pitch of 0.325 mm and 0.175 mm source lands, the 0.20 mm wide U4 lands, 0.225 mm sections of U5 and 0.24 mm U7 lands against the general 0.25 mm pad guidance. Evaluate the merged copper for composite pads. Keep the TI land patterns unless a reviewed alternative is agreed.
 2. Have the assembler add [temporary process rails](https://jlcpcb.com/help/article/common-pcba-after-sales-issues-and-faq) for Standard assembly. Keep the finished outline at 65 × 55 mm and the ESP antenna overhang and USB edge clear. Confirm the USB shell stakes and slots.
 3. Confirm stock and price for all 98 placements, review rotations and polarity in the assembly preview, and check inspection coverage for hidden joints. No unreviewed substitutions. J1 and J2 are optional after bring-up. Hardwire J4 and J6 using the [fixture BOM](bench-bom.csv).
 
@@ -24,7 +24,7 @@ The board files show the reference connector bodies. For this bench build, omit 
 - J1 left and J2 right follow robot coordinates. Pin 1 is ground. Each triplet goes from the outside edge toward the center in GND, 5 V, signal order. From the front edge, rows 1–9 are front, middle and rear legs, each coxa, femur, tibia. Rows 10–11 are yaw and pitch. Keep PWM_OE high until initialized. The servo supply can be live with outputs disabled.
 - J4 pin 1 P− (CELL_NEG), pin 2 P+ (VBAT). Accept only a protected 4.20 V maximum single cell. J6 pins 1–2 accept a dry maintained contact, closed for RUN. Pins 3–4 take a cell-bonded 10 kΩ 103AT-2 NTC and ground. Mechanically key the harness before field use.
 - RUN pulls U4 TS low through Q1 to inhibit charging. U8 supervises the cell at 3.08 V nominal with 200 ms nominal release delay. U7 switches battery power and gates U5 via PG. Recovery after sag can restart the system automatically. U8 is neither a latch nor pack protection.
-- With RUN open, J3 supplies U4 from 5 V USB. Floating ISET2 selects the 100 mA input limit. R36 sets approximately 106 mA before limiting. At 92 mA, 750 mAh takes at least 8.15 h before taper and losses. Check termination, timer and actual USB current. USB alone is not a servo supply.
+- With RUN open, J3 supplies U4 from 5 V USB. Floating ISET2 selects the 100 mA input limit. R36 sets approximately 106 mA before limiting. At 92 mA, 2000 mAh takes at least 21.74 h before taper and losses. The nominal 10 h timer can run at half speed during USB current limiting (TI §8.4.10). A full charge from empty cannot be assumed. Check termination, timer and actual USB current. USB alone is not a servo supply.
 
 ## Protection and rear debug access
 
@@ -58,9 +58,7 @@ The steady-state sensitivity study uses datasheet reference boards rather than a
 
 ## Battery and charge limits
 
-The [MyLipo 750 mAh 25C](https://www.kjk-modellbau.de/akkus-ladetechnik-zubehoer/lipo/mylipo/16864/lipo-3-7v/750mah-25c-bec-stecker) is a size and current candidate. The CAD reserves its nominal 44 × 24 × 10 mm envelope. Check swelling, insulation and strain relief with a sample. The BEC lead and protection are unqualified. Do not use a BEC adapter for high load.
-
-Request an insulated, protected assembly with a dedicated keyed 1S termination, rated leads, pack-mounted NTC and documented temperature limits. Require overcharge, overdischarge, short and overload protection at the cell. The [DAOKAI 18581](https://www.akkuline.de/1s-pcb-schutzelektronik-6mos-bms-12a-pcb-pcm-18581) is a candidate for pack supplier review. A 38 × 11 × 5 mm allowance above the guard clears the legacy CAD. Keep unprotected conductors confined to the pack. Confirm trip thresholds, delay, resistance, continuous current and temperature rise. The listing's 12 A name alone is insufficient.
+The [protected 103450 candidate](https://www.aliexpress.com/item/1005008820542535.html) is specified for fit studies as 50 × 34 × 10 mm, 3.7 V, 2000 mAh. Verify dimensions, swelling allowance, mass, PH2 lead polarity and current rating, PCM limits, actual capacity and permitted charge conditions with the supplier and sample. The PH2 lead is unqualified at the modeled peak current. No pack is included in A1-BENCH. Retain the captive simulator leads and existing charger configuration for these samples.
 
 The [BQ24040](https://www.ti.com/lit/ds/symlink/bq24040.pdf) can still charge at reduced voltage above 45 °C. Its standard hot cutoff is around 60 °C. R38 suppresses timer-disable mode on an open sensor and shifts the cold threshold. Require an independent temperature cutoff if the supplier limits are tighter. Verify both extremes with tolerance, sensor short/open, intermittent J6 contact, switch bounce and USB insertion before connecting a cell. No charging at an unverified temperature.
 
@@ -87,6 +85,7 @@ Run from this directory with KiCad 10 CLI and the repository review environment 
 ```sh
 python3 verify.py
 python3 ../../track-b-sim/power_1s.py
+python3 jlc_stock.py
 python3 quote.py
 ```
 

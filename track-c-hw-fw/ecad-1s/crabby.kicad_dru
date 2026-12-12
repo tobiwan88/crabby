@@ -4,3 +4,12 @@
 (rule "U3 LGA pad pairs"
     (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Reference == 'U3' && B.Reference == 'U3'")
     (constraint clearance (min 0.15mm)))
+
+# JLCPCB multilayer FR4, 1 oz. Vias use the separate project via rules.
+(rule "JLCPCB plated component hole ring"
+    (condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+    (constraint annular_width (min 0.20mm)))
+(rule "JLCPCB inner PTH drill to unrelated copper"
+    (layer inner)
+    (condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+    (constraint hole_clearance (min 0.30mm)))

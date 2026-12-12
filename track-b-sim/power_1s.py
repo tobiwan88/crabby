@@ -72,14 +72,13 @@ if __name__ == '__main__':
                 values = ' '.join(f'{v:7.2f}' if v is not None else '      -' for v in numbers)
                 print(f'{cell:.1f} {resistance:5} {count:5} {values}  {result}')
     # Rpath above already includes the protection path. Do not add this twice.
-    # Typical and max source-to-source resistance per pair, divided by two.
-    print('Protection sensitivity, 25 C device resistance plus assumed 2 mOhm copper')
-    for count in (3, 6):
+    print('Q2 at 25 C, R53 at +1%, assumed 5.5 mOhm copper')
+    for count in (1, 3, 6):
         current = pulse(3.7, .05, count)[2]
-        for pair in (10.9, 13.0, 17.5, 23.0):
-            mv = current*(pair/2 + 2)
-            print(f'{count} starts, {pair} mOhm per pair, {mv:.1f} mV, '
-                  f'{current**2*pair/2000:.2f} W combined FET loss, '
+        for rss in (2.80, 3.95, 6.10):  # 3.1 V typical/max, 2.5 V max
+            mv = current*(rss + 5.05 + 5.5)
+            print(f'{count} starts, Q2 {rss} mOhm, {mv:.1f} mV, '
+                  f'{current**2*rss/1000:.2f} W Q2 loss, '
                   f'{"possible OCD" if mv >= 85 else "below 85 mV"}')
     # TI TPS61288 first-order CCM approximation at the design test point.
     ratio = 3.2/VOUT

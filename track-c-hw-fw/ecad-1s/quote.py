@@ -85,8 +85,11 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
                                     for mpn, refs, _, code in bom}
     assert sum(int(r['Required_two_boards_before_attrition']) for r in inventory) == 196
     for r in inventory:
-        if int(r['JLC_overseas_stock_snapshot']) < int(r['Required_two_boards_before_attrition']):
-            print('Source separately before assembly:',r['MPN'],r['References'])
+        if r['SMT_service'] not in {'Standard Only', 'Economic and Standard'}:
+            raise ValueError(f"Standard PCBA eligibility unconfirmed for {r['MPN']}")
+        if (r['Status'] != 'InStock' or
+                int(r['JLC_overseas_stock_snapshot']) < int(r['Required_two_boards_before_attrition'])):
+            raise ValueError(f"Review JLCPCB shortage for {r['MPN']} before quoting the fitted BOM")
     for filename in ['availability.csv','JLCPCB.md']:
         shutil.copy(here/filename,out)
     shutil.copy(here/'BUILD.md',out/'READ-FIRST.md')
@@ -94,8 +97,11 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
     shutil.copy(here/'pinout.csv',out)
     shutil.copy(here/'testpoints.csv',out)
     bundled = '/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3'
-    run(os.environ.get('KICAD_PYTHON',bundled if Path(bundled).exists() else sys.executable),
-        'probe.py',out/'probe.svg')
+    native = os.environ.get('KICAD_PYTHON',bundled if Path(bundled).exists() else sys.executable)
+    run(native, 'probe.py', out/'probe.svg')
+    report = subprocess.check_output([native, here/'jlc_dfm.py'], text=True)
+    (out/'DFM.txt').write_text(report)
+    print(report)
     with (out/'power.txt').open('w') as stream:
         subprocess.run([sys.executable,repo/'track-b-sim/power_1s.py'],stdout=stream,check=True)
     (out/'SHA256SUMS').write_text(''.join(
