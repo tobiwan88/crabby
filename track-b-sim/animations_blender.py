@@ -20,6 +20,8 @@ from mathutils import Euler, Matrix, Vector
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 opt = lambda k, d=None: args[args.index(k) + 1] if k in args else d
 SHOT = opt("--shot", "dance")
+VERT = "--vertical" in args  # 1080x1920 for Reels
+TAG = SHOT + ("_v" if VERT else "")
 SAMPLES = int(opt("--samples", 24))
 SCALE = float(opt("--scale", 1.0))  # resolution scale, 1.0 = 1920x1080
 LIMIT = int(opt("--limit", 0))
@@ -74,7 +76,11 @@ SHOTS = {
     "crab": dict(clip="crab_left_tripod", frames=120, stage="canvas", follow=True, motion_blur=True,
                  cam=lambda u, t, c: dict(az=-0.55 - 1.25 * (1 - ease(t / 0.8)), el=0.24, dist=640, tz=46),
                  face=lambda t: ("happy", False)),
-    "dance": dict(clip="dance", frames=240, stage="energy", follow=True, cam=lambda u, t, c: dance_cam(c), face=None),
+    "dance": dict(clip="dance", frames=240, stage="energy", follow=True, cam=lambda u, t, c: dance_cam(c), face=None, vmul=0.72),
+    "heart": dict(clip=None, frames=30, stage="canvas", lens=85, macro=True, hearts=[0.05],
+                  cam=lambda u, t, c: dict(az=-0.12 + 0.08 * u, el=0.04, dist=255 - 12 * u, tz=60), face=lambda t: ("heart", False)),
+    "winkclose": dict(clip=None, frames=30, stage="canvas", lens=70, sparkles=[0.15],
+                      cam=lambda u, t, c: dict(az=-0.22 + 0.06 * u, el=0.1, dist=310 - 16 * u, tz=60), face=lambda t: ("wink", False)),
     "rl": dict(clip="walk_forward_tripod", frames=120, stage="canvas", follow=True,
                cam=lambda u, t, c: dict(az=-0.5, el=0.26, dist=660, tz=34), face=lambda t: ("open", blinks(t, 2.4))),
     "wink": dict(clip=None, frames=60, stage="canvas", lens=70,
@@ -450,6 +456,9 @@ target = empty("camtarget")
 b.ops.object.camera_add()
 cam = scene.camera = b.context.object
 cam.data.lens = shot.get("lens", 50)
+cam.data.sensor_fit = "HORIZONTAL"  # same horizontal field in 16:9 and 9:16
+scene.render.resolution_x, scene.render.resolution_y = (1080, 1920) if VERT else (1920, 1080)
+scene.render.resolution_percentage = 100
 cam.data.clip_start, cam.data.clip_end = 5, 8000
 cam.data.dof.use_dof = True
 cam.data.dof.focus_object = target
@@ -467,6 +476,8 @@ for rf in frame_of:
         p = Vector((bp.x, bp.y, 0.0))
     smooth = p if smooth is None else smooth.lerp(p, 0.18)
     cs = shot["cam"](u, t, dict(beat=beat_of(rf), t=t))
+    if VERT:
+        cs["dist"] *= shot.get("vmul", 1.0)
     tgt = Vector((0, -42, cs["tz"])) if shot.get("macro") else smooth + Vector((0, 0, cs["tz"]))
     ce, se = math.cos(cs["el"]), math.sin(cs["el"])
     key(target, rf, location=tgt)
@@ -494,7 +505,7 @@ for rf in frame_of:
 if shot.get("explode"):
     anchors = {}
 (OUT / "frames").mkdir(exist_ok=True)
-(OUT / "frames" / f"{SHOT}_shadow.json").write_text(json.dumps(anchors))
+(OUT / "frames" / f"{TAG}_shadow.json").write_text(json.dumps(anchors))
 
 # ---------------------------------------------------------------- render ---
 scene.render.engine = "BLENDER_EEVEE"
@@ -506,7 +517,7 @@ if shot.get("motion_blur"):
         for holder in (scene.render, scene.eevee):
             if hasattr(holder, attr):
                 setattr(holder, attr, val)
-scene.render.resolution_x, scene.render.resolution_y = int(1920 * SCALE), int(1080 * SCALE)
+scene.render.resolution_percentage = int(100 * SCALE)
 scene.view_settings.view_transform = "Standard"
 scene.view_settings.exposure = 0.0
 scene.render.image_settings.file_format = "PNG"
@@ -517,7 +528,7 @@ if STILL:
     scene.render.filepath = STILL
     b.ops.render.render(write_still=True)
 else:
-    folder = OUT / "frames" / SHOT
+    folder = OUT / "frames" / TAG
     folder.mkdir(parents=True, exist_ok=True)
     scene.render.filepath = str(folder / "f_")
     b.ops.render.render(animation=True)

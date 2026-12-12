@@ -10,6 +10,8 @@ import sys
 import tempfile
 import zipfile
 
+from jlc_placement import placement
+
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
 dest = repo / '.artifacts/ecad/A2-review'
@@ -57,6 +59,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
     paste, = fab.glob('*.gtp')
     stock = {r['code']: r['MPN'] for r in rows(repo/'docs/parts.csv')}
     fitted, manual, bom = set(), [], []
+    codes = {}
     for group in rows(here/'bom.csv'):
         refs = group['Ref'].split()
         code = group['LCSC']
@@ -65,6 +68,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
             continue
         assert len(refs) == int(group['Qty']) and not fitted.intersection(refs)
         fitted.update(refs)
+        codes.update(dict.fromkeys(refs, code))
         bom.append([stock[code],','.join(refs),group['Footprint'].split(':')[1],code])
     assert {r[0] for r in manual} == {'J1','J2','J4','J6'}
     assert len(fitted) == 92 and fitted == set(re.findall(r'%TO\.C,([^*]+)',paste.read_text()))
@@ -83,6 +87,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         assert abs(x-float(expected['X_from_left_mm'])) < .001, ref
         assert abs(y-float(expected['Y_from_front_mm'])) < .001, ref
         assert (angle-float(expected['Rotation_deg'])) % 360 == 0, ref
+        x, y, angle = placement(ref, codes[ref], x, y, angle)
         cpl.append([ref,f'{x:.4f}',f'{y:.4f}',f'{angle%360:g}','Top'])
     assert len(cpl)==len(fitted) and {r[0] for r in cpl}==fitted
     write(files/'BOM.csv',['Comment','Designator','Footprint','LCSC Part #'],bom)
@@ -127,6 +132,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
     shutil.copy(here/'testpoints.csv',out)
     bundled = '/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3'
     native = os.environ.get('KICAD_PYTHON',bundled if Path(bundled).exists() else sys.executable)
+    run(native, 'jlc_placement.py', files/'CPL.csv')
     run(native, 'probe.py', out/'probe.svg')
     report = subprocess.check_output([native, here/'jlc_dfm.py'], text=True)
     (out/'DFM.txt').write_text(report)

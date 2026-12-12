@@ -1,0 +1,75 @@
+"""JLCPCB A2 top-side export and independent land alignment check."""
+import csv
+from math import cos, radians, sin
+from pathlib import Path
+import sys
+
+here = Path(__file__).resolve().parent
+
+# Key by exact catalog part. Degrees CCW, then translation in the Gerber
+# frame (+Y up). Translations apply only at the listed native rotation.
+# Keep KiCad's origin and the placement.csv mechanical contract untouched.
+corrections = {
+    # code: (ref, native angle, JLC angle, dx, dy)
+    'C2913202': ('U1', 0, 0, 0, -3.625),     # center of perimeter land rows
+    'C92206': ('U2', 0, 270, 0, 0),
+    'C81080': ('U4', 0, 270, 0, 0),
+    'C5219223': ('U5', 90, 90, -0.4625, 0),  # asymmetric RQQ origin
+    'C51118': ('U6', 0, 270, 0, 0),
+    'C962990': ('U7', 270, 180, 0, 0),
+    'C5218924': ('U8', 0, 180, 0, 0),
+    'C8545': ('Q1', 180, 0, 0, 0),
+    'C165948': ('J3', 180, 180, 0, -1.395),  # register both locating pegs
+}
+
+
+def placement(ref, code, x, y, angle):
+    if code in corrections:
+        expected, native, target, dx, dy = corrections[code]
+        if (ref, angle % 360) != (expected, native):
+            raise ValueError(f'Review placement for {ref} {code}')
+        return x + dx, y + dy, target
+    return x, y, angle % 360
+
+
+def check(cpl):
+    import pcbnew as pcb
+
+    board = pcb.LoadBoard(str(here / 'crabby.kicad_pcb'))
+    origin = board.GetDesignSettings().GetAuxOrigin()
+    footprints = {fp.GetReference(): fp for fp in board.GetFootprints()}
+    with (here / 'bom.csv').open() as source:
+        codes = {ref: row['LCSC'] for row in csv.DictReader(source)
+                 if row['Process'] != 'Manual THT' for ref in row['Ref'].split()}
+    with (here / 'jlc_anchors.csv').open() as source:
+        anchors = {r['LCSC']: r['KiCad_pin:x_mm:y_down_mm'].split() for r in csv.DictReader(source)}
+    assert set(anchors) == set(codes.values()) and corrections.keys() <= anchors.keys()
+    assert all(len(points) >= 2 for points in anchors.values())
+    with Path(cpl).open() as source:
+        items = list(csv.DictReader(source))
+    assert len(items) == len(codes) == 92 and {i['Designator'] for i in items} == set(codes)
+    count = 0
+    for item in items:
+        ref = item['Designator']
+        fp = footprints[ref]
+        assert item['Layer'] == 'Top' and not fp.IsFlipped(), ref
+        x, y, angle = (float(item[k]) for k in ('Mid X', 'Mid Y', 'Rotation'))
+        assert 0 <= x <= 65 and 0 <= y <= 55 and angle in (0, 90, 180, 270), ref
+        c, s = cos(radians(angle)), sin(radians(angle))
+        # Supplier coordinates are screen-style Y down. KiCad board Y also
+        # increases downwards, while the assembly file measures Y upwards.
+        for anchor in anchors[codes[ref]]:
+            pin, a, b = anchor.split(':')
+            u, v = float(a), float(b)
+            point = origin + pcb.VECTOR2I_MM(x + c*u + s*v, -y - s*u + c*v)
+            pads = [p for p in fp.Pads() if p.GetNumber() == pin]
+            if not any(p.HitTest(point) for p in pads):
+                raise ValueError(f'{ref} {pin} misses land at {pcb.ToMM(point)}')
+            count += 1
+    print(f'JLCPCB: {len(items)} placements, {len(anchors)} parts, {count} alignment points')
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Checks require Python assertions')
+    check(sys.argv[1])
