@@ -1,0 +1,5 @@
+cadquery==2.8.0
+trimesh==5.2.4
+scipy
+python-fcl==0.7.0.11
+scikit-image==0.26.0

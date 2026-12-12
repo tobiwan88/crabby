@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.DS_Store
+track-a-cad/sc/
+track-a-cad/out/
+track-a-cad/solidcraft/*.json
+*.kicad_prl
+*-backups/
+~*
+/Crabby-A0-review.zip

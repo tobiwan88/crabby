@@ -1,0 +1,42 @@
+Qty,Ref,Value,Footprint,LCSC,Process,Catalog
+1,U1,ESP32-S3-WROOM-1-N16R8,CRABBY:ESP32-S3-WROOM-1_A0,C2913202,Top SMT,https://jlcpcb.com/partdetail/C2913202
+1,U2,"PCA9685PW/Q900,118",Package_SO:TSSOP-28_4.4x9.7mm_P0.65mm,C92206,Top SMT,https://jlcpcb.com/partdetail/C92206
+1,U3,LSM6DS3TR-C,Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y,C967633,Top SMT,https://jlcpcb.com/partdetail/C967633
+1,U4,IP2326,Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.8x2.8mm,C2832094,Top SMT,https://jlcpcb.com/partdetail/C2832094
+1,U5,TPS54531DDAR,Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm,C50605,Top SMT,https://jlcpcb.com/partdetail/C50605
+1,U6,AP2112K-3.3TRG1,Package_TO_SOT_SMD:SOT-23-5,C51118,Top SMT,https://jlcpcb.com/partdetail/C51118
+1,Q1,AO4407A,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,C16072,Top SMT,https://jlcpcb.com/partdetail/C16072
+1,J1,Servo L,CRABBY:Servo_3x11_L,,Manual THT,HOLD
+22,R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22,470,Resistor_SMD:R_0603_1608Metric,C23179,Top SMT,https://jlcpcb.com/partdetail/C23179
+1,J2,Servo R,CRABBY:Servo_3x11_R,,Manual THT,HOLD
+1,J3,TYPE-C-31-M-12,CRABBY:USB_C_Receptacle_HRO_TYPE-C-31-M-12_A0,C165948,Top SMT + shield stakes HOLD,https://jlcpcb.com/partdetail/C165948
+1,J4,XT30UPB-M,Connector_AMASS:AMASS_XT30UPB-M_1x02_P5.0mm_Vertical,C428721,Manual THT,https://jlcpcb.com/partdetail/C428721
+1,J5,SM04B-SRSS-TB,Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal,C160404,Top SMT,https://jlcpcb.com/partdetail/C160404
+1,J6,Switch + pack NTC,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,,Manual THT,HOLD
+2,SW1 SW2,B3U-1000P,Button_Switch_SMD:SW_SPST_B3U-1000P,C231329,Top SMT,https://jlcpcb.com/partdetail/C231329
+2,D1 D2,SS54,Diode_SMD:D_SMA,C22452,Top SMT,https://jlcpcb.com/partdetail/C22452
+1,L1,2.2uH >5A,Inductor_SMD:L_Bourns_SRP6060FA,C2849533,Top SMT,https://jlcpcb.com/partdetail/C2849533
+1,L2,4.7uH 6A Irms 8A Isat,Inductor_SMD:L_Bourns_SRP7028A_7.3x6.6mm,C149582,Top SMT,https://jlcpcb.com/partdetail/C149582
+3,R23 R24 R40,5k1,Resistor_SMD:R_0603_1608Metric,C23186,Top SMT,https://jlcpcb.com/partdetail/C23186
+2,R25 R26,22,Resistor_SMD:R_0603_1608Metric,C23345,Top SMT,https://jlcpcb.com/partdetail/C23345
+4,R27 R28 R31 R42,10k,Resistor_SMD:R_0603_1608Metric,C25804,Top SMT,https://jlcpcb.com/partdetail/C25804
+2,R29 R30,4k7,Resistor_SMD:R_0603_1608Metric,C23162,Top SMT,https://jlcpcb.com/partdetail/C23162
+9,R32 R34 R44 R45 R46 R47 R48 R49 R50,100k,Resistor_SMD:R_0603_1608Metric,C25803,Top SMT,https://jlcpcb.com/partdetail/C25803
+1,R33,33k,Resistor_SMD:R_0603_1608Metric,C4216,Top SMT,https://jlcpcb.com/partdetail/C4216
+1,R35,1k,Resistor_SMD:R_0603_1608Metric,C21190,Top SMT,https://jlcpcb.com/partdetail/C21190
+1,R36,180k,Resistor_SMD:R_0603_1608Metric,C22827,Top SMT,https://jlcpcb.com/partdetail/C22827
+1,R37,68k,Resistor_SMD:R_0603_1608Metric,C23231,Top SMT,https://jlcpcb.com/partdetail/C23231
+1,R38,82k,Resistor_SMD:R_0603_1608Metric,C23254,Top SMT,https://jlcpcb.com/partdetail/C23254
+1,R39,0R5,Resistor_SMD:R_0603_1608Metric,C309622,Top SMT,https://jlcpcb.com/partdetail/C309622
+1,R41,52k3,Resistor_SMD:R_0603_1608Metric,C103703,Top SMT,https://jlcpcb.com/partdetail/C103703
+1,R43,37k4,Resistor_SMD:R_0603_1608Metric,C325691,Top SMT,https://jlcpcb.com/partdetail/C325691
+7,C1 C4 C5 C6 C7 C8 C15,100n,Capacitor_SMD:C_0603_1608Metric,C14663,Top SMT,https://jlcpcb.com/partdetail/C14663
+7,C2 C9 C10 C13 C14 C16 C17,10u,Capacitor_SMD:C_0805_2012Metric,C15850,Top SMT,https://jlcpcb.com/partdetail/C15850
+3,C3 C26 C27,1u,Capacitor_SMD:C_0603_1608Metric,C15849,Top SMT,https://jlcpcb.com/partdetail/C15849
+3,C11 C12 C24,22u,Capacitor_SMD:C_0805_2012Metric,C48986262,Top SMT,https://jlcpcb.com/partdetail/C48986262
+1,C18,10n,Capacitor_SMD:C_0603_1608Metric,C57112,Top SMT,https://jlcpcb.com/partdetail/C57112
+2,C19 C20,22n,Capacitor_SMD:C_0603_1608Metric,C21122,Top SMT,https://jlcpcb.com/partdetail/C21122
+1,C21,22p,Capacitor_SMD:C_0603_1608Metric,C1653,Top SMT,https://jlcpcb.com/partdetail/C1653
+2,C22 C23,470u 10V,Capacitor_SMD:CP_Elec_6.3x7.7,C46550459,Top SMT,https://jlcpcb.com/partdetail/C46550459
+1,C25,330u 6V3,Capacitor_SMD:CP_Elec_6.3x5.9,C133476,Top SMT,https://jlcpcb.com/partdetail/C133476
+1,R51,22k,Resistor_SMD:R_0603_1608Metric,C31850,Top SMT,https://jlcpcb.com/partdetail/C31850

@@ -1,0 +1,130 @@
+"""Bundle the checked static prototype separately from the motor-fit experiments."""
+
+import json, math, zipfile
+from pathlib import Path
+from types import SimpleNamespace
+
+cad = Path(__file__).resolve().parent
+kit = cad / "out/P1S"
+cfg = json.loads((cad.parent / "config/crabby.json").read_text())
+l, a, b, d, s, h, p = (
+    SimpleNamespace(**cfg[k])
+    for k in ("leg", "arm", "body", "board", "afrc", "hardware", "print")
+)
+manifest = json.loads((kit / "manifest.json").read_text())
+slices = json.loads((kit / "slices.json").read_text())
+fixture = json.loads((kit / "fixture.json").read_text())
+assert (
+    not fixture["disconnected"]
+    and not fixture["intersections"]
+    and len(fixture["connected_soles"]) == 6
+)
+assert fixture["fasteners"] == 64
+assert all(not x["warning"] for x in slices)
+off = s.length / 2 - s.offset_est
+paper = [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><rect width="210" height="297" fill="white"/>'
+]
+
+
+def title(y, text, size=3.6):
+    paper.append(
+        f'<text x="105" y="{y}" text-anchor="middle" fill="#163947" font-family="Helvetica,Arial,sans-serif" font-size="{size}">{text}</text>'
+    )
+
+
+title(12, "CRABBY    /    A4 alignment sheet", 6)
+title(20, "Print at actual size. Verify the 50 mm line before assembly.")
+title(
+    32,
+    "01     UNDERSIDE     /     Rails under the belly     /     Front at bottom",
+    4.1,
+)
+for face, y in [(-1, 89), (1, 217)]:
+    paper.append(
+        f'<g transform="translate(105 {y}) scale({face} -1)" stroke-width=".28" stroke="#24495a" fill="none">'
+    )
+
+    def rect(cx, cy, w, d, r, fill="none"):
+        paper.append(
+            f'<rect x="{cx - w / 2}" y="{cy - d / 2}" width="{w}" height="{d}" rx="{r}" fill="{fill}"/>'
+        )
+
+    def circle(x, y, r):
+        paper.append(f'<circle cx="{x}" cy="{y}" r="{r}"/>')
+
+    rect(0, 0, b.x, b.y, b.corner, "#f3f5f6")
+    if face > 0:
+        rect(0, 0, b.frame_x, b.frame_y, b.frame_r)
+        rect(0, 0, cfg["pack"]["x"], cfg["pack"]["y"], 1)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            circle(
+                sx * (d.x / 2 - d.inset), d.dy + sy * (d.y / 2 - d.inset), d.hole / 2
+            )
+            if face > 0:
+                circle(sx * p.guard_x, sy * p.guard_y, h.post_d / 2)
+        stations = [
+            (
+                sx * (l.front_x if q else l.mid),
+                q * l.front_y,
+                (0 if sx == 1 else 180) + sx * q * l.fan_deg,
+                p.rail_lap if q else 0,
+                q != 0,
+            )
+            for q in (-1, 0, 1)
+        ]
+        stations.append((sx * a.x, a.y, -90, 0, True))
+        for x, cy, angle, lap, raised in stations:
+            paper.append(f'<g transform="translate({x} {cy}) rotate({angle})">')
+            if face < 0:
+                rect(-off - lap / 2, 0, s.ear_span + lap, h.rail_w, 1, "#eab08d")
+            else:
+                rect(-off, 0, s.ear_span, s.width, 1, "#aedbd0")
+                if raised:
+                    rect(0, 0, h.rail_w, h.rail_w, 1)
+                for t in (-1, 1):
+                    circle(-off + t * s.ear_pitch / 2, 0, p.pilot / 2)
+            paper.append('<path d="M-2 0H2 M0 -2V2" stroke="#993916"/></g>')
+    paper.append("</g>")
+title(146, "Robot left is on the left. The nearer pair of bolt holes is at the front.")
+title(155, "02     TOP     /     Saddles and risers     /     Front at bottom", 4.1)
+title(162, "Crosses mark output axes. Small squares mark the six risers.")
+title(
+    273, "Robot left is now on the right. Align both views using the four deck bolts."
+)
+paper.append('<path d="M80 281v4m0 -2h50m0 -2v4" stroke="#153a46" stroke-width=".3"/>')
+title(290, "50 mm")
+(kit / "Alignment.svg").write_text("\n".join(paper + ["</svg>"]))
+for material in ("PETG", "PLA"):
+    selected = [
+        r
+        for r in slices
+        if r["material"] == material and not r["plate"].startswith("10_")
+    ]
+    assert (
+        len(selected) == 10
+        and sum(r["parts"] for r in selected) == fixture["count"] + 2
+    )
+    physical = [r for r in manifest if 1 <= int(r["plate"][:2]) <= 9]
+    assert set(r["name"] for r in physical) == set(fixture["contacts"])
+    with zipfile.ZipFile(
+        kit / f"Crabby-P1S-{material}.zip", "w", zipfile.ZIP_DEFLATED
+    ) as z:
+        for record in selected:
+            file = record["plate"] + ".3mf"
+            z.write(kit / material / file, "Plates/" + file)
+        for file in (
+            "Alignment.svg",
+            "Fixed.glb",
+            "Fixed.step",
+            "Ballast_deck.png",
+            "fixture.json",
+        ):
+            z.write(kit / file, file)
+        z.write(cad / "BUILD.md", "START-HERE.md")
+        z.writestr("slice-report.json", json.dumps(selected, indent=2))
+        z.writestr("parts.json", json.dumps(physical, indent=2))
+    print(
+        material, sum(r["seconds"] for r in selected), sum(r["grams"] for r in selected)
+    )
