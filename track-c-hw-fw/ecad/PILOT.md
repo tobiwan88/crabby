@@ -1,9 +1,0 @@
-# Crabby A0-P • Engineering quotation only
-
-Quote 5 bare boards and 2 top-side Standard assemblies. Report minimum lot and substitutions separately. Hold fabrication for written DFM and placement approval. No batteries, charging or production release.
-
-* Use A0-P-PCB.zip for the board. FR-4, 65 × 55 × 1.6 mm, four copper layers F / In1 ground / In2 power and signals / B. Quote 1 oz outer, 0.5 oz inner, ENIG, filled and copper-capped vias in pad. Confirm stackup, USB pair impedance and thermal vias. Confirm 0.150–0.175 mm spacing **only between U3 lands**, mask webs, LGA assembly and X-ray. Elsewhere 0.20 mm minimum. No automatic pad edits.
-* Use BOM.csv and CPL.csv for 81 top placements and the supplied GTP for paste. Absolute mm, board lower left (100, −110), Y positive upward. Verify overlay and polarity at U1–U3, U5/U6, Q1, D1/D2, J3/J5 and C22/C23/C25 before release. Check antenna overhang, L2 termination overlap and U5 exposed pad. Confirm J3 shield slot plating and soldering. Return assembly preview, exceptions and stock report. No unapproved rotations or substitutions.
-* Leave U4, L1, C8–C12 and R36–R40 empty. Do not generate paste there. J3 is data only. No onboard power from USB. Do not populate from the full A0 CAD BOM.
-* Manual.csv lists four off-line positions. J1/J2 each take three 11-way 2.54 mm rows, J6 a 4-way row. Use two 40-way breakaway strips with suitable pin length. Trim tails to ≤1.5 mm including solder. J4 uses C428721, two finished plated holes Ø1.90 mm on 5 mm centers. Confirm pin 1 negative and pin 2 positive against the physical mate. J6 pins 1–2 are the switch. Leave 3–4 open.
-* Inspect bare-board continuity and isolation, fitted values and charge omissions before current-limited simulator testing. Keep USB, cells and motors disconnected for initial checks.

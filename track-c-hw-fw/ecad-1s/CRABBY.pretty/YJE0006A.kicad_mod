@@ -1,0 +1,131 @@
+(footprint "YJE0006A"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" ""
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(uuid "59f79ee1-f2b1-4d62-bb56-476c4b4c5e63")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "1f4f3a2b-b07b-4ab3-a08e-cbdf106f3af5")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4f4305dd-5ca3-479a-9c51-8ca687b53e1b")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ffa2068a-9ccb-40f3-8389-e2f9dda6efa2")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_circle
+		(center -0.925 -1.11)
+		(end -0.795 -1.11)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "f404edec-6d6f-46d7-9395-8c3236fc34ad")
+	)
+	(fp_rect
+		(start -0.775 -1.3)
+		(end 0.775 1.3)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "ed36e026-260d-443a-96c9-3c80bf3b8247")
+	)
+	(fp_rect
+		(start -0.575 -1.1)
+		(end 0.575 1.1)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "490434fa-3c20-4e50-9293-33e09bfa01e6")
+	)
+	(pad "A1" smd circle
+		(at -0.325 -0.65)
+		(size 0.3 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "b17b4a03-dd8c-48dc-9987-b957b1549ce2")
+	)
+	(pad "A2" smd circle
+		(at 0.325 -0.65)
+		(size 0.3 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "77db936f-e982-487d-bb06-79334f6f2ad5")
+	)
+	(pad "B1" smd circle
+		(at -0.325 0)
+		(size 0.3 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "06b922f9-d35a-4747-a180-44de1dde8559")
+	)
+	(pad "B2" smd circle
+		(at 0.325 0)
+		(size 0.3 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "ce7a98aa-667c-4fa6-ba3a-90cca56276c3")
+	)
+	(pad "C1" smd circle
+		(at -0.325 0.65)
+		(size 0.3 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "39073619-d31b-4b86-b636-5897d9dec9a1")
+	)
+	(pad "C2" smd circle
+		(at 0.325 0.65)
+		(size 0.3 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "99cbce70-193c-43d0-a8c4-06dfa4d3fbc9")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/CRABBY.3dshapes/YJE0006A_envelope.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

@@ -1,6 +1,0 @@
-(version 1)
-
-# A0 IMU only. Confirm 0.15 mm copper spacing with the fabricator before release.
-(rule "U3 LGA pad pairs"
-    (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Reference == 'U3' && B.Reference == 'U3'")
-    (constraint clearance (min 0.15mm)))

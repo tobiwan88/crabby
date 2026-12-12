@@ -140,7 +140,7 @@ for sign in (-1, 1):
             ),
             steel,
         )
-ecad = root.parent / "track-c-hw-fw/ecad"
+ecad = root.parent / "track-c-hw-fw/ecad-1s"
 envelopes = cfg["envelopes"]
 with (ecad / "bom.csv").open() as report:
     large_caps = {
@@ -158,7 +158,7 @@ with (ecad / "placement.csv").open() as report:
             "J4": (d.xt_x - 2.5, d.xt_y),
             "J1": (d.x - d.header, d.y / 2),
             "J2": (d.header, d.y / 2),
-            **{n: tuple(v[:2]) for n, v in zip(("C22", "C23", "C25"), d.caps)},
+            **{n: tuple(v[:2]) for n, v in zip(("C22", "C25"), d.caps)},
         }
         if ref in locked:
             assert (float(x), float(y)) == locked[ref], ref
@@ -171,7 +171,7 @@ with (ecad / "placement.csv").open() as report:
                 d.pin_h,
                 black,
             )
-        if ref in ("C22", "C23", "C25", "U1", "U3", "J1", "J2", "J3", "J4", "J6"):
+        if ref in ("C22", "C25", "U1", "U3", "J1", "J2", "J3", "J4", "J6"):
             continue
         key = (
             "C0805"

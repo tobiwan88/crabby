@@ -1,8 +1,14 @@
 # C.R.A.B.B.Y. motion and electronics interface
 
+**[Crabby A1 · 1S only](ecad-1s/README.md)** · 3.7 V nominal, 4.20 V charge target.
+
 **Host model only.** No board driver, wire protocol, flashing, servo output or fitted calibration is present. The ESP32-S3 map below is the working Rev A design. Verify routing and header orientation by continuity before connecting a servo.
 
 From the repository root, run `bash .agents/skills/esp32-firmware/scripts/host_test.sh track-c-hw-fw/motion`. The Makefile reads link lengths from [crabby.json](../config/crabby.json). The portable C11 API in [motion.h](motion/motion.h) uses millimetres, radians and microseconds. The tests exercise virtual geometry, inverse rotations, gait phases, pulse validation and a fake clock. They do not model self-collision, torque, a loaded foot, balance or electrical behavior.
+
+## A1 bench command admission
+
+Call `a1_grant_starts` only after a valid calibrated frame and a live watchdog lease. Supply a lower bound for the post-step input in mV and the bench-qualified 5 V budget in mA. Use zero for either if unknown. Hold the returned bit in the active mask until the load has settled. Keep loaded axes reserved. Queue the remaining bits and use the latest target on release. The first bench profile grants one start across both banks and reserves 25% above estimated total demand. On any fault disable the outputs independently. A zero grant only inhibits new commands. Physical current limiting, startup inrush and uncommanded stalls remain hardware concerns. No target firmware is installed.
 
 ## Connector and logical channel map
 

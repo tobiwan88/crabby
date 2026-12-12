@@ -20,10 +20,11 @@ Structure,Frame hardware M2 screw and spacer set,4,4,Length and retention TBD
 Display,Winstar WEO012864D SSD1306 panel candidate,1,1,Needs carrier and flex routing plus electrical review
 Display,Bezel and lens,1,1,Envelope
 Display,SH 4p harness,1,1,Check order against J5
-Electronics,Main PCBA including hand fittings,1,1,See track-c-hw-fw/ecad/bom.csv
-Power,Stock 2S RC pack candidate,1,1,See stock-packs.md. Verify connector and protection before selection
-Power,Cell protection plus balancing and temperature interlock,1,1,Separate charging and protection circuit required. Design pending
-Power,Pack XT30 mating lead,1,1,Part of pack; verify polarity
+Electronics,Main PCBA including hand fittings,1,1,See track-c-hw-fw/ecad-1s/bom.csv
+Power,Protected 1S 750 mAh 4.20 V pack,1,1,MyLipo Q25-750-1JST size candidate only. Require rated termination and revised bay
+Power,Pack-side 1S PCM and temperature interlock,1,1,Board includes BQ29700. Require protection upstream of connector and confirm thermal window
+Power,Semitec 103AT-2 NTC,1,1,Pack bonded to J6 pins 3 and 4. Verify temperature window
+Fixture,Captive simulator lead pair,1,2,No XT30 for A1 bench. See track-c-hw-fw/ecad-1s/bench-bom.csv
 Power,Low-current maintained switch and harness,1,1,Remote switch
 Power,Dielectric guard and compatible foam,1,1,Measure THT tails and swelling clearance
 Fixture,AFRCGauge,0,1,Sample check only

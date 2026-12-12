@@ -6,14 +6,8 @@ Servo PWM alternate / review before substitution,C2678753,"PCA9685PW,118",TSSOP-
 IMU,C967633,LSM6DS3TR-C,LGA-14(2.5x3),InStock,Extended,Standard Only,4130,https://jlcpcb.com/partdetail/C967633,https://www.lcsc.com/product-detail/C967633.html
 USB-C / slotted shell stakes,C165948,TYPE-C-31-M-12,SMD,InStock,Extended,Economic and Standard,191780,https://jlcpcb.com/partdetail/C165948,https://www.lcsc.com/product-detail/C165948.html
 4 contact JST SH,C160404,SM04B-SRSS-TB(LF)(SN),"SMD,P=1mm,Surface Mount,Right Angle",InStock,Extended,Economic and Standard,4390,https://jlcpcb.com/partdetail/C160404,https://www.lcsc.com/product-detail/C160404.html
-2S charger,C2832094,IP2326,VQFN-24-EP(4x4),InStock,Extended,Economic and Standard,11394,https://jlcpcb.com/partdetail/C2832094,https://www.lcsc.com/product-detail/C2832094.html
-High side P-channel,C16072,AO4407A,SOIC-8,InStock,Extended,Economic and Standard,12675,https://jlcpcb.com/partdetail/C16072,https://www.lcsc.com/product-detail/C16072.html
-Servo buck,C50605,TPS54531DDAR,SOIC-8-EP,InStock,Extended,Economic and Standard,16872,https://jlcpcb.com/partdetail/C50605,https://www.lcsc.com/product-detail/C50605.html
 Catch and blocking diodes,C22452,SS54,SMA(DO-214AC),InStock,Basic,Economic and Standard,803450,https://jlcpcb.com/partdetail/C22452,https://www.lcsc.com/product-detail/C22452.html
 3V3 LDO,C51118,AP2112K-3.3TRG1,SOT-25-5,InStock,Extended,Economic and Standard,7445,https://jlcpcb.com/partdetail/C51118,https://www.lcsc.com/product-detail/C51118.html
-2.2uH shielded 8.8A 18.4mOhm,C2849533,PNLS6045-2R2M 2.2UH,"SMD,6x6mm",InStock,Extended,Economic and Standard,550,https://jlcpcb.com/partdetail/C2849533,https://www.lcsc.com/product-detail/C2849533.html
-4.7uH molded 6A rated 8A sat 30mOhm shielded,C149582,SMMS0650-4R7M,"SMD,7.1x6.6mm",InStock,Extended,Economic and Standard,360,https://jlcpcb.com/partdetail/C149582,https://www.lcsc.com/product-detail/C149582.html
-470uF 10V polymer,C46550459,MA10V470M6X8,"SMD,D6.3xL7.7mm",InStock,Extended,Economic and Standard,44755,https://jlcpcb.com/partdetail/C46550459,https://www.lcsc.com/product-detail/C46550459.html
 330uF 6.3V polymer,C133476,APXF6R3ARA331MF61G,"SMD,D6.3xL5.8mm",InStock,Extended,Economic and Standard,985,https://jlcpcb.com/partdetail/C133476,https://www.lcsc.com/product-detail/C133476.html
 100nF 50V X7R,C14663,CC0603KRX7R9BB104,0603,InStock,Basic,Economic and Standard,7900,https://jlcpcb.com/partdetail/C14663,https://www.lcsc.com/product-detail/C14663.html
 1uF 50V X5R,C15849,CL10A105KB8NNNC,0603,InStock,Basic,Economic and Standard,3092600,https://jlcpcb.com/partdetail/C15849,https://www.lcsc.com/product-detail/C15849.html
@@ -43,3 +37,19 @@ Manual THT battery connector,C428721,XT30UPB-M,-,InStock,Extended,Economic and S
 2.2nF 50V X7R,C1604,0603B222K500NT,0603,InStock,Basic,Economic and Standard,253500,https://jlcpcb.com/partdetail/C1604,https://www.lcsc.com/product-detail/C1604.html
 22pF 50V C0G,C1653,CL10C220JB8NNNC,0603,InStock,Basic,Economic and Standard,573150,https://jlcpcb.com/partdetail/C1653,https://www.lcsc.com/product-detail/C1653.html
 22k 1% UVLO,C31850,0603WAF2202T5E,0603,Check quote,Basic,SMT,,https://jlcpcb.com/partdetail/0603WAF2202T5E/C31850,https://www.lcsc.com/product-detail/C31850.html
+A1 1S power,C81080,BQ24040DSQR,WSON-10,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C81080,https://www.lcsc.com/product-detail/C81080.html
+A1 1S power,C5219223,TPS61288RQQR,VQFN-HR-11,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C5219223,https://www.lcsc.com/product-detail/C5219223.html
+A1 1S power,C962990,TPS22990DMLR,WSON-10,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C962990,https://www.lcsc.com/product-detail/C962990.html
+A1 1S power,C5218924,TLV803EA30DBZR,SOT-23,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C5218924,https://www.lcsc.com/product-detail/C5218924.html
+A1 1S power,C8545,2N7002,SOT-23,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C8545,https://www.lcsc.com/product-detail/C8545.html
+A1 1S power,C149578,SMMS0650-1R0M,7.1x6.6mm,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C149578,https://www.lcsc.com/product-detail/C149578.html
+A1 1S power,C22975,0603WAF2001T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C22975,https://www.lcsc.com/product-detail/C22975.html
+A1 1S power,C22914,0603WAF2373T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C22914,https://www.lcsc.com/product-detail/C22914.html
+A1 1S power,C14890,0603WAF7322T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C14890,https://www.lcsc.com/product-detail/C14890.html
+A1 1S power,C302028,0603B332K500CT,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C302028,https://www.lcsc.com/product-detail/C302028.html
+A1 1S power,C94904,0603CG470J500NT,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C94904,https://www.lcsc.com/product-detail/C94904.html
+A1 cell protection,C183096,BQ29700DSER,WSON-6,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C183096,https://www.lcsc.com/product-detail/C183096.html
+A1 cell protection,C2860700,CSD83325L,YJE-6,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C2860700,https://www.lcsc.com/product-detail/C2860700.html
+A1 cell protection,C23138,0603WAF3300T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C23138,https://www.lcsc.com/product-detail/C23138.html
+A1 cell protection,C4190,0603WAF2201T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C4190,https://www.lcsc.com/product-detail/C4190.html
+A1 cell protection,C1525,CL05B104KO5NNNC,0402,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C1525,https://www.lcsc.com/product-detail/C1525.html

@@ -35,4 +35,9 @@ bool pulse_frame(const calibration *cal, const double angles[CHANNELS],
                  uint16_t out[CHANNELS]);
 // An expired lease latches off until an explicit external re-arm.
 bool lease_tick(watchdog *wd, uint32_t now_ms, uint32_t timeout_ms, bool valid_frame);
+// Bench-only admission for new moves. Caller retains active reservations,
+// supplies the predicted minimum loaded input and handles faults by disabling outputs.
+// budget_ma is the validated 5 V rail limit. A zero budget forbids starts.
+uint32_t a1_grant_starts(uint32_t pending, uint32_t active, unsigned input_mv,
+                         unsigned budget_ma, bool armed);
 #endif

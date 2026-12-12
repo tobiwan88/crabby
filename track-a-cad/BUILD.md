@@ -60,7 +60,7 @@ Use **Fixed.glb** to identify parts and **Fixed.step** to measure interfaces. **
 Use a flat surface, keep the rig close to the bench and secure the ballast. Fit a low catch under the belly with a small gap. Do not lift the frame by its shell. Keep hands clear of the underside.
 
 1. Record the unloaded rig mass including screws, straps and any cover. With the cover off, the omitted cover mass must be included in the ballast correction. Verify that all six soles touch using thin paper strips. Record the deck height at the four bolts.
-2. Use **305.3 g as total test mass** from the current powered assembly estimate. Extra mass = max(0, 305.3 g − the measured test assembly mass). For example a 210 g assembly needs 95.3 g added. If already heavier, report that mass and omit additional weights.
+2. Use **295.4 g as total test mass** from the current powered assembly estimate. Extra mass = max(0, 295.4 g − the measured test assembly mass). For example a 210 g assembly needs 95.3 g added. If already heavier, report that mass and omit additional weights.
 3. Strap inert weights low and centered. Apply 25%, 50%, 75% and 100% of the calculated addition in steps. Hold each for 60 seconds, checking the same four heights, all soles, cleats, rails and fasteners. Stop at cracking, whitening, creeping, a loose joint, rocking, a lifted foot or contact with the catch.
 4. Remove the weights. Recheck all four heights after five minutes. Record any permanent displacement, joint movement or damage before changing parts. A clean static test only establishes the result for this rig and load distribution. A moving tripod can put almost half the robot's weight on one foot. The fixed substitutes do not test horns, cables, electrical power or motor temperature.
 
