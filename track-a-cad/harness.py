@@ -107,7 +107,7 @@ def endpoints(cfg):
     yield (
         "Pack",
         "XT30Mate",
-        [p.x / 2, p.y / 4, p.z + p.height / 2],
+        [p.x / 2, p.dy + p.y / 4, p.z + p.height / 2],
         [
             d.xt_x - d.x / 2,
             d.xt_y - d.y / 2 + d.dy,
@@ -125,7 +125,7 @@ def endpoints(cfg):
     yield (
         "PackNTC",
         "J6",
-        [-p.x / 2, p.y / 4, p.z + p.height / 2],
+        [-p.x / 2, p.dy + p.y / 4, p.z + p.height / 2],
         [-22.89, 14.6, top + d.pin_h],
         h.wire_radius,
     )
@@ -228,7 +228,14 @@ def plan(cfg, low, dist):
         src = snap(a)
         dst = snap(b + [0, 0, r + (2 if dest in ("XT30Mate", "J6") else 1)])
         m = MCP_Geometric(cost)
-        m.find_costs([src], [dst])
+        costs, _ = m.find_costs([src], [dst])
+        if not np.isfinite(costs[dst]):
+            # The closest exit can be inside an isolated pocket. Snap again
+            # within the same local search radius on the plug's connected side.
+            costs, _ = m.find_costs([dst])
+            cost[~np.isfinite(costs)] = np.inf
+            src = snap(a)
+            m.find_costs([src], [dst])
         path = np.array(m.traceback(dst))
         points = [path[0]]
         i = 0

@@ -1,5 +1,7 @@
 """A1 constant-power pulse screen. All load and path estimates need measurements."""
+import json
 import math
+from pathlib import Path
 
 VOUT = .6 * (1 + 73.2 / 10)
 EFF = .90
@@ -86,7 +88,9 @@ if __name__ == '__main__':
     for uf in (300, 396.1, 726.1):
         fc = 100e3*ratio*.6*180e-6*13.5/(2*math.pi*VOUT*uf*1e-6)
         print(f'{uf:g} uF approximate crossover {fc:.0f} Hz, RHPZ/5 {rhpz/5:.0f} Hz')
-    print(f'750 mAh at 92 mA ideally {.750/.092:.2f} h before taper and losses')
+    config = Path(__file__).resolve().parents[1] / "config/crabby.json"
+    mah = json.loads(config.read_text())["pack"]["mah"]
+    print(f'{mah} mAh at 92 mA ideally {mah/92:.2f} h before taper and losses')
     print('25% above total demand, 5.19 V high rail, 85% efficiency, 5 A input ceiling')
     for voc in (4.2, 3.7, 3.5):
         for path in (.05, .08):

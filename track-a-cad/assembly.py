@@ -195,22 +195,22 @@ with (ecad / "placement.csv").open() as report:
 place(
     "PackSeat",
     box(p.x, p.y, p.z - b.floor - b.wall, 1),
-    (0, 0, (b.floor + b.wall + p.z) / 2),
+    (0, p.dy, (b.floor + b.wall + p.z) / 2),
     rim,
 )
-place("Pack_" + p.model, box(p.x, p.y, p.height, 1), (0, 0, p.z + p.height / 2), steel)
-place("Foam", box(p.x, p.y, p.pad), (0, 0, p.z + p.height + p.pad / 2), dark)
+place("Pack_" + p.model, box(p.x, p.y, p.height, 1), (0, p.dy, p.z + p.height / 2), steel)
+place("Foam", box(p.x, p.y, p.pad), (0, p.dy, p.z + p.height + p.pad / 2), dark)
 # Packaging allowances only. Guard Z is its underside, tails include solder.
-bx, by, bz = p.bms_envelope
+# The protected pack envelope includes its factory PCM.
 gx, gy, gz = p.guard
-rear = p.y / 2 + p.bms_gap + by
-gy0 = (rear - p.y / 2) / 2
-assert gx > max(bx, p.x) and gy > rear + p.y / 2
-reserve = p.guard_z - p.z - max(p.height + p.pad, bz)
+post_r = hw.post_d / 2
+assert gx > p.x and gy > p.y, "Guard must cover pack"
+assert pr.guard_y - post_r > p.y / 2, "Guard posts intrude into pack"
+assert pr.guard_y + post_r <= gy / 2 and pr.guard_x + post_r <= gx / 2, "Unsupported guard posts"
+reserve = p.guard_z - p.z - p.height - p.pad
 tail_gap = d.z - p.tail_max - p.guard_z - gz
 assert min(reserve, tail_gap) > 0, "Guard or pack stack has no clearance"
-place("PackBMS", box(bx, by, bz), (0, rear - by / 2, p.z + bz / 2), rim)
-place("PackGuard", box(gx, gy, gz), (0, gy0, p.guard_z + gz / 2), shell)
+place("PackGuard", box(gx, gy, gz), (0, p.dy, p.guard_z + gz / 2), shell)
 print(f"Pack to guard {reserve:g} mm, guard to maximum tail {tail_gap:g} mm")
 for sx in (-1, 1):
     for sy in (-1, 1):
@@ -218,7 +218,7 @@ for sx in (-1, 1):
         place(
             f"GuardLeg{sx}_{sy}",
             cylinder(hw.post_d / 2, height),
-            (sx * pr.guard_x, sy * pr.guard_y, b.floor + b.tray + height / 2),
+            (sx * pr.guard_x, p.dy + sy * pr.guard_y, b.floor + b.tray + height / 2),
             rim,
         )
         mount_y = d.dy + sy * (d.y / 2 - d.inset)

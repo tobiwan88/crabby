@@ -3,7 +3,7 @@
     "coxa": 19,
     "femur": 27,
     "tibia": 33,
-    "mid": 45,
+    "mid": 48,
     "front_x": 49,
     "front_y": 36,
     "fan_deg": 59,
@@ -122,28 +122,23 @@
     "pin_h": 9
   },
   "pack": {
-    "x": 44,
-    "y": 24,
+    "x": 50,
+    "y": 34,
     "pad": 1,
-    "bms_envelope": [
-      32,
-      3,
-      10
-    ],
-    "bms_gap": 1,
     "guard": [
+      52,
       46,
-      36,
       1
     ],
     "guard_z": 40,
     "tail_max": 1.5,
     "z": 24,
-    "model": "Q25-750-1JST",
+    "model": "103450",
     "height": 10,
-    "mass_g": 18,
+    "mass_g": 40,
     "voltage": 3.7,
-    "mah": 750
+    "mah": 2000,
+    "dy": 5
   },
   "print": {
     "parts": {},
@@ -161,8 +156,8 @@
     "layer": 0.16,
     "walls": 4,
     "infill": 25,
-    "guard_x": 19,
-    "guard_y": 14.5,
+    "guard_x": 10,
+    "guard_y": 20,
     "tab_thickness": 2.0,
     "rail_lap": 8,
     "fit_step": 0.1,

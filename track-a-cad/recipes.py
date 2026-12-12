@@ -291,7 +291,7 @@ op(
     length="pack_x+body_wall*2",
     width="pack_y+body_wall*2",
     height="body_frame_t+2 mm",
-    center=[0, 0, "body_frame_t/2"],
+    center=[0, "pack_dy", "body_frame_t/2"],
     operation="cut",
 )
 for i, x in enumerate(("hx", "-hx")):
@@ -307,7 +307,7 @@ for i, x in enumerate(("hx", "-hx")):
 save(
     "Frame",
     keys
-    + "board.dy body.frame_x body.frame_y body.frame_t body.frame_r body.wall pack.x pack.y",
+    + "board.dy body.frame_x body.frame_y body.frame_t body.frame_r body.wall pack.x pack.y pack.dy",
     mounts,
 )
 

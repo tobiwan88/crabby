@@ -56,14 +56,14 @@ for face, y in [(-1, 89), (1, 217)]:
     rect(0, 0, b.x, b.y, b.corner, "#f3f5f6")
     if face > 0:
         rect(0, 0, b.frame_x, b.frame_y, b.frame_r)
-        rect(0, 0, cfg["pack"]["x"], cfg["pack"]["y"], 1)
+        rect(0, cfg["pack"]["dy"], cfg["pack"]["x"], cfg["pack"]["y"], 1)
     for sx in (-1, 1):
         for sy in (-1, 1):
             circle(
                 sx * (d.x / 2 - d.inset), d.dy + sy * (d.y / 2 - d.inset), d.hole / 2
             )
             if face > 0:
-                circle(sx * p.guard_x, sy * p.guard_y, h.post_d / 2)
+                circle(sx * p.guard_x, cfg["pack"]["dy"] + sy * p.guard_y, h.post_d / 2)
         stations = [
             (
                 sx * (l.front_x if q else l.mid),

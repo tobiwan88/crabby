@@ -8,7 +8,7 @@
 
 **P1S static prototype.** [Assembly and test guide](track-a-cad/BUILD.md) · [PETG HF kit](track-a-cad/out/P1S/Crabby-P1S-PETG.zip) · [PLA Basic kit](track-a-cad/out/P1S/Crabby-P1S-PLA.zip). The unpowered load rig substitutes rigid blocks and a ballast deck for the actuators and electronics. Run `bash scripts/check.sh --plates` to rebuild both kits on the configured Mac.
 
-**Powered assembly on hold.** The assembly uses 22 AFRC D1708MG envelopes with sampled gait and arm checks. The 65 × 55 mm board is routed. The [A1 board](track-c-hw-fw/ecad-1s/README.md) takes protected 1S only. The CAD uses a 3.7 V, 750 mAh pack envelope. Charging, thermal limits and IMU spacing await qualification. Use the [A1 bench build](track-c-hw-fw/ecad-1s/BUILD.md) with an isolated simulator. Keep the powered robot and live battery on hold.
+**Powered assembly on hold.** The assembly uses 22 AFRC D1708MG envelopes with sampled gait and arm checks. The 65 × 55 mm board is routed. The [A1 board](track-c-hw-fw/ecad-1s/README.md) takes protected 1S only. The CAD uses the [protected 103450](docs/stock-packs.md) envelope (3.7 V, 2000 mAh). Charging, thermal limits and IMU spacing await qualification. Use the [A1 bench build](track-c-hw-fw/ecad-1s/BUILD.md) with an isolated simulator. Keep the powered robot and live battery on hold.
 
 | Area | Review first |
 |---|---|
