@@ -1,12 +1,10 @@
-"""A1 constant-power pulse screen. All load and path estimates need measurements."""
+"""A2 constant-power pulse screen. All load and path estimates need measurements."""
 import json
 import math
 from pathlib import Path
 
 VOUT = .6 * (1 + 73.2 / 10)
 EFF = .90
-# Q2 at 2.5 V drive, R53 at +1%, assumed PCB path. Screen at 25 C.
-SENSE_MOHM = 6.10 + 5.05 + 5.5
 UV = 3.08  # TLV803EA30 typical falling threshold at J4
 
 
@@ -35,15 +33,12 @@ def buffered(voc, path, count):
     load, vin, amps, peak, flag = pulse(voc, path, count, 1.25, 5.19, .85)
     if vin is None:
         return 'collapse'
-    ok = flag == 'screen' and vin >= 3.30 and amps <= 5.0 and amps*SENSE_MOHM < 85
+    ok = flag == 'screen' and vin >= 3.30 and amps <= 5.0
     return f'{load:.3f} A rail, {vin:.3f} V loaded, {amps:.2f} A input, {peak:.2f} A peak L, ' + (
         'candidate' if ok else 'reject')
 
 
 def thermal():
-    print(f'U9 path {SENSE_MOHM:.2f} mOhm at 25 C assumed, 85 mV crossing {85/SENSE_MOHM:.2f} A')
-    for amps in (5., 8.27):
-        print(f'{amps:g} A: Q2 {amps**2*.0061:.3f} W, R53 {amps**2*.00505:.3f} W, sense {amps*SENSE_MOHM:.1f} mV')
     # Steady-state sensitivity only. Two TI reference boards, no enclosure model.
     # Assigning ALL converter losses to U5 is a conservative screening case.
     print('Thermal screen at 40 C local ambient, 3.3 V loaded input, 4.992 V output')
@@ -73,15 +68,6 @@ if __name__ == '__main__':
                 *numbers, result = pulse(cell, resistance/1000, count)
                 values = ' '.join(f'{v:7.2f}' if v is not None else '      -' for v in numbers)
                 print(f'{cell:.1f} {resistance:5} {count:5} {values}  {result}')
-    # Rpath above already includes the protection path. Do not add this twice.
-    print('Q2 at 25 C, R53 at +1%, assumed 5.5 mOhm copper')
-    for count in (1, 3, 6):
-        current = pulse(3.7, .05, count)[2]
-        for rss in (2.80, 3.95, 6.10):  # 3.1 V typical/max, 2.5 V max
-            mv = current*(rss + 5.05 + 5.5)
-            print(f'{count} starts, Q2 {rss} mOhm, {mv:.1f} mV, '
-                  f'{current**2*rss/1000:.2f} W Q2 loss, '
-                  f'{"possible OCD" if mv >= 85 else "below 85 mV"}')
     # TI TPS61288 first-order CCM approximation at the design test point.
     ratio = 3.2/VOUT
     rhpz = VOUT/5 * ratio**2/(2*math.pi*1.2e-6)

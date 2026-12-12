@@ -1,4 +1,4 @@
-"""Cross-check A1 pin and purchasing tables against KiCad. Does not replace ERC or DRC."""
+"""Cross-check A2 pin and purchasing tables against KiCad. Does not replace ERC or DRC."""
 import csv
 import shutil
 import subprocess
@@ -64,17 +64,13 @@ named = {row["Net"]: set(row["Endpoints"].split()) for row in rows("netlist.csv"
 assert named == {n: {ref + "." + pin for (ref, pin), name in nets.items() if name == n}
                  for n in set(nets.values()) - {"NC"}}
 
-# Independently stated A1 power contract, including all charger NCs.
+# Independently stated A2 power contract, including all charger NCs.
 for ref, expected in {
     "U4": "VBUS ISET GND TERM NC NC NC NC NTC VBAT GND",
     "U5": "FB COMP GND LX 5V_SERVO BOOST_EN VBAT_SW BST LX GND VCC",
     "U7": "SLEW NC VBAT VBAT RUN GND BOOST_EN VBAT_SW VBAT_SW VBAT_SW VBAT",
     "U8": "GND RUN VBAT",
-    "J4": "CELL_NEG VBAT",
-    "U9": "NC CHG_GATE DSG_GATE CELL_NEG BAT_FILT PACK_SENSE",
-    "C28": "BAT_FILT CELL_NEG",
-    "R51": "VBAT BAT_FILT",
-    "R52": "PACK_SENSE GND",
+    "J4": "GND VBAT",
     "J6": "SW SW_FEED NTC GND",
     "Q1": "SW GND NTC",
     "L2": "VBAT_SW LX",
@@ -114,10 +110,6 @@ for ref, value in {"R36":"5k1", "R37":"2k", "R38":"237k", "R41":"73k2", "R42":"1
                    "R31":"10k", "R25":"22", "R26":"22"}.items():
     assert parts[ref].findtext("value") == value, ref
 
-assert [nets["Q2",str(k)] for k in range(1,11)] == [
-    "FET_S1","FET_S1","DSG_GATE","FET_S1","FET_S1",
-    "GND","GND","CHG_GATE","GND","GND"]
-assert named["CELL_NEG"] == {"J4.1","U9.4","C28.2","R53.1"}
-assert named["FET_S1"] == {"R53.2","Q2.1","Q2.2","Q2.4","Q2.5"}
-assert parts["R53"].findtext("value") == "5m 1% 1W"
+assert not {"U9","Q2","R53","R51","R52","C28"}.intersection(parts)
+assert not {"CELL_NEG","CHG_GATE","DSG_GATE","FET_S1","BAT_FILT","PACK_SENSE"}.intersection(named)
 assert named["UART_RX"] == {"U1.36","TP2.1"} and named["UART_TX"] == {"U1.37","TP3.1"}

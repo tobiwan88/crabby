@@ -25,7 +25,7 @@ def center(pad):
     return 40+(165-x)*12, 115+(y-55)*12
 
 
-label(40,50,'CRABBY   /   A1     +     BENCH PROBE MAP',28)
+label(40,50,'CRABBY   /   A2     +     BENCH PROBE MAP',28)
 label(40,84,'BACK VIEW     USB AT REAR     /     PAD CENTERS IN mm FROM UPPER LEFT     +X RIGHT   +Y DOWN',15)
 label(850,124,'TP   NET         SILK      X       Y',16)
 for fp in board.GetFootprints():
@@ -58,6 +58,6 @@ for number,(ref,pin,net) in enumerate(points,1):
                          (246,f'{(x-40)/12:.2f}'),(324,f'{(y-115)/12:.2f}')]:
         label(850+offset,line,value)
 label(850,741,'3V3 UART only. Cross RX and TX.',15)
-label(850,766,'G = system GND. Never bond to J4.1.',15)
+label(850,766,'G = system GND = J4.1 (pack return).',15)
 label(40,810,'FRONT     /     1S SIMULATOR ONLY     /     1 mm EXPOSED PADS     /     DO NOT INJECT POWER',14)
 Path(sys.argv[1]).write_text('\n'.join(svg+['</svg>']))

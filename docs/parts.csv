@@ -37,20 +37,14 @@ Manual THT battery connector,C428721,XT30UPB-M,-,InStock,Extended,Economic and S
 2.2nF 50V X7R,C1604,0603B222K500NT,0603,InStock,Basic,Economic and Standard,253500,https://jlcpcb.com/partdetail/C1604,https://www.lcsc.com/product-detail/C1604.html
 22pF 50V C0G,C1653,CL10C220JB8NNNC,0603,InStock,Basic,Economic and Standard,573150,https://jlcpcb.com/partdetail/C1653,https://www.lcsc.com/product-detail/C1653.html
 22k 1% UVLO,C31850,0603WAF2202T5E,0603,Check quote,Basic,SMT,,https://jlcpcb.com/partdetail/0603WAF2202T5E/C31850,https://www.lcsc.com/product-detail/C31850.html
-A1 1S power,C81080,BQ24040DSQR,WSON-10,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C81080,https://www.lcsc.com/product-detail/C81080.html
-A1 1S power,C5219223,TPS61288RQQR,VQFN-HR-11,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C5219223,https://www.lcsc.com/product-detail/C5219223.html
-A1 1S power,C962990,TPS22990DMLR,WSON-10,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C962990,https://www.lcsc.com/product-detail/C962990.html
-A1 1S power,C5218924,TLV803EA30DBZR,SOT-23,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C5218924,https://www.lcsc.com/product-detail/C5218924.html
-A1 1S power,C8545,2N7002,SOT-23,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C8545,https://www.lcsc.com/product-detail/C8545.html
-A1 1S power,C149578,SMMS0650-1R0M,7.1x6.6mm,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C149578,https://www.lcsc.com/product-detail/C149578.html
-A1 1S power,C22975,0603WAF2001T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C22975,https://www.lcsc.com/product-detail/C22975.html
-A1 1S power,C22914,0603WAF2373T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C22914,https://www.lcsc.com/product-detail/C22914.html
-A1 1S power,C14890,0603WAF7322T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C14890,https://www.lcsc.com/product-detail/C14890.html
-A1 1S power,C302028,0603B332K500CT,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C302028,https://www.lcsc.com/product-detail/C302028.html
-A1 1S power,C94904,0603CG470J500NT,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C94904,https://www.lcsc.com/product-detail/C94904.html
-A1 cell protection,C183096,BQ29700DSER,WSON-6,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C183096,https://www.lcsc.com/product-detail/C183096.html
-A1 cell protection,C5290311,WNMD2188-10/TR,CSP-10L,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C5290311,https://www.lcsc.com/product-detail/C5290311.html
-A1 cell protection,C2073455,KRL2012E-M-R005-F-T5,0508 wide terminal,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C2073455,https://www.lcsc.com/product-detail/C2073455.html
-A1 cell protection,C23138,0603WAF3300T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C23138,https://www.lcsc.com/product-detail/C23138.html
-A1 cell protection,C4190,0603WAF2201T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C4190,https://www.lcsc.com/product-detail/C4190.html
-A1 cell protection,C1525,CL05B104KO5NNNC,0402,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C1525,https://www.lcsc.com/product-detail/C1525.html
+A2 1S power,C81080,BQ24040DSQR,WSON-10,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C81080,https://www.lcsc.com/product-detail/C81080.html
+A2 1S power,C5219223,TPS61288RQQR,VQFN-HR-11,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C5219223,https://www.lcsc.com/product-detail/C5219223.html
+A2 1S power,C962990,TPS22990DMLR,WSON-10,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C962990,https://www.lcsc.com/product-detail/C962990.html
+A2 1S power,C5218924,TLV803EA30DBZR,SOT-23,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C5218924,https://www.lcsc.com/product-detail/C5218924.html
+A2 1S power,C8545,2N7002,SOT-23,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C8545,https://www.lcsc.com/product-detail/C8545.html
+A2 1S power,C149578,SMMS0650-1R0M,7.1x6.6mm,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C149578,https://www.lcsc.com/product-detail/C149578.html
+A2 1S power,C22975,0603WAF2001T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C22975,https://www.lcsc.com/product-detail/C22975.html
+A2 1S power,C22914,0603WAF2373T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C22914,https://www.lcsc.com/product-detail/C22914.html
+A2 1S power,C14890,0603WAF7322T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C14890,https://www.lcsc.com/product-detail/C14890.html
+A2 1S power,C302028,0603B332K500CT,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C302028,https://www.lcsc.com/product-detail/C302028.html
+A2 1S power,C94904,0603CG470J500NT,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C94904,https://www.lcsc.com/product-detail/C94904.html

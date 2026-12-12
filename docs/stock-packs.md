@@ -1,4 +1,4 @@
-# Crabby A1 · protected 103450
+# Crabby A2 · protected 103450
 
 Use the [AliExpress 103450](https://de.aliexpress.com/item/1005008820542535.html) for the mechanical design. The supplied description lists a 3.7 V, 2000 mAh (7.4 Wh) pouch, 4.2 V full, with a two-pin PH 2.0 plug and protection against overcharge, deep discharge, overcurrent and shorts. Keep the factory protection. No extra pack PCB is planned.
 

@@ -1,4 +1,4 @@
-"""Run the qualified review, then compare Monkey BOM and board placement with A1."""
+"""Run the qualified review, then compare Monkey BOM and board placement with A2."""
 import csv
 import json
 import os
@@ -71,8 +71,8 @@ for row in placements:
     assert item["Layer"] == row["Side"] == "Top" and item["Fitted"] == "Yes", ref
     assert item["Footprint"] == bom[ref]["Footprint"], ref
     assert item["Comment"] == bom[ref]["Value"], ref
-    assert abs(float(item["Center-X(mm)"]) - 100 - float(row["X_from_left_mm"])) < .001, ref
-    assert abs(float(item["Center-Y(mm)"]) + 110 - float(row["Y_from_front_mm"])) < .001, ref
+    assert abs(float(item["Center-X(mm)"]) - float(row["X_from_left_mm"])) < .001, ref
+    assert abs(float(item["Center-Y(mm)"]) - float(row["Y_from_front_mm"])) < .001, ref
     assert (float(item["Rotation"]) - float(row["Rotation_deg"])) % 360 == 0, ref
 
 board = json.loads((monkey / "pcb/board_summary.json").read_text())

@@ -1,6 +1,6 @@
 Location,Qty_for_two,MPN_or_specification,Instructions,Source
 J1 J2,4,PRPC040SAAN-RC,Optional. Cut each 40-pin strip into three 11-pin rows. Leave headers off for first power-up.,https://www.digikey.de/de/products/detail/sullins-connector-solutions/PRPC040SAAN-RC/2775214
-J4,2,Short captive red/black pair 18 AWG stranded copper rated >=6 A,No XT30. Solder to holes 1 black CELL_NEG and 2 red VBAT. Strain relieve to bench fixture. Use touch-safe simulator termination only.,
+J4,2,Short captive red/black pair 18 AWG stranded copper rated >=6 A,No XT30. Solder to holes 1 black GND and 2 red VBAT. Strain relieve to bench fixture. Use touch-safe simulator termination only.,
 J6.1 J6.2,2,7101SYZBE,Hardwire common and one throw for RUN. Insulate unused throw. Leave open during charge tests.,https://www.digikey.de/de/products/detail/c-k/7101SYZBE/13113
 J6.3 J6.4,2,103AT-2,10 kOhm isolated two-wire NTC. Solder extension away from the pouch and insulate each joint.,https://www.digikey.de/en/products/detail/semitec-usa-corp/103AT-2/16579059
 J6,2,Two isolated twisted pairs 26 AWG insulated copper,Hardwire to numbered holes. No reversible header. Strain relieve sensor and switch separately.,

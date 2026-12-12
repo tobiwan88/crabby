@@ -6,7 +6,7 @@
 
 Prefer exact MPNs available directly from JLCPCB for every new or replacement SMT part. Verify the JLC part code, package, land pattern and electrical limits before layout. Recheck quantities including attrition in the quote. Treat Global Sourcing and consignment as exceptions.
 
-The [A1 stock check](../track-c-hw-fw/ecad-1s/availability.csv) covers all 40 SMT lines for two samples before attrition. Q2 uses [C5290311](https://jlcpcb.com/partdetail/C5290311) with [C2073455](https://jlcpcb.com/partdetail/C2073455) at R53. Review these together because the overcurrent threshold depends on the resistance of both parts and the PCB.
+The [A2 stock check](../track-c-hw-fw/ecad-1s/availability.csv) covers all 34 SMT lines for two samples before attrition. Check factory pack protection and use captive bench leads for the first samples.
 
 ## What can be built through JLCPCB
 
@@ -30,4 +30,4 @@ For a Nordic consignment, request the JLC part number and assembly review before
 
 ## Single-cell prototype
 
-Use the [A1 bench assembly instructions](../track-c-hw-fw/ecad-1s/BUILD.md), [hand wiring list](../track-c-hw-fw/ecad-1s/bench-bom.csv) and [1S power screen](power.md). The parts register includes alternatives. The A1-BENCH assembly package defines the 98 fitted placements. Check live availability at quotation.
+Use the [A2 bench assembly instructions](../track-c-hw-fw/ecad-1s/BUILD.md), [hand wiring list](../track-c-hw-fw/ecad-1s/bench-bom.csv) and [1S power screen](power.md). The parts register includes alternatives. The A2 assembly package defines the 92 fitted placements. Check live availability at quotation.

@@ -33,13 +33,6 @@ for ref in sorted(fitted):
                      if min(p.GetSizeX(),p.GetSizeY()) < 250000})
     if narrow:
         print(f'{ref} pad sections below 0.25 mm: {narrow} mm')
-    if ref == 'Q2':
-        pitch = min(hypot(a.GetPosition().x-b.GetPosition().x,
-                          a.GetPosition().y-b.GetPosition().y)
-                    for a,b in combinations(pads,2))/1e6
-        print(f'Q2 minimum center spacing {pitch:.3f} mm. Confirm CSP process against 0.35 mm IC guidance.')
-
-
 def gap(a,b):
     return hypot(max(0,a.GetLeft()-b.GetRight(),b.GetLeft()-a.GetRight()),
                  max(0,a.GetTop()-b.GetBottom(),b.GetTop()-a.GetBottom()))/1e6
@@ -47,7 +40,7 @@ def gap(a,b):
 
 print('Pairs below 1 mm near QFN or similar leadless packages (advisory proxy)')
 for a,b in combinations(lands,2):
-    if not {a,b}.intersection({'U3','U4','U5','U7','U9','Q2'}):
+    if not {a,b}.intersection({'U3','U4','U5','U7'}):
         continue
     distance = min(gap(x,y) for x in lands[a] for y in lands[b])
     if distance < .99999:

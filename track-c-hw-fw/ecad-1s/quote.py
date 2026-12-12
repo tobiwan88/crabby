@@ -1,4 +1,4 @@
-"""Generate the local A1 simulator bench build. No upload or production release."""
+"""Generate the local A2 simulator bench build. No upload or production release."""
 import csv
 import hashlib
 from pathlib import Path
@@ -12,7 +12,8 @@ import zipfile
 
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
-dest = repo / '.artifacts/ecad/A1-BENCH'
+dest = repo / '.artifacts/ecad/A2-review'
+upload = repo / 'manufacturing/JLCPCB-A2'
 dest.parent.mkdir(parents=True, exist_ok=True)
 if not __debug__:
     raise RuntimeError('Checks require Python assertions')
@@ -25,7 +26,7 @@ def rows(path):
 
 def write(path, fields, data):
     with path.open('w', newline='') as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(fields)
         writer.writerows(data)
 
@@ -42,12 +43,14 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
     run('kicad-cli','sch','erc','--severity-all','--exit-code-violations','-o',out/'ERC.rpt',sch)
     run('kicad-cli','pcb','drc','--severity-all','--all-track-errors','--schematic-parity',
         '--exit-code-violations','-o',out/'DRC.rpt',board)
-    run('kicad-cli','sch','export','pdf','-o',out/'A1.pdf',sch)
+    run('kicad-cli','sch','export','pdf','-o',out/'A2.pdf',sch)
+    files = out/'upload'
+    files.mkdir()
     fab = out/'layers'
     fab.mkdir()
     layers = 'F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts,F.Paste'
-    run('kicad-cli','pcb','export','gerbers','-l',layers,'-o',str(fab)+'/',board)
-    run('kicad-cli','pcb','export','drill','--excellon-separate-th','-o',str(fab)+'/',board)
+    run('kicad-cli','pcb','export','gerbers','--use-drill-file-origin','--check-zones','-l',layers,'-o',str(fab)+'/',board)
+    run('kicad-cli','pcb','export','drill','--drill-origin','plot','--excellon-separate-th','-o',str(fab)+'/',board)
     assert len(list(fab.glob('*.drl'))) == 2
     assert {f.suffix for f in fab.iterdir()} >= {'.gtl','.g1','.g2','.g3','.g4','.gbl','.gts','.gbs','.gto','.gbo','.gm1'}
     assert 'C1.900' in (fab/'crabby-PTH.drl').read_text()
@@ -64,16 +67,42 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         fitted.update(refs)
         bom.append([stock[code],','.join(refs),group['Footprint'].split(':')[1],code])
     assert {r[0] for r in manual} == {'J1','J2','J4','J6'}
-    assert len(fitted) == 98 and fitted == set(re.findall(r'%TO\.C,([^*]+)',paste.read_text()))
-    place = rows(here/'placement.csv')
-    assert fitted == {p['Ref'] for p in place} - {r[0] for r in manual}
-    write(out/'BOM.csv',['Comment','Designator','Footprint','LCSC Part #'],bom)
+    assert len(fitted) == 92 and fitted == set(re.findall(r'%TO\.C,([^*]+)',paste.read_text()))
+    place = {p['Ref']:p for p in rows(here/'placement.csv')}
+    assert fitted == set(place) - {r[0] for r in manual}
+    run('kicad-cli','pcb','export','pos','--side','front','--format','csv','--units','mm',
+        '--use-drill-file-origin','-o',out/'positions.csv',board)
+    cpl = []
+    for item in rows(out/'positions.csv'):
+        ref = item['Ref']
+        if ref not in fitted:
+            continue
+        x,y,angle = (float(item[k]) for k in ('PosX','PosY','Rot'))
+        expected = place[ref]
+        assert item['Side']=='top' and 0 <= x <= 65 and 0 <= y <= 55, ref
+        assert abs(x-float(expected['X_from_left_mm'])) < .001, ref
+        assert abs(y-float(expected['Y_from_front_mm'])) < .001, ref
+        assert (angle-float(expected['Rotation_deg'])) % 360 == 0, ref
+        cpl.append([ref,f'{x:.4f}',f'{y:.4f}',f'{angle%360:g}','Top'])
+    assert len(cpl)==len(fitted) and {r[0] for r in cpl}==fitted
+    write(files/'BOM.csv',['Comment','Designator','Footprint','LCSC Part #'],bom)
+    write(files/'CPL.csv',['Designator','Mid X','Mid Y','Rotation','Layer'],cpl)
     shutil.copy(here/'bench-bom.csv',out/'Manual.csv')
-    write(out/'CPL.csv',['Designator','Mid X','Mid Y','Layer','Rotation'],
-          ([p['Ref'],f"{100+float(p['X_from_left_mm']):.4f}mm",
-            f"{float(p['Y_from_front_mm'])-110:.4f}mm",'Top',p['Rotation_deg']]
-           for p in place if p['Ref'] in fitted))
-    shutil.make_archive(str(out/'A1-PCB'),'zip',fab)
+    # One flat CAM archive, no job manifests, assembly CSVs or report files.
+    gerbers = ['gtl','g1','g2','g3','g4','gbl','gts','gbs','gto','gbo','gtp','gm1']
+    outline, = fab.glob('*.gm1')
+    assert all(pt in outline.read_text() for pt in ('X0Y0D01','X65000000Y55000000D01'))
+    plated = (fab/'crabby-PTH.drl').read_text()
+    assert plated.count('G85')==4 and 'X23.5Y50.0' in plated and 'X28.5Y50.0' in plated
+    with zipfile.ZipFile(files/'Gerber.zip','w',zipfile.ZIP_DEFLATED) as archive:
+        for ext in gerbers:
+            layer, = fab.glob('*.'+ext)
+            assert '%MOMM*%' in layer.read_text() and layer.read_text().rstrip().endswith('M02*')
+            archive.write(layer,layer.name)
+        for drill in sorted(fab.glob('*.drl')):
+            archive.write(drill,drill.name)
+    with zipfile.ZipFile(files/'Gerber.zip') as archive:
+        assert archive.testzip() is None and len(archive.namelist()) == 14
     shutil.rmtree(fab)
     for side in ('top','bottom'):
         run('kicad-cli','pcb','render','--quality','basic','-w','1800','-h','1600',
@@ -83,7 +112,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
     assert {(r['LCSC'], r['MPN'], r['References'], int(r['Required_two_boards_before_attrition']))
             for r in inventory} == {(code, mpn, refs.replace(',', ' '), 2*len(refs.split(',')))
                                     for mpn, refs, _, code in bom}
-    assert sum(int(r['Required_two_boards_before_attrition']) for r in inventory) == 196
+    assert sum(int(r['Required_two_boards_before_attrition']) for r in inventory) == 184
     for r in inventory:
         if r['SMT_service'] not in {'Standard Only', 'Economic and Standard'}:
             raise ValueError(f"Standard PCBA eligibility unconfirmed for {r['MPN']}")
@@ -104,10 +133,12 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
     print(report)
     with (out/'power.txt').open('w') as stream:
         subprocess.run([sys.executable,repo/'track-b-sim/power_1s.py'],stdout=stream,check=True)
-    (out/'SHA256SUMS').write_text(''.join(
-        f'{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n' for f in sorted(out.iterdir())))
     dest.mkdir(exist_ok=True)
-    for path in out.iterdir():
-        shutil.copy(path,dest)
-    shutil.make_archive(str(dest),'zip',out)
-print(dest.with_suffix('.zip'))
+    upload.mkdir(parents=True,exist_ok=True)
+    for folder in (files,out):
+        for path in folder.iterdir():
+            if path.is_file():
+                shutil.copy(path,(upload if folder==files else dest)/path.name)
+    (dest/'SHA256SUMS').write_text(''.join(
+        f'{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n' for f in sorted(files.iterdir())))
+print(upload)

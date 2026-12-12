@@ -94,7 +94,7 @@ uint32_t a1_grant_starts(uint32_t pending, uint32_t active, unsigned input_mv,
     const uint32_t mask = (UINT32_C(1) << CHANNELS) - 1;
     if (!armed || input_mv < 3300 || input_mv > 4250 ||
         ((pending | active) & ~mask) || (pending & active)) return 0;
-    // 85 mV / 16.65 mOhm = 5.105 A (25 C estimate). Limit to 5 A on the battery path.
+    // A2 bench policy only. The 5 A input ceiling does not qualify the pack or leads.
     // 85% efficiency and 5.19 V high rail. budget_ma may further derate.
     unsigned cap = (5000u * input_mv / 100u * 85u) / 5190u;
     if (budget_ma < cap) cap = budget_ma;
