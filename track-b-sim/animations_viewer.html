@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crabby Motion Reference</title>
+<style>
+:root {
+  --bg: #fff6e6; --panel: #fffdf8; --ink: #111f35; --muted: #5d6f86; --line: #e8d9bd;
+  --floor: #d9c7a3; --accent: #ff9677; --mint: #80cfc0; --ocean: #38526a; --honey: #ffb64f;
+  --ok: #2f9e7b; --warn: #c98a00; --bad: #d4533b; --stage: #fbeed4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1a2d; --panel: #14243b; --ink: #f4ead6; --muted: #9fb0c6; --line: #263b58;
+    --floor: #2a4263; --stage: #0b1626; --ocean: #9fc3de;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1a2d; --panel: #14243b; --ink: #f4ead6; --muted: #9fb0c6; --line: #263b58;
+  --floor: #2a4263; --stage: #0b1626; --ocean: #9fc3de;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 20px; margin: 0 0 2px; letter-spacing: .2px; }
+.sub { color: var(--muted); margin: 0 0 12px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+@media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.stage { padding: 0; overflow: hidden; background: var(--stage); }
+canvas { display: block; width: 100%; }
+#view { height: 520px; cursor: grab; touch-action: none; }
+#view:active { cursor: grabbing; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+button, select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+button:hover { border-color: var(--ocean); }
+button[aria-pressed="true"], .tabs button[aria-selected="true"] { background: var(--ocean); color: var(--panel); border-color: var(--ocean); }
+:root[data-theme="dark"] button[aria-pressed="true"], :root[data-theme="dark"] .tabs button[aria-selected="true"] { color: #0e1a2d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button[aria-pressed="true"], :root:not([data-theme="light"]) .tabs button[aria-selected="true"] { color: #0e1a2d; } }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--panel); }
+.bar input[type=range] { accent-color: var(--accent); }
+#scrub { flex: 1 1 200px; min-width: 120px; }
+.bar label { color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+.small { font-size: 12px; color: var(--muted); }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+.metrics { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 0; }
+.metrics dt { color: var(--muted); }
+.metrics dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.chip { display: inline-block; padding: 0 7px; border-radius: 99px; font-size: 12px; font-weight: 600; margin-left: 6px; color: #fff; }
+.chip.ok { background: var(--ok); } .chip.warn { background: var(--warn); } .chip.bad { background: var(--bad); }
+.below { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+@media (max-width: 960px) { .below { grid-template-columns: 1fr; } }
+#gait, #chart { height: 190px; }
+.stack > * + * { margin-top: 14px; }
+p { margin: 0 0 8px; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+ul.notes { margin: 0; padding-left: 18px; } ul.notes li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>C.R.A.B.B.Y. motion reference</h1>
+  <p class="sub">Kinematic loops from the firmware gait and IK on the current CAD geometry. No servo dynamics, load or balance control.</p>
+  <div class="grid">
+    <div>
+      <div class="card stage">
+        <canvas id="view" aria-label="3D view of the crab skeleton"></canvas>
+        <div class="bar">
+          <button id="play" aria-pressed="true">Pause</button>
+          <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Position in loop">
+          <label>Speed <input id="speed" type="range" min="0.1" max="2" step="0.05" value="1" style="width:90px"><span id="speedv" class="small">1.0×</span></label>
+        </div>
+        <div class="bar" style="padding-top:0;border-top:0">
+          <span class="small">View</span>
+          <button data-view="iso">Iso</button><button data-view="top">Top</button><button data-view="front">Front</button><button data-view="side">Side</button>
+          <span style="flex:1"></span>
+          <button id="follow" aria-pressed="true">Follow</button>
+          <button id="prints" aria-pressed="true">Footprints</button>
+          <button id="shell" aria-pressed="true">Shell</button>
+          <button id="labels" aria-pressed="true">Labels</button>
+        </div>
+      </div>
+      <div class="below">
+        <div class="card"><h2>Foot contact</h2><canvas id="gait"></canvas>
+          <div class="legend small"><span><i style="background:var(--ocean)"></i>stance</span><span><i style="background:var(--accent)"></i>swing</span></div></div>
+        <div class="card"><h2>Joint angles <select id="chartsel" aria-label="Joint group"></select></h2><canvas id="chart"></canvas>
+          <div class="legend small" id="chartlegend"></div></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="tabs" id="tabs" role="tablist"></div><div id="info"></div></div>
+      <div class="card"><h2>Screens for this loop</h2><dl class="metrics" id="metrics"></dl></div>
+      <div class="card"><h2>Reading the numbers</h2>
+        <ul class="notes small">
+          <li>Torque is a quasi-static vertical-load screen against the listed 0.8 kgf·cm stall at 5 V. It excludes friction, acceleration and thermal limits.</li>
+          <li>The CAD result covers sampled mesh poses only. Treat any clip not marked clear as unreviewed.</li>
+          <li>Joint limits come from the servo calibration, which does not exist yet. Ranges are what each loop uses.</li>
+        </ul></div>
+    </div>
+  </div>
+</div>
+<script>
+const DATA = /*DATA*/null;
+const $ = (s) => document.querySelector(s);
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const rate = DATA.rate, names = Object.keys(DATA.clips), LEGS = DATA.legs;
+const state = { clip: names[0], t: 0, playing: true, speed: 1, az: -0.62, el: 0.5, dist: 400, follow: true, prints: true, shell: true, labels: true, tx: 0, ty: 0, tz: 28, sel: "LF" };
+const cv = $("#view"), ctx = cv.getContext("2d");
+let W = 0, H = 0, dpr = 1;
+
+// ---------- clip helpers
+const clipOf = () => DATA.clips[state.clip];
+const duration = (c) => c.frames.length / rate;
+function sample(c, T) {
+  const n = c.frames.length, dur = n / rate, cyc = Math.floor(T / dur), lt = T - cyc * dur;
+  const fp = lt * rate, i0 = Math.floor(fp) % n, i1 = (i0 + 1) % n, a = fp - Math.floor(fp);
+  const F0 = c.frames[i0], F1 = c.frames[i1];
+  const wrap = i1 === 0 ? c.shift : [0, 0, 0];
+  const off = state.follow ? c.shift.map((v) => v * cyc) : [0, 0, 0];
+  const mix = (p, q, w) => p.map((v, k) => v + (q[k] + (w ? w[k % 3] : 0) - v) * a + (off[k % 3] || 0) * (w ? 1 : 0));
+  return {
+    pos: mix(F0.pos, F1.pos, wrap),
+    rot: F0.rot.map((v, k) => v + (F1.rot[k] - v) * a),
+    legs: F0.legs.map((l, i) => mix(l, F1.legs[i], wrap)),
+    arms: F0.arms.map((l, i) => mix(l, F1.arms[i], wrap)),
+    swing: F0.swing, frame: i0 + a, cycle: cyc, off,
+  };
+}
+
+// ---------- camera
+let cam;
+function setCamera(tx, ty, tz) {
+  const ce = Math.cos(state.el), se = Math.sin(state.el);
+  const eye = [tx + state.dist * ce * Math.sin(state.az), ty - state.dist * ce * Math.cos(state.az), tz + state.dist * se];
+  const f = norm([tx - eye[0], ty - eye[1], tz - eye[2]]);
+  let r = cross(f, [0, 0, 1]); if (Math.hypot(...r) < 1e-4) r = [1, 0, 0]; r = norm(r);
+  const u = cross(r, f);
+  cam = { eye, f, r, u, k: Math.min(W, H * 1.35) * 1.38 };
+}
+const norm = (v) => { const m = Math.hypot(...v) || 1; return v.map((x) => x / m); };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function proj(p) {
+  const d = [p[0] - cam.eye[0], p[1] - cam.eye[1], p[2] - cam.eye[2]];
+  const z = dot(d, cam.f) || 1e-3, s = cam.k / z;
+  return [W / 2 + dot(d, cam.r) * s, H * 0.5 - dot(d, cam.u) * s, z, s];
+}
+
+// ---------- primitives, painter sorted
+let prims = [];
+const line = (a, b, w, col, alpha = 1) => { const A = proj(a), B = proj(b); prims.push({ z: (A[2] + B[2]) / 2, f: () => { ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, w * (A[3] + B[3]) / 2); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); } }); };
+const dotp = (p, r, col, alpha = 1) => { const A = proj(p); prims.push({ z: A[2] - 0.5, f: () => { ctx.globalAlpha = alpha; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(A[0], A[1], Math.max(1.2, r * A[3]), 0, 7); ctx.fill(); } }); };
+const poly = (pts, stroke, fill, w = 1.2, alpha = 1, close = true, zb = 0) => { const P = pts.map(proj); const z = P.reduce((s, q) => s + q[2], 0) / P.length + zb; prims.push({ z, f: () => { ctx.globalAlpha = alpha; ctx.beginPath(); P.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); if (close) ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.stroke(); } } }); };
+const text = (p, s, col) => { const A = proj(p); prims.push({ z: A[2] - 2, f: () => { ctx.globalAlpha = 0.9; ctx.fillStyle = col; ctx.font = "600 11px ui-sans-serif, system-ui"; ctx.textAlign = "center"; ctx.fillText(s, A[0], A[1]); } }); };
+
+// ---------- body shell
+function ring(w, h, r, n = 5) {
+  const pts = [], cx = w / 2 - r, cy = h / 2 - r;
+  [[1, -1, 0], [-1, -1, 1], [-1, 1, 2], [1, 1, 3]].forEach(([sx, sy, q]) => { for (let i = 0; i <= n; i++) { const a = (Math.PI / 2) * (q + i / n); pts.push([sx * cx + r * Math.cos(a), sy * cy + r * Math.sin(a)]); } });
+  return pts;
+}
+function shellPoints() {
+  const d = DATA.dims, b = d.belly, c = d.canopy;
+  const belly = ring(b[0], b[1], 16), c0 = ring(c[0], c[1], 27), c1 = ring(c[0] * 0.84, c[1] * 0.84, 24), c2 = ring(c[0] * 0.5, c[1] * 0.5, 20);
+  return { belly: belly.map((p) => [p[0], p[1], b[2]]), c0: c0.map((p) => [p[0], p[1], c[2]]), c1: c1.map((p) => [p[0], p[1], 72]), c2: c2.map((p) => [p[0], p[1], c[3]]) };
+}
+const SHELL = shellPoints();
+const toWorld = (S, p) => { const R = S.rot; return [S.pos[0] + R[0] * p[0] + R[1] * p[1] + R[2] * p[2], S.pos[1] + R[3] * p[0] + R[4] * p[1] + R[5] * p[2], S.pos[2] + R[6] * p[0] + R[7] * p[1] + R[8] * p[2]]; };
+function drawShell(S, ink, mint) {
+  const W_ = (ring_) => ring_.map((p) => toWorld(S, p));
+  const bl = W_(SHELL.belly), c0 = W_(SHELL.c0), c1 = W_(SHELL.c1), c2 = W_(SHELL.c2);
+  poly(bl, css("--ocean"), "rgba(255,228,178,.55)", 1.4, 0.95, true, 40);
+  poly(c0, css("--ocean"), null, 1.1, 0.7);
+  poly(c1, css("--ocean"), null, 1.1, 0.6);
+  poly(c2, css("--ocean"), "rgba(255,228,178,.35)", 1.1, 0.8, true, -20);
+  for (let i = 0; i < c0.length; i += 3) line(c0[i], c1[Math.min(i, c1.length - 1)], 1, css("--ocean"), 0.35);
+  for (let i = 0; i < bl.length; i += 6) line(bl[i], c0[Math.min(i, c0.length - 1)], 1, css("--ocean"), 0.35);
+  // face bezel on the -Y side
+  const fy = -DATA.dims.canopy[1] / 2 * 0.98, fz = 68;
+  const face = [[-19, fy, fz - 11], [19, fy, fz - 11], [19, fy, fz + 11], [-19, fy, fz + 11]].map((p) => toWorld(S, p));
+  poly(face, css("--ocean"), "rgba(17,31,53,.92)", 1.2, 1, true, -30);
+  [-5.7, 5.7].forEach((x) => dotp(toWorld(S, [x, fy - 0.5, fz + 1]), 2.8, "#80faff"));
+  [-15, 15].forEach((x) => line(toWorld(S, [x, -6, 86]), toWorld(S, [x * 1.1, -8, 99]), 2.4, css("--accent"), 0.95));
+}
+
+// ---------- scene
+function drawScene(S) {
+  const c = clipOf(), ink = css("--ink"), ocean = css("--ocean"), mint = css("--mint"), acc = css("--accent");
+  setCamera(state.follow ? S.pos[0] : 0, state.follow ? S.pos[1] : 0, 28);
+  prims = [];
+  // floor grid, world fixed, snapped around the camera target
+  const g = 20, span = 14, cx = Math.round((state.follow ? S.pos[0] : 0) / g) * g, cy = Math.round((state.follow ? S.pos[1] : 0) / g) * g;
+  const floor = css("--floor");
+  ctx.save();
+  for (let i = -span; i <= span; i++) {
+    const fade = 1 - Math.abs(i) / (span + 1);
+    ctx.globalAlpha = 0.18 + 0.5 * fade;
+    for (const [a, b] of [[[cx + i * g, cy - span * g, 0], [cx + i * g, cy + span * g, 0]], [[cx - span * g, cy + i * g, 0], [cx + span * g, cy + i * g, 0]]]) {
+      const A = proj(a), B = proj(b);
+      ctx.strokeStyle = floor; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  // footprints from earlier touchdowns
+  if (state.prints && c.locomotion) {
+    const dur = duration(c);
+    for (let k = 0; k <= 2; k++) {
+      const cyc = S.cycle - k; if (cyc < 0) continue;
+      for (const f of c.falls) {
+        const t = cyc * dur + f.t; if (t > state.t) continue;
+        const age = (state.t - t) / (dur * 2.4); if (age > 1) continue;
+        const p = [f.x + c.shift[0] * cyc, f.y + c.shift[1] * cyc, 0];
+        dotp(p, 4.5, ocean, 0.5 * (1 - age));
+      }
+    }
+  }
+  // legs
+  LEGS.forEach((name, i) => {
+    const L = S.legs[i], pt = (k) => [L[3 * k], L[3 * k + 1], L[3 * k + 2]];
+    const hip = pt(0), pitch = pt(1), knee = pt(2), ctr = pt(3);
+    const swing = S.swing[i] > 0.5;
+    const col = swing ? acc : mint;
+    line(hip, pitch, 7.5, ocean); line(pitch, knee, 10, ocean); line(knee, ctr, 10, ocean);
+    line(hip, pitch, 5.2, col); line(pitch, knee, 7.8, col); line(knee, ctr, 7.8, col);
+    dotp(pitch, 5.4, ocean); dotp(knee, 5.4, ocean); dotp(pitch, 3.2, css("--panel")); dotp(knee, 3.2, css("--panel"));
+    // pad circle in the vertical plane of the shin
+    const ux = ctr[0] - hip[0], uy = ctr[1] - hip[1], um = Math.hypot(ux, uy) || 1, u = [ux / um, uy / um];
+    const ring_ = []; for (let a = 0; a < 6.3; a += 0.45) ring_.push([ctr[0] + DATA.dims.sole_radius * Math.cos(a) * u[0], ctr[1] + DATA.dims.sole_radius * Math.cos(a) * u[1], ctr[2] + DATA.dims.sole_radius * Math.sin(a)]);
+    poly(ring_, ocean, swing ? "rgba(255,150,119,.35)" : "rgba(128,207,192,.3)", 1.4, 0.95);
+    const ground = [ctr[0], ctr[1], 0];
+    if (swing) dotp(ground, 3.5, ink, 0.18); else dotp(ground, 3, acc, 0.95);
+    if (state.labels) text([pitch[0], pitch[1], pitch[2] + 9], name, ink);
+  });
+  // arms
+  S.arms.forEach((A, side) => {
+    const pt = (k) => [A[3 * k], A[3 * k + 1], A[3 * k + 2]], yawAxis = pt(0), pivot = pt(1), wrist = pt(2);
+    line(yawAxis, pivot, 6, ocean); line(yawAxis, pivot, 3.6, css("--honey"));
+    line(pivot, wrist, 7, ocean); line(pivot, wrist, 4.6, css("--honey"));
+    dotp(pivot, 5, ocean);
+    const cn = []; for (let k = 3; k < 11; k++) cn.push(pt(k));
+    const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+    const face = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]];
+    face.forEach((f) => poly(f.map((k) => cn[k]), ocean, "rgba(255,150,119,.55)", 1.1, 0.95));
+  });
+  if (state.shell) drawShell(S, ink, mint);
+  prims.sort((a, b) => b.z - a.z);
+  ctx.save(); prims.forEach((p) => p.f()); ctx.restore(); ctx.globalAlpha = 1;
+}
+
+// ---------- charts
+function drawGait(c, t) {
+  const g = $("#gait"), x = g.getContext("2d"), w = g.width, h = g.height, ink = css("--ink"), mut = css("--muted");
+  x.clearRect(0, 0, w, h); x.font = `${11 * dpr}px ui-sans-serif, system-ui`; x.textBaseline = "middle";
+  const left = 34 * dpr, top = 6 * dpr, rowH = (h - 22 * dpr) / 6, n = c.frames.length;
+  LEGS.forEach((name, i) => {
+    const y = top + rowH * i;
+    x.fillStyle = mut; x.textAlign = "left"; x.fillText(name, 2 * dpr, y + rowH / 2);
+    x.fillStyle = css("--ocean"); x.globalAlpha = 0.85; x.fillRect(left, y + rowH * 0.22, w - left - 4 * dpr, rowH * 0.56); x.globalAlpha = 1;
+    x.fillStyle = css("--accent");
+    let s = null;
+    for (let f = 0; f <= n; f++) {
+      const sw = f < n && c.frames[f].swing[i] > 0.5;
+      if (sw && s === null) s = f;
+      if (!sw && s !== null) { x.fillRect(left + (s / n) * (w - left - 4 * dpr), y + rowH * 0.22, ((f - s) / n) * (w - left - 4 * dpr), rowH * 0.56); s = null; }
+    }
+  });
+  const px = left + ((t % duration(c)) / duration(c)) * (w - left - 4 * dpr);
+  x.strokeStyle = ink; x.lineWidth = 1.5 * dpr; x.beginPath(); x.moveTo(px, 0); x.lineTo(px, h - 18 * dpr); x.stroke();
+  x.fillStyle = mut; x.textAlign = "right"; x.fillText(duration(c).toFixed(1) + " s loop", w - 4 * dpr, h - 8 * dpr);
+}
+function chartSeries(c) {
+  const i = LEGS.indexOf(state.sel), q = (f, k) => (f.q[k] * 180) / Math.PI;
+  if (i >= 0) return [
+    { n: "yaw", col: css("--ocean"), v: (f) => q(f, 2 * i) },
+    { n: "hip elevation", col: css("--accent"), v: (f) => q(f, 2 * i + 1) },
+    { n: "knee − 90°", col: css("--ok"), v: (f) => q(f, 16 + i) - 90 },
+  ];
+  return [
+    { n: "L yaw", col: css("--ocean"), v: (f) => q(f, 12) }, { n: "L pitch", col: css("--accent"), v: (f) => q(f, 13) },
+    { n: "R yaw", col: css("--ok"), v: (f) => q(f, 14) }, { n: "R pitch", col: css("--honey"), v: (f) => q(f, 15) },
+  ];
+}
+function drawChart(c, t) {
+  const g = $("#chart"), x = g.getContext("2d"), w = g.width, h = g.height, mut = css("--muted");
+  x.clearRect(0, 0, w, h); x.font = `${11 * dpr}px ui-sans-serif, system-ui`;
+  const S = chartSeries(c), n = c.frames.length, l = 34 * dpr, b = 16 * dpr, tp = 6 * dpr;
+  let lo = -10, hi = 10; S.forEach((s) => c.frames.forEach((f) => { const v = s.v(f); lo = Math.min(lo, v); hi = Math.max(hi, v); }));
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const X = (i) => l + (i / n) * (w - l - 4 * dpr), Y = (v) => tp + (1 - (v - lo) / (hi - lo)) * (h - tp - b);
+  x.strokeStyle = css("--line"); x.fillStyle = mut; x.lineWidth = 1; x.textAlign = "right";
+  const step = hi - lo > 80 ? 30 : 15;
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) { x.beginPath(); x.moveTo(l, Y(v)); x.lineTo(w, Y(v)); x.stroke(); x.fillText(v + "°", l - 4 * dpr, Y(v) + 3 * dpr); }
+  S.forEach((s) => { x.strokeStyle = s.col; x.lineWidth = 2 * dpr; x.beginPath(); c.frames.forEach((f, i) => (i ? x.lineTo(X(i), Y(s.v(f))) : x.moveTo(X(i), Y(s.v(f))))); x.stroke(); });
+  const px = X(((t % duration(c)) / duration(c)) * n);
+  x.strokeStyle = css("--ink"); x.lineWidth = 1.5 * dpr; x.beginPath(); x.moveTo(px, tp); x.lineTo(px, h - b); x.stroke();
+  $("#chartlegend").innerHTML = S.map((s) => `<span><i style="background:${s.col}"></i>${s.n}</span>`).join("");
+}
+
+// ---------- panel
+function chip(kind, label) { return `<span class="chip ${kind}">${label}</span>`; }
+function renderInfo() {
+  const c = clipOf(), r = c.report, cad = c.cad;
+  $("#info").innerHTML = `<p><strong>${c.title}</strong></p><p class="small">${c.blurb}</p><ul class="notes small">${c.notes.map((n) => `<li>${n}</li>`).join("")}</ul>`;
+  const lvl = (v, a, b) => (v <= a ? "ok" : v <= b ? "warn" : "bad");
+  const rows = [
+    ["Loop", `${r.seconds.toFixed(1)} s · ${r.frames} frames`],
+    ["Body speed", c.locomotion ? `${r.speed_mm_s} mm/s` : "in place"],
+    ["Peak joint speed", `${Math.max(...Object.values(r.peak_joint_deg_s)).toFixed(0)} °/s ${chip(lvl(r.peak_vs_unloaded_rating, 0.3, 0.6), (r.peak_vs_unloaded_rating * 100).toFixed(0) + "% of rating")}`],
+    ["Hip load / stall", `${r.hip_kgf_cm.toFixed(2)} kgf·cm ${chip(lvl(r.hip_factored_vs_stall, 0.6, 0.85), "×1.5: " + (r.hip_factored_vs_stall * 100).toFixed(0) + "%")}`],
+    ["Feet down (min)", r.min_feet_down],
+    ["Static margin", `${r.static_margin_mm.toFixed(0)} mm`],
+    ["Sole contact offset", `${r.pad_contact_offset_mm.toFixed(1)} / ${r.pad_limit_mm} mm ${chip(lvl(r.pad_contact_offset_mm / r.pad_limit_mm, 0.8, 0.95), "")}`],
+    ["Yaw range", r.joint_range_deg.yaw.map((v) => v + "°").join(" … ")],
+    ["Hip range", r.joint_range_deg.hip.map((v) => v + "°").join(" … ")],
+    ["Knee range", r.joint_range_deg.knee.map((v) => v + "°").join(" … ")],
+    ["Arm yaw / pitch", `${r.joint_range_deg.arm_yaw[1]}° / ${r.joint_range_deg.arm_pitch.map((v) => v + "°").join(" … ")}`],
+    ["Link capsule gap", `${r.capsule_gap_mm.toFixed(0)} mm (${r.capsule_pair})`],
+    ["CAD mesh check", cad ? (cad.clear ? `clear, ${cad.poses} poses ${chip("ok", "pass")}` : `${cad.hits} pair(s) touch ${chip("bad", "fail")}`) : `not run ${chip("warn", "pending")}`],
+  ];
+  $("#metrics").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+}
+
+// ---------- controls
+function select(name) {
+  state.clip = name; state.t = 0; $("#scrub").value = 0;
+  document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.clip === name));
+  renderInfo();
+}
+$("#tabs").innerHTML = names.map((n) => `<button role="tab" data-clip="${n}">${DATA.clips[n].label}</button>`).join("");
+$("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) select(b.dataset.clip); });
+$("#chartsel").innerHTML = [...LEGS, "Arms"].map((n) => `<option>${n}</option>`).join("");
+$("#chartsel").addEventListener("change", (e) => { state.sel = e.target.value; });
+$("#play").onclick = (e) => { state.playing = !state.playing; e.target.setAttribute("aria-pressed", state.playing); e.target.textContent = state.playing ? "Pause" : "Play"; };
+$("#speed").oninput = (e) => { state.speed = +e.target.value; $("#speedv").textContent = state.speed.toFixed(2).replace(/0$/, "") + "×"; };
+$("#scrub").oninput = (e) => { state.t = (e.target.value / 1000) * duration(clipOf()); };
+for (const id of ["follow", "prints", "shell", "labels"]) $("#" + id).onclick = (e) => { state[id] = !state[id]; e.target.setAttribute("aria-pressed", state[id]); if (id === "follow") state.t = state.t % duration(clipOf()); };
+const VIEWS = { iso: [-0.62, 0.5, 400], top: [0, 1.5, 420], front: [0, 0.12, 400], side: [Math.PI / 2, 0.12, 400] };
+document.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => { [state.az, state.el, state.dist] = VIEWS[b.dataset.view]; }));
+let drag = null;
+cv.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", (e) => { if (!drag) return; state.az -= (e.clientX - drag[0]) * 0.008; state.el = Math.max(0.05, Math.min(1.5, state.el + (e.clientY - drag[1]) * 0.006)); drag = [e.clientX, e.clientY]; });
+cv.addEventListener("pointerup", () => (drag = null));
+cv.addEventListener("wheel", (e) => { e.preventDefault(); state.dist = Math.max(220, Math.min(1000, state.dist * (1 + e.deltaY * 0.001))); }, { passive: false });
+addEventListener("keydown", (e) => { if (e.code === "Space" && e.target === document.body) { e.preventDefault(); $("#play").click(); } });
+
+function resize() {
+  dpr = Math.min(2, devicePixelRatio || 1);
+  for (const [id, hh] of [["view", null], ["gait", 190], ["chart", 190]]) {
+    const c = $("#" + id), r = c.getBoundingClientRect();
+    c.width = Math.round(r.width * dpr); c.height = Math.round((hh ? hh : r.height) * dpr);
+  }
+  W = cv.width; H = cv.height;
+}
+addEventListener("resize", resize);
+
+// ---------- precompute, then run
+for (const n of names) {
+  const c = DATA.clips[n]; c.falls = [];
+  c.frames.forEach((f, k) => { const p = c.frames[(k + c.frames.length - 1) % c.frames.length]; f.swing.forEach((s, i) => { if (!s && p.swing[i]) c.falls.push({ t: k / rate, x: f.legs[i][9], y: f.legs[i][10] }); }); });
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const c = clipOf();
+  if (state.playing) { state.t += dt * state.speed; if (!state.follow) state.t %= duration(c); }
+  $("#scrub").value = ((state.t % duration(c)) / duration(c)) * 1000;
+  ctx.clearRect(0, 0, W, H);
+  const S = sample(c, state.t);
+  drawScene(S); drawGait(c, state.t); drawChart(c, state.t);
+  requestAnimationFrame(frame);
+}
+resize(); select(DATA.start && DATA.clips[DATA.start] ? DATA.start : names[0]); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
