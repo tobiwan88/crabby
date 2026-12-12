@@ -2,6 +2,12 @@
 
 **2026-12-11 · Engineering sample only.** Use the ESP32-S3-WROOM-1-N16R8 fallback and retain PCA9685 for the first layout. Keep Raytac AN54LM-P20B as the preferred Nordic investigation. These options require separate layouts. No inventory has been reserved.
 
+## Assembly sourcing preference
+
+Prefer exact MPNs available directly from JLCPCB for every new or replacement SMT part. Verify the JLC part code, package, land pattern and electrical limits before layout. Recheck quantities including attrition in the quote. Treat Global Sourcing and consignment as exceptions.
+
+The [A1 stock check](../track-c-hw-fw/ecad-1s/availability.csv) covers all 40 SMT lines for two samples before attrition. Q2 uses [C5290311](https://jlcpcb.com/partdetail/C5290311) with [C2073455](https://jlcpcb.com/partdetail/C2073455) at R53. Review these together because the overcurrent threshold depends on the resistance of both parts and the PCB.
+
 ## What can be built through JLCPCB
 
 [Parts register](parts.csv) records the exact manufacturer part number, package, public stock status, assembly class and direct links for each candidate. The snapshot uses JLCPCB product-page availability and LCSC product-page inventory, retrieved separately. They do not represent the same stock pool. Recheck the [assembly BOM tool](https://jlcpcb.com/parts) against the final design and board quantity. Some pages can be cached. A catalogue match confirms identity, not footprint fit or an order allocation.

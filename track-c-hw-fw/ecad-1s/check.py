@@ -114,8 +114,10 @@ for ref, value in {"R36":"5k1", "R37":"2k", "R38":"237k", "R41":"73k2", "R42":"1
                    "R31":"10k", "R25":"22", "R26":"22"}.items():
     assert parts[ref].findtext("value") == value, ref
 
-for ref in ("Q2","Q3"):
-    assert [nets[ref,k] for k in ("A1","A2","B1","B2","C1","C2")] == [
-        "CELL_NEG","GND","DSG_GATE","CHG_GATE","CELL_NEG","GND"]
-assert named["CELL_NEG"] == {"J4.1","U9.4","C28.2","Q2.A1","Q2.C1","Q3.A1","Q3.C1"}
+assert [nets["Q2",str(k)] for k in range(1,11)] == [
+    "FET_S1","FET_S1","DSG_GATE","FET_S1","FET_S1",
+    "GND","GND","CHG_GATE","GND","GND"]
+assert named["CELL_NEG"] == {"J4.1","U9.4","C28.2","R53.1"}
+assert named["FET_S1"] == {"R53.2","Q2.1","Q2.2","Q2.4","Q2.5"}
+assert parts["R53"].findtext("value") == "5m 1% 1W"
 assert named["UART_RX"] == {"U1.36","TP2.1"} and named["UART_TX"] == {"U1.37","TP3.1"}

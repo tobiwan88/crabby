@@ -3,6 +3,8 @@ import math
 
 VOUT = .6 * (1 + 73.2 / 10)
 EFF = .90
+# Q2 at 2.5 V drive, R53 at +1%, assumed PCB path. Screen at 25 C.
+SENSE_MOHM = 6.10 + 5.05 + 5.5
 UV = 3.08  # TLV803EA30 typical falling threshold at J4
 
 
@@ -31,12 +33,15 @@ def buffered(voc, path, count):
     load, vin, amps, peak, flag = pulse(voc, path, count, 1.25, 5.19, .85)
     if vin is None:
         return 'collapse'
-    ok = flag == 'screen' and vin >= 3.30 and amps <= 6.0 and amps*13.5 < 85
+    ok = flag == 'screen' and vin >= 3.30 and amps <= 5.0 and amps*SENSE_MOHM < 85
     return f'{load:.3f} A rail, {vin:.3f} V loaded, {amps:.2f} A input, {peak:.2f} A peak L, ' + (
         'candidate' if ok else 'reject')
 
 
 def thermal():
+    print(f'U9 path {SENSE_MOHM:.2f} mOhm at 25 C assumed, 85 mV crossing {85/SENSE_MOHM:.2f} A')
+    for amps in (5., 8.27):
+        print(f'{amps:g} A: Q2 {amps**2*.0061:.3f} W, R53 {amps**2*.00505:.3f} W, sense {amps*SENSE_MOHM:.1f} mV')
     # Steady-state sensitivity only. Two TI reference boards, no enclosure model.
     # Assigning ALL converter losses to U5 is a conservative screening case.
     print('Thermal screen at 40 C local ambient, 3.3 V loaded input, 4.992 V output')
@@ -83,7 +88,7 @@ if __name__ == '__main__':
         fc = 100e3*ratio*.6*180e-6*13.5/(2*math.pi*VOUT*uf*1e-6)
         print(f'{uf:g} uF approximate crossover {fc:.0f} Hz, RHPZ/5 {rhpz/5:.0f} Hz')
     print(f'750 mAh at 92 mA ideally {.750/.092:.2f} h before taper and losses')
-    print('25% above total demand, 5.19 V high rail, 85% efficiency, 6 A input ceiling')
+    print('25% above total demand, 5.19 V high rail, 85% efficiency, 5 A input ceiling')
     for voc in (4.2, 3.7, 3.5):
         for path in (.05, .08):
             for count in (0,1,2,3,6):

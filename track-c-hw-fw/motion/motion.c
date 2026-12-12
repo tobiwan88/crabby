@@ -94,9 +94,9 @@ uint32_t a1_grant_starts(uint32_t pending, uint32_t active, unsigned input_mv,
     const uint32_t mask = (UINT32_C(1) << CHANNELS) - 1;
     if (!armed || input_mv < 3300 || input_mv > 4250 ||
         ((pending | active) & ~mask) || (pending & active)) return 0;
-    // 85 mV / 13.5 mOhm = 6.296 A. Round down to 6 A on the battery path.
+    // 85 mV / 16.65 mOhm = 5.105 A (25 C estimate). Limit to 5 A on the battery path.
     // 85% efficiency and 5.19 V high rail. budget_ma may further derate.
-    unsigned cap = (6000u * input_mv / 100u * 85u) / 5190u;
+    unsigned cap = (5000u * input_mv / 100u * 85u) / 5190u;
     if (budget_ma < cap) cap = budget_ma;
     // Bench profile allows one loaded channel across both PWM controllers.
     // 500 mA logic, 50 mA idle per servo and 600 mA starting are estimates.
