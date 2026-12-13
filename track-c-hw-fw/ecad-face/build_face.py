@@ -204,6 +204,9 @@ def vl53_footprint():
     s += pad('B1', 2.67, 0, 0.535, 0.515, layers, 'roundrect', extra=' (roundrect_rratio 0.15)')
     s += pad('B7', -2.67, 0, 0.535, 0.515, layers, 'roundrect', extra=' (roundrect_rratio 0.15)')
     s += pad('B4', 0, 0, 2.316, 1.2, '"F.Cu" "F.Mask"', 'rect')
+    # Thermal pad: two paste windows, about 55 % coverage, so the LGA does not float on a solder pillow.
+    for x in (-0.55, 0.55):
+        s += pad('', x, 0, 0.9, 0.85, '"F.Paste"', 'rect')
     s += ')\n'
     return s
 
@@ -211,19 +214,44 @@ def vl53_footprint():
 def fpc_footprint():
     """30 gold fingers, 0.7 mm pitch, tail 22 mm wide (Winstar WEO012864D).
 
-    Pads are soldered by hot bar / hand to the FPC fingers, so there is no paste layer.
+    Drawn from the component side as KiCad expects for a part that is placed on B.Cu
+    (pin 1 at +x here, so pin 1 lands at board -X seen from the front).  The F.Cu pads
+    are the primary landing (they become B.Cu when the footprint is flipped); the B.Cu
+    pads are the same pins on the other face, so the tail can be soldered whichever
+    side carries the contacts.  +y is the fold edge: the pad row is meant to sit
+    1.6 mm from the board edge that the tail wraps around.  Hot bar / hand solder,
+    so there is no paste layer.
     """
-    s = fp_header('WEO012864D_FPC_30P_0.7mm', 'Winstar WEO012864D FPC fingers, 30 x 0.4 mm at 0.7 mm pitch, tail 22 mm wide; manual hot-bar or hand solder',
+    s = fp_header('WEO012864D_FPC_30P_0.7mm', 'Winstar WEO012864D FPC fingers, 30 x 0.4 mm at 0.7 mm pitch, tail 22 mm wide, wrap-around tail, pads on both faces; manual hot-bar or hand solder',
                   'FPC OLED SSD1306 0.7mm pitch')
     for i in range(30):
-        x = (i - 14.5) * 0.7
+        x = 10.15 - 0.7 * i
         s += pad(str(i + 1), x, 0, 0.45, 2.0, '"F.Cu" "F.Mask"', 'rect')
-    s += rect('Dwgs.User', -11, 1.0, 11, 9.0, 0.1)
-    s += '\t(fp_text user "FPC tail 22 mm wide: keep clear" (at 0 5 0) (layer "Dwgs.User") (effects (font (size 0.8 0.8) (thickness 0.1))))\n'
-    s += rect('F.CrtYd', -11.2, -1.4, 11.2, 9.2, 0.05)
-    s += line('F.SilkS', -10.6, -1.45, 10.6, -1.45, 0.12)
-    s += '\t(fp_text user "1" (at -10.15 -2.4 0) (layer "F.SilkS") (effects (font (size 0.9 0.9) (thickness 0.15))))\n'
-    s += '\t(fp_text user "30" (at 10.15 -2.4 0) (layer "F.SilkS") (effects (font (size 0.9 0.9) (thickness 0.15))))\n'
+        s += pad(str(i + 1), x, 0, 0.45, 2.0, '"B.Cu" "B.Mask"', 'rect')
+    s += rect('Dwgs.User', -11, -1.0, 11, 1.6, 0.1)
+    s += line('Dwgs.User', -11.5, 1.6, 11.5, 1.6, 0.2)
+    s += '\t(fp_text user "FOLD EDGE: 22 mm tail wraps here" (at 0 2.4 0) (layer "Dwgs.User") (effects (font (size 0.6 0.6) (thickness 0.1))))\n'
+    s += rect('F.CrtYd', -11.2, -1.25, 11.2, 1.55, 0.05)
+    s += rect('B.CrtYd', -11.2, -1.25, 11.2, 1.55, 0.05)
+    s += rect('F.Fab', -11, -1.0, 11, 1.0, 0.1)
+    s += rect('B.Fab', -11, -1.0, 11, 1.0, 0.1)
+    s += '\t(fp_text user "1" (at 10.15 -1.9 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))\n'
+    s += '\t(fp_text user "30" (at -10.15 -1.9 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))\n'
+    s += '\t(fp_text user "1" (at 10.15 -1.9 0) (layer "B.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15)) (justify mirror)))\n'
+    s += '\t(fp_text user "30" (at -10.15 -1.9 0) (layer "B.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15)) (justify mirror)))\n'
+    s += ')\n'
+    return s
+
+
+def hole_footprint():
+    """M1.6 clearance hole for the canopy posts: NPTH 1.7, post 4.4 on the front, screw head on the back."""
+    s = fp_header('MountingHole_1.7mm_Post4.4', 'NPTH 1.7 mm for M1.6 self-tapping screw into a 4.4 mm canopy post; post on the front face, head on the back face',
+                  'mounting hole NPTH M1.6 poka-yoke', 'through_hole board_only exclude_from_pos_files exclude_from_bom')
+    s = s.replace('(at 0 -3.2 0) (layer "F.SilkS")', '(at 0 -3.2 0) (layer "F.Fab")')
+    s += '\t(pad "" np_thru_hole circle (at 0 0) (size 1.7 1.7) (drill 1.7) (layers "*.Cu" "*.Mask"))\n'
+    for layer, r in (('F.Fab', 2.2), ('B.Fab', 1.5), ('F.CrtYd', 2.5), ('B.CrtYd', 2.0)):
+        w = 0.05 if 'CrtYd' in layer else 0.1
+        s += f'\t(fp_circle (center 0 0) (end {r} 0) (stroke (width {w}) (type solid)) (fill no) (layer "{layer}"))\n'
     s += ')\n'
     return s
 
@@ -246,6 +274,7 @@ def write_footprints():
         shutil.copy(STOCK / f'{lib}.pretty' / f'{name}.kicad_mod', d / f'{name}.kicad_mod')
     (d / 'VL53L8CX_LGA16.kicad_mod').write_text(vl53_footprint())
     (d / 'WEO012864D_FPC_30P_0.7mm.kicad_mod').write_text(fpc_footprint())
+    (d / 'MountingHole_1.7mm_Post4.4.kicad_mod').write_text(hole_footprint())
     (HERE / 'sym-lib-table').write_text(
         f'(sym_lib_table (version 7) (lib (name "{LIB}")(type "KiCad")(uri "${{KIPRJMOD}}/{LIB}.kicad_sym")(options "")(descr "Crabby Faceboard")))\n')
     (HERE / 'fp-lib-table').write_text(
@@ -432,16 +461,42 @@ def build_schematic():
 
 
 def write_project():
-    pro = '''{
-  "board": {"design_settings": {"rules": {"min_clearance": 0.15, "min_track_width": 0.15, "min_via_diameter": 0.5}}},
-  "meta": {"filename": "crabby-face.kicad_pro", "version": 3},
-  "net_settings": {"classes": [{"name": "Default", "clearance": 0.15, "track_width": 0.2, "via_diameter": 0.6, "via_drill": 0.3}], "meta": {"version": 3}},
-  "schematic": {"drawing": {"default_text_size": 1.27}, "legacy_lib_dir": "", "legacy_lib_list": []},
-  "sheets": [["''' + ROOT + '''", "Root"]],
-  "text_variables": {}
-}
-'''
-    (HERE / 'crabby-face.kicad_pro').write_text(pro)
+    """Project file: JLCPCB 4-layer Standard rules (0.20 mm preferred track/space, 0.15 floor,
+    0.30/0.60 mm vias, 0.5 mm hole to hole) and a Power net class."""
+    import json
+    cls = dict(bus_width=12, diff_pair_gap=0.25, diff_pair_via_gap=0.25, diff_pair_width=0.2, line_style=0,
+               microvia_diameter=0.3, microvia_drill=0.1, pcb_color='rgba(0, 0, 0, 0.000)',
+               schematic_color='rgba(0, 0, 0, 0.000)', tuning_profile='', via_diameter=0.6, via_drill=0.3,
+               wire_width=6, clearance=0.2)
+    pro = {
+        'board': {'design_settings': {
+            'defaults': {'board_outline_line_width': 0.05, 'copper_line_width': 0.2, 'silk_line_width': 0.15,
+                         'silk_text_size_h': 1.0, 'silk_text_size_v': 1.0, 'silk_text_thickness': 0.15},
+            'rules': {'max_error': 0.005, 'min_clearance': 0.15, 'min_connection': 0.0,
+                      'min_copper_edge_clearance': 0.3, 'min_groove_width': 0.0, 'min_hole_clearance': 0.25,
+                      'min_hole_to_hole': 0.5, 'min_microvia_diameter': 0.2, 'min_microvia_drill': 0.1,
+                      'min_resolved_spokes': 2, 'min_silk_clearance': 0.0, 'min_text_height': 0.8,
+                      'min_text_thickness': 0.15, 'min_through_hole_diameter': 0.3, 'min_track_width': 0.15,
+                      'min_via_annular_width': 0.13, 'min_via_diameter': 0.6,
+                      'solder_mask_to_copper_clearance': 0.0, 'use_height_for_length_calcs': True},
+            'track_widths': [0.0, 0.2, 0.25, 0.3, 0.5], 'via_dimensions': [{'diameter': 0.0, 'drill': 0.0},
+                                                                           {'diameter': 0.6, 'drill': 0.3}],
+            'meta': {'version': 2}}},
+        'meta': {'filename': 'crabby-face.kicad_pro', 'version': 3},
+        'net_settings': {'classes': [dict(cls, name='Default', priority=2147483647, track_width=0.2),
+                                     dict(cls, name='Power', priority=1, track_width=0.3),
+                                     dict(cls, name='Supply', priority=0, track_width=0.3)],
+                         'meta': {'version': 5}, 'net_colors': {}, 'netclass_assignments': {},
+                         # Supply = the plane nets (GND on In1, 3V3/1V8 split on In2).  build_pcb.py fans
+                         # them out itself; Freerouting 2.5 only routes the signal nets.
+                         'netclass_patterns': [{'netclass': 'Power', 'pattern': n}
+                                               for n in ('/AVDD', '/VCC_OLED', '/VCOMH')]
+                         + [{'netclass': 'Supply', 'pattern': n} for n in ('/GND', '/3V3', '/1V8')]},
+        'schematic': {'drawing': {'default_text_size': 1.27}, 'legacy_lib_dir': '', 'legacy_lib_list': []},
+        'sheets': [[ROOT, 'Root']],
+        'text_variables': {},
+    }
+    (HERE / 'crabby-face.kicad_pro').write_text(json.dumps(pro, indent=2) + '\n')
 
 
 if __name__ == '__main__':

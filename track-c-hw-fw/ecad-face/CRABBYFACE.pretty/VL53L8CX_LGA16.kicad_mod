@@ -29,4 +29,6 @@
 	(pad "B1" smd roundrect (at 2.67 0) (size 0.535 0.515) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.15))
 	(pad "B7" smd roundrect (at -2.67 0) (size 0.535 0.515) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.15))
 	(pad "B4" smd rect (at 0 0) (size 2.316 1.2) (layers "F.Cu" "F.Mask"))
+	(pad "" smd rect (at -0.55 0) (size 0.9 0.85) (layers "F.Paste"))
+	(pad "" smd rect (at 0.55 0) (size 0.9 0.85) (layers "F.Paste"))
 )
