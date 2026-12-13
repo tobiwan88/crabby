@@ -25,7 +25,7 @@ def center(pad):
     return 40+(165-x)*12, 115+(y-55)*12
 
 
-label(40,50,'CRABBY   /   A2     +     BENCH PROBE MAP',28)
+label(40,50,'CRABBY   /   A3     +     BENCH PROBE MAP',28)
 label(40,84,'BACK VIEW     USB AT REAR     /     PAD CENTERS IN mm FROM UPPER LEFT     +X RIGHT   +Y DOWN',15)
 label(850,124,'TP   NET         SILK      X       Y',16)
 for fp in board.GetFootprints():

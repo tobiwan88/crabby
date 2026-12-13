@@ -17,14 +17,16 @@ Structure,Tibia,12,12,Two cheeks per leg
 Structure,Foot pad,6,6,Elastomer concept
 Structure,Shoulder and forearm pair with passive jaws,2,2,Envelope
 Structure,Frame hardware M2 screw and spacer set,4,4,Length and retention TBD
-Display,Winstar WEO012864D SSD1306 panel candidate,1,1,Needs carrier and flex routing plus electrical review
-Display,Bezel and lens,1,1,Envelope
+Display,Winstar WEO012864D SSD1306 panel,1,1,Bare 26.7 x 19.26 x 1.26 mm glass slides directly into bottom-open Bezel slot; no carrier PCB
+Display,Bezel (bottom slide-in) and lens,1,1,Envelope
 Display,SH 4p harness,1,1,Check order against J5
-Electronics,Main PCBA including hand fittings,1,1,See track-c-hw-fw/ecad-1s/bom.csv
+Sensor,Pololu #3419 VL53L8CX 8x8 ToF breakout,1,1,22.86 x 2.54 x 12.7 mm add-on mounted 10 deg down in ToFHood above Bezel
+Sensor,ToFHood and 6p SH harness (J7),1,1,Check J7 pinout GND / 3V3 / SCL / SDA / INT / LPN
+Electronics,Main PCBA including hand fittings,1,1,See track-c-hw-fw/ecad-1s/bom.csv (101 SMT + 4 THT)
 Power,Protected 103450 1S 2000 mAh 4.20 V pack,1,1,Factory PCM required. Verify PH2 leads and current rating before use
 Power,Independent temperature interlock,1,1,Verify fail-off charger supply isolation before live charging
 Power,Semitec 103AT-2 NTC,1,1,Pack bonded to J6 pins 3 and 4. Verify temperature window
-Fixture,Captive simulator lead pair,1,2,No XT30 for A2 bench. See track-c-hw-fw/ecad-1s/bench-bom.csv
+Fixture,Captive simulator lead pair,1,2,No XT30 for A3 bench. See track-c-hw-fw/ecad-1s/bench-bom.csv
 Power,Low-current maintained switch and harness,1,1,Remote switch
 Power,Dielectric guard and compatible foam,1,1,Measure THT tails and swelling clearance
 Fixture,AFRCGauge,0,1,Sample check only

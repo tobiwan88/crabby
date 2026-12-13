@@ -20,14 +20,18 @@ l, h, s, b, w = [
 poly = json.loads((out / "polymer_cm3.json").read_text())
 mass = {
     "polymer at 1.10 g/cm3": sum(poly.values()) * 1.10,
-    "22 bare drives": 22 * s.mass_g,
+    "12 hip and yaw drives (D1708MG)": 12 * s.mass_g,
+    "6 knee drives (BMS-101DMG)": 6 * c["knee_servo"]["mass_g"],
+    "4 arm drives (EMAX ES9251 II)": 4 * c["arm_servo"]["mass_g"],
     "22 leads and JR plugs (estimated)": 22 * h.lead_mass_est_g,
     "22 horns and screws (estimated)": 22 * h.horn_mass_est_g,
     "bearings": 12 * c["bearing"]["mass_g"],
     "board with headers (estimated)": 21,
     b.model: b.mass_g,
     "protection, padding and temperature harness (estimated)": 6,
-    "display and carrier (estimated)": 4,
+    "display WEO012864D slide-in (no carrier)": 3,
+    "Faceboard PCB, VL53L8CX, parts and 6-pin cable (estimated)": c["face"]["mass_g"],
+    "2 antenna LEDs, resistors and 30 AWG wire (estimated)": 0.8,
     "posts, pivots, covers and other fixings (estimated)": 8,
 }
 total = sum(mass.values())

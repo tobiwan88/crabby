@@ -9,11 +9,26 @@ from functools import cache
 
 
 def proof_fixture(cfg, parts, printed, out, sc):
-    l, s, a, b, d, p = (
+    l, s, ks, asv, a, b, d, p = (
         SimpleNamespace(**cfg[k])
-        for k in ("leg", "afrc", "arm", "body", "board", "print")
+        for k in (
+            "leg",
+            "afrc",
+            "knee_servo",
+            "arm_servo",
+            "arm",
+            "body",
+            "board",
+            "print",
+        )
     )
-    offset = s.length / 2 - s.offset_est
+    servo_for = {
+        "Yaw": s,
+        "Hip": s,
+        "Knee": ks,
+        "ArmYaw": asv,
+        "Arm": asv,
+    }
 
     def box(x, y, z):
         return cq.Workplane().box(x, y, z).val()
@@ -23,28 +38,30 @@ def proof_fixture(cfg, parts, printed, out, sc):
 
     @cache
     def dummy(kind):
-        body = box(s.length, s.width, s.height).translate((0, 0, s.height / 2))
-        tabs = box(s.ear_span, s.width, p.stub_tab).translate(
-            (0, 0, s.seat_z + p.stub_tab / 2)
+        sv = servo_for[kind]
+        offset = sv.length / 2 - sv.offset_est
+        body = box(sv.length, sv.width, sv.height).translate((0, 0, sv.height / 2))
+        tabs = box(sv.ear_span, sv.width, p.stub_tab).translate(
+            (0, 0, sv.seat_z + p.stub_tab / 2)
         )
-        span = {"Hip": l.gap, "Knee": s.overall + 2 * l.axial_clearance}.get(kind)
-        high = (s.overall + span) / 2 if span else s.overall + l.axial_clearance
-        low = (s.overall - span) / 2 if span else 0
+        span = {"Hip": l.gap, "Knee": sv.overall + 2 * l.axial_clearance}.get(kind)
+        high = (sv.overall + span) / 2 if span else sv.overall + l.axial_clearance
+        low = (sv.overall - span) / 2 if span else 0
         block = body.fuse(
             tabs,
-            box(p.stub_width, s.width, high - low).translate(
+            box(p.stub_width, sv.width, high - low).translate(
                 (offset, 0, (high + low) / 2)
             ),
         ).clean()
         for sign in (-1, 1):
-            block = block.cut(bore(sign * s.ear_pitch / 2, 0, s.ear_hole, high))
+            block = block.cut(bore(sign * sv.ear_pitch / 2, 0, sv.ear_hole, high))
         if span:
             block = block.cut(
                 bore(offset, low - p.relief, p.post_bore, span + 2 * p.relief)
             )
         else:
             block = block.cut(
-                bore(offset, high - p.pilot_depth, p.m2_pilot, 2 * p.pilot_depth)
+                bore(offset, high - p.m2_pilot_depth, p.m2_pilot, 2 * p.m2_pilot_depth)
             )
         return block.clean()
 
@@ -59,12 +76,14 @@ def proof_fixture(cfg, parts, printed, out, sc):
         bodies[n] = placed
 
     def block(n, kind, point, angle):
+        sv = servo_for[kind]
+        offset = sv.length / 2 - sv.offset_est
         target = dummy(kind)
-        if kind == "Yaw":
-            placed = target.translate((-offset, 0, -s.height / 2))
+        if kind in ("Yaw", "ArmYaw"):
+            placed = target.translate((-offset, 0, -sv.height / 2))
         else:
             placed = (
-                target.translate((-offset, 0, -s.overall / 2))
+                target.translate((-offset, 0, -sv.overall / 2))
                 .rotate((0, 0, 0), (1, 0, 0), -90)
                 .rotate((0, 0, 0), (0, 1, 0), -90)
             )
@@ -91,33 +110,43 @@ def proof_fixture(cfg, parts, printed, out, sc):
             )
         else:
             pilot = p.pilot if kind == "ear" else p.m2_pilot
-            assert 0 < length - stack <= p.pilot_depth
+            assert 0 < length - stack <= (p.pilot_depth if kind == "ear" else p.m2_pilot_depth)
             end = cq.Solid.makeCylinder(pilot / 2, length - stack, root + v * stack, v)
         bolts["Fastener_" + name] = head.fuse(shank, end).clean()
 
-    ztop = l.yaw_z - s.height / 2 + s.overall + l.axial_clearance + l.cheek
+    bridge_z = l.yaw_z - s.height / 2 + s.overall + l.axial_clearance
+    ztop = bridge_z + l.cheek
+    arm_floor_z = bridge_z - asv.overall - l.axial_clearance
+    arm_yaw_z = arm_floor_z + asv.height / 2
 
     def station(key, origin, angle, reach, z, pitch_axis):
+        is_arm = len(key) == 1
+        yaw_s = asv if is_arm else s
+        pitch_s = asv if is_arm else s
+        yaw_off = yaw_s.length / 2 - yaw_s.offset_est
+        pitch_off = pitch_s.length / 2 - pitch_s.offset_est
+        yaw_floor = arm_floor_z if is_arm else l.yaw_z - s.height / 2
         u = cq.Vector(math.cos(angle), math.sin(angle), 0)
         origin = cq.Vector(*origin)
         for t in (-1, 1):
-            point = origin + u * (t * s.ear_pitch / 2 - offset)
+            point = origin + u * (t * yaw_s.ear_pitch / 2 - yaw_off)
             bolt(
                 key + "base" + str(t),
                 "ear",
-                (point.x, point.y, l.yaw_z - s.height / 2 + s.seat_z + p.stub_tab),
+                (point.x, point.y, yaw_floor + yaw_s.seat_z + p.stub_tab),
                 (0, 0, -1),
                 p.stub_tab,
             )
         for ix in (0, 1):
             point = origin + u * (ix * reach)
-            bolt(
-                key + "top" + str(ix),
-                "bridge",
-                (point.x, point.y, ztop),
-                (0, 0, -1),
-                l.cheek,
-            )
+            if ix == 0:  # the reach end is one piece with its cleat, no screw
+                bolt(
+                    key + "top" + str(ix),
+                    "bridge",
+                    (point.x, point.y, ztop),
+                    (0, 0, -1),
+                    l.cheek,
+                )
         v = cq.Vector(*pitch_axis)
         pivot = cq.Vector(point.x, point.y, z)
         bolt(
@@ -125,17 +154,17 @@ def proof_fixture(cfg, parts, printed, out, sc):
             "ear",
             (
                 pivot
-                + v * (s.seat_z - s.overall / 2 + p.stub_tab)
-                + cq.Vector(0, 0, s.ear_pitch / 2 - offset)
+                + v * (pitch_s.seat_z - pitch_s.overall / 2 + p.stub_tab)
+                + cq.Vector(0, 0, pitch_s.ear_pitch / 2 - pitch_off)
             ).toTuple(),
             (-v).toTuple(),
             p.stub_tab,
         )
-        if len(key) == 1:
+        if is_arm:
             bolt(
                 key + "arm",
                 "bridge",
-                (pivot + v * (s.overall / 2 + l.axial_clearance + l.web)).toTuple(),
+                (pivot + v * (asv.overall / 2 + l.axial_clearance + l.web)).toTuple(),
                 (-v).toTuple(),
                 l.web,
             )
@@ -150,13 +179,14 @@ def proof_fixture(cfg, parts, printed, out, sc):
                     v.toTuple(),
                     stack,
                 )
+            k_off = ks.length / 2 - ks.offset_est
             bolt(
                 key + "lower",
                 "ear",
                 (
                     center
-                    + v * (s.seat_z - s.overall / 2 + p.stub_tab)
-                    - cq.Vector(0, 0, s.ear_pitch / 2 + offset)
+                    + v * (ks.seat_z - ks.overall / 2 + p.stub_tab)
+                    - cq.Vector(0, 0, ks.ear_pitch / 2 + k_off)
                 ).toTuple(),
                 (-v).toTuple(),
                 p.stub_tab,
@@ -164,7 +194,7 @@ def proof_fixture(cfg, parts, printed, out, sc):
 
     for side, sign in (("L", 1), ("R", -1)):
         station(side, (sign * a.x, a.y, 0), -math.pi / 2, a.reach, a.z, (sign, 0, 0))
-        block(side + "FixedYaw", "Yaw", (sign * a.x, a.y, l.yaw_z), -90)
+        block(side + "FixedYaw", "ArmYaw", (sign * a.x, a.y, arm_yaw_z), -90)
         block(side + "FixedArm", "Arm", (sign * a.x, a.y - a.reach, a.z), -sign * 90)
         for row, letter in enumerate("FMR"):
             q = row - 1
@@ -252,7 +282,7 @@ def proof_fixture(cfg, parts, printed, out, sc):
             vol = bodies[i].intersect(bodies[j]).Volume()
             if vol > 0.01:
                 hits[i + " / " + j] = vol
-    assert len(bolts) == 64
+    assert len(bolts) == 64 - 8  # eight bridge-to-cleat screws removed
     for name, obj in bolts.items():
         u = obj.BoundingBox()
         for other, part in {**bodies, **bolts}.items():

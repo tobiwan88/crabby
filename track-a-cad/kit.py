@@ -7,9 +7,9 @@ from types import SimpleNamespace
 cad = Path(__file__).resolve().parent
 kit = cad / "out/P1S"
 cfg = json.loads((cad.parent / "config/crabby.json").read_text())
-l, a, b, d, s, h, p = (
+l, a, b, d, s, asv, h, p = (
     SimpleNamespace(**cfg[k])
-    for k in ("leg", "arm", "body", "board", "afrc", "hardware", "print")
+    for k in ("leg", "arm", "body", "board", "afrc", "arm_servo", "hardware", "print")
 )
 manifest = json.loads((kit / "manifest.json").read_text())
 slices = json.loads((kit / "slices.json").read_text())
@@ -21,7 +21,6 @@ assert (
 )
 assert fixture["fasteners"] == 64
 assert all(not x["warning"] for x in slices)
-off = s.length / 2 - s.offset_est
 paper = [
     '<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><rect width="210" height="297" fill="white"/>'
 ]
@@ -71,20 +70,22 @@ for face, y in [(-1, 89), (1, 217)]:
                 (0 if sx == 1 else 180) + sx * q * l.fan_deg,
                 p.rail_lap if q else 0,
                 q != 0,
+                s,
             )
             for q in (-1, 0, 1)
         ]
-        stations.append((sx * a.x, a.y, -90, 0, True))
-        for x, cy, angle, lap, raised in stations:
+        stations.append((sx * a.x, a.y, -90, 0, True, asv))
+        for x, cy, angle, lap, raised, sv in stations:
+            sv_off = sv.length / 2 - sv.offset_est
             paper.append(f'<g transform="translate({x} {cy}) rotate({angle})">')
             if face < 0:
-                rect(-off - lap / 2, 0, s.ear_span + lap, h.rail_w, 1, "#eab08d")
+                rect(-sv_off - lap / 2, 0, sv.ear_span + lap, h.rail_w, 1, "#eab08d")
             else:
-                rect(-off, 0, s.ear_span, s.width, 1, "#aedbd0")
+                rect(-sv_off, 0, sv.ear_span, sv.width, 1, "#aedbd0")
                 if raised:
                     rect(0, 0, h.rail_w, h.rail_w, 1)
                 for t in (-1, 1):
-                    circle(-off + t * s.ear_pitch / 2, 0, p.pilot / 2)
+                    circle(-sv_off + t * sv.ear_pitch / 2, 0, p.pilot / 2)
             paper.append('<path d="M-2 0H2 M0 -2V2" stroke="#993916"/></g>')
     paper.append("</g>")
 title(146, "Robot left is on the left. The nearer pair of bolt holes is at the front.")
@@ -96,6 +97,7 @@ title(
 paper.append('<path d="M80 281v4m0 -2h50m0 -2v4" stroke="#153a46" stroke-width=".3"/>')
 title(290, "50 mm")
 (kit / "Alignment.svg").write_text("\n".join(paper + ["</svg>"]))
+fit_count = sum(1 for r in manifest if r["plate"].startswith("00_"))
 for material in ("PETG", "PLA"):
     selected = [
         r
@@ -104,7 +106,7 @@ for material in ("PETG", "PLA"):
     ]
     assert (
         len(selected) == 10
-        and sum(r["parts"] for r in selected) == fixture["count"] + 2
+        and sum(r["parts"] for r in selected) == fixture["count"] + fit_count
     )
     physical = [r for r in manifest if 1 <= int(r["plate"][:2]) <= 9]
     assert set(r["name"] for r in physical) == set(fixture["contacts"])

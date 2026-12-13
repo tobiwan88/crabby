@@ -18,7 +18,7 @@ Walks use 24 mm stride and 10 mm lift, against the 10 mm and 5 mm the original s
 
 ## What was checked
 
-The kinematic and load figures use the 319.5 g assembly estimate. The 396-pose CAD and harness results belong to the earlier demo assembly. Repeat that sweep before relying on them for A2.
+The kinematic and load figures use the 336.6 g assembly estimate. The 396-pose animation CAD sweep was repeated on the compact-servo assembly (0 colliding pairs).
 
 | Screen | Result |
 |---|---|
@@ -27,7 +27,7 @@ The kinematic and load figures use the 319.5 g assembly estimate. The 396-pose C
 | Servo lead budget after motion and 15 mm reserve | positive everywhere. Tightest is RF knee at 11.3 mm, down from 21.6 mm in the default sweep. |
 | Sole contact offset on the R10 pad (limit 6.5 mm) | 4.6 to 5.3 mm. A stride above about 28 mm leaves the pad. |
 | Peak joint speed | 127 to 312 °/s (dance knees), 17 to 42 % of the 750 °/s unloaded rating |
-| Hip load, quasi-static vertical screen at 319.5 g | 0.265 to 0.451 kgf·cm against 0.8 stall. With the 1.5× allowance: wave 50 to 59 %, tripod 74 to 85 %, dance 56 %. |
+| Hip load, quasi-static vertical screen at 336.6 g | 0.265 to 0.451 kgf·cm against 0.8 stall. With the 1.5× allowance: wave 50 to 59 %, tripod 74 to 85 %, dance 56 %. |
 | Static margin of the centre of mass to the support polygon | 28 to 39 mm |
 
 ## Findings worth acting on

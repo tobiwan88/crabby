@@ -67,8 +67,16 @@ def route(parts, model, cfg, out):
     refine(paths, parts, cfg)
     for item in paths:
         if "Servo" in item["from"]:
+            src = item["from"]
+            servo_key = (
+                "knee_servo"
+                if src.endswith("Knee")
+                else "arm_servo"
+                if "_" not in src
+                else "afrc"
+            )
             item["remaining_after_reserve_mm"] = round(
-                cfg["afrc"]["lead"]
+                cfg[servo_key]["lead"]
                 - cfg["hardware"]["wire_reserve"]
                 - item["length_mm"],
                 2,
@@ -99,9 +107,19 @@ def route(parts, model, cfg, out):
 def endpoints(cfg):
     from types import SimpleNamespace
 
-    l, s, a, b, d, h, p = (
+    l, s, ks, asv, a, b, d, h, p = (
         SimpleNamespace(**cfg[k])
-        for k in ("leg", "afrc", "arm", "body", "board", "hardware", "pack")
+        for k in (
+            "leg",
+            "afrc",
+            "knee_servo",
+            "arm_servo",
+            "arm",
+            "body",
+            "board",
+            "hardware",
+            "pack",
+        )
     )
     top = d.z + d.height
     yield (
@@ -115,10 +133,11 @@ def endpoints(cfg):
         ],
         h.power_r,
     )
+    f = SimpleNamespace(**cfg["face"])
     yield (
-        "Panel",
+        "FaceJ1",
         "J5",
-        [0, -b.cap_y / 2 - b.panel_clearance, b.floor + b.height - b.lid + b.eye_z],
+        [f.j1_x - f.j1[0] / 2, f.face_y + f.board[1] + f.j1[1] / 2, f.bottom_z + f.j1_z - 56],
         [-8.5, -26.2, top + cfg["envelopes"]["J5"][2]],
         h.wire_radius,
     )
@@ -130,9 +149,13 @@ def endpoints(cfg):
         h.wire_radius,
     )
     off = s.length / 2 - s.offset_est
-    exit_z = (
-        l.yaw_z - s.height / 2 + s.seat_z - cfg["print"]["pilot_depth"] - h.wire_radius
-    )
+    k_off = ks.length / 2 - ks.offset_est
+    a_off = asv.length / 2 - asv.offset_est
+    tunnel_drop = cfg["print"]["tunnel_drop"]
+    exit_z = l.yaw_z - s.height / 2 + s.seat_z - tunnel_drop
+    bridge_z = l.yaw_z - s.height / 2 + s.overall + l.axial_clearance
+    arm_floor_z = bridge_z - asv.overall - l.axial_clearance
+    arm_exit_z = arm_floor_z + asv.seat_z - tunnel_drop
     for side, sign in (("L", 1), ("R", -1)):
         rows = []
         for row, letter in enumerate("FMR"):
@@ -150,21 +173,30 @@ def endpoints(cfg):
                     axis - u * (s.length - s.offset_est) + [0, 0, exit_z - l.yaw_z],
                 )
             )
-            for joint, arm in [("Hip", l.coxa), ("Knee", l.coxa + l.femur)]:
+            for joint, arm, sv, sv_off in [
+                ("Hip", l.coxa, s, off),
+                ("Knee", l.coxa + l.femur, ks, k_off),
+            ]:
                 rows.append(
                     (
                         key + joint,
                         axis
-                        + u * (arm - s.width / 2)
-                        - v * s.width / 2
-                        + [0, 0, l.tibia - l.yaw_z - off],
+                        + u * (arm - sv.width / 2)
+                        - v * sv.width / 2
+                        + [0, 0, l.tibia - l.yaw_z - sv_off],
                     )
                 )
-        rows.append((side + "ServoYaw", [sign * a.x, a.y + off + s.length / 2, exit_z]))
+        rows.append(
+            (side + "ServoYaw", [sign * a.x, a.y + a_off + asv.length / 2, arm_exit_z])
+        )
         rows.append(
             (
                 side + "ServoPitch",
-                [sign * (a.x - s.width / 2), a.y - a.reach + s.width / 2, a.z - off],
+                [
+                    sign * (a.x - asv.width / 2),
+                    a.y - a.reach + asv.width / 2,
+                    a.z - a_off,
+                ],
             )
         )
         for row, (name, pos) in enumerate(rows):
@@ -363,9 +395,8 @@ def refine(paths, parts, cfg):
                     [(-1 if name[0] == "L" else 1) * np.cos(az), -np.sin(az), 0]
                 )
             )
-            travel = (
-                cfg["afrc"]["ear_span"] - cfg["afrc"]["length"]
-            ) / 2 + radius * 1.35
+            sv = cfg["arm_servo"] if arm else cfg["afrc"]
+            travel = (sv["ear_span"] - sv["length"]) / 2 + radius * 1.35
             points[1] = points[0] + direction * travel
         c = np.asarray(centers)
         r = np.asarray(radii)

@@ -1,4 +1,4 @@
-"""JLCPCB A2 top-side export and independent land alignment check."""
+"""JLCPCB A3 top-side export and independent land alignment check."""
 import csv
 from math import cos, radians, sin
 from pathlib import Path
@@ -10,23 +10,24 @@ here = Path(__file__).resolve().parent
 # frame (+Y up). Translations apply only at the listed native rotation.
 # Keep KiCad's origin and the placement.csv mechanical contract untouched.
 corrections = {
-    # code: (ref, native angle, JLC angle, dx, dy)
-    'C2913202': ('U1', 0, 0, 0, -3.625),     # center of perimeter land rows
-    'C92206': ('U2', 0, 270, 0, 0),
-    'C81080': ('U4', 0, 270, 0, 0),
-    'C5219223': ('U5', 90, 90, -0.4625, 0),  # asymmetric RQQ origin
-    'C51118': ('U6', 0, 270, 0, 0),
-    'C962990': ('U7', 270, 180, 0, 0),
-    'C5218924': ('U8', 0, 180, 0, 0),
-    'C8545': ('Q1', 180, 0, 0, 0),
-    'C165948': ('J3', 180, 180, 0, -1.395),  # register both locating pegs
+    # (code, ref): (native angle, JLC angle, dx, dy)
+    ('C2913202', 'U1'): (0, 0, 0, -3.625),     # center of perimeter land rows
+    ('C2071868', 'U6'): (0, 180, 0, 0),        # EasyEDA BR pin-1 orientation
+    ('C55266', 'U9'): (0, 180, 0, 0),          # EasyEDA BR pin-1 orientation
+    ('C7519', 'D4'): (180, 90, 0, 0),          # EasyEDA BL pin-1 orientation
+    ('C5219223', 'U5'): (90, 90, -0.4625, 0),  # asymmetric RQQ origin
+    ('C962990', 'U7'): (270, 180, 0, 0),
+    ('C5218924', 'U8'): (0, 180, 0, 0),
+    ('C147767', 'C22'): (270, 90, 0, 0),
+    ('C147767', 'C25'): (0, 180, 0, 0),
+    ('C165948', 'J3'): (180, 180, 0, -1.395),  # register both locating pegs
 }
 
 
 def placement(ref, code, x, y, angle):
-    if code in corrections:
-        expected, native, target, dx, dy = corrections[code]
-        if (ref, angle % 360) != (expected, native):
+    if (code, ref) in corrections:
+        native, target, dx, dy = corrections[(code, ref)]
+        if angle % 360 != native:
             raise ValueError(f'Review placement for {ref} {code}')
         return x + dx, y + dy, target
     return x, y, angle % 360
@@ -43,11 +44,11 @@ def check(cpl):
                  if row['Process'] != 'Manual THT' for ref in row['Ref'].split()}
     with (here / 'jlc_anchors.csv').open() as source:
         anchors = {r['LCSC']: r['KiCad_pin:x_mm:y_down_mm'].split() for r in csv.DictReader(source)}
-    assert set(anchors) == set(codes.values()) and corrections.keys() <= anchors.keys()
+    assert set(anchors) == set(codes.values()) and {c for c, _ in corrections} <= anchors.keys()
     assert all(len(points) >= 2 for points in anchors.values())
     with Path(cpl).open() as source:
         items = list(csv.DictReader(source))
-    assert len(items) == len(codes) == 92 and {i['Designator'] for i in items} == set(codes)
+    assert len(items) == len(codes) == 105 and {i['Designator'] for i in items} == set(codes)
     count = 0
     for item in items:
         ref = item['Designator']

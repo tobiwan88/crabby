@@ -22,3 +22,14 @@ The AFRCGauge is a tab test piece. Measure its 20.5 × 8.9 opening and Ø2.2 hol
 * [AGFRC B13DLM V2](https://www.agfrc.com/index.php?id=2516) weighs 17 g and uses 25T Ø4.94. AGFRC and AFRC are different suppliers.
 * [Power HD 1711MG data sheet](https://www.robotgear.com.au/Cache/Files/Files/179_1711MG.pdf) specifies analog, 17.5 g and 24T.
 * [GDW DS031MG](https://gdwservo.com/product/gdw-ds031mg/) is 11.9 × 32.3 × 25.4 mm and DC motor. Use this manufacturer entry over conflicting retail listings.
+
+## Compact knee and arm servos
+
+Both smaller servos now use manufacturer drawings. The build is no longer one SKU. Hips and yaw (12) stay on the AFRC D1708MG. Knees (6) and arms (4) use smaller drives, which narrowed `leg.gap` from 30 to 26.4 mm. Bare-drive mass: 12 × 4.3 + 6 × 4.4 + 4 × 3.8 = 93.2 g. Assembly estimate 336.6 g.
+
+| Axes | Servo | Source | Envelope in CAD | Notes |
+|---|---|---|---|---|
+| 4 arms | [EMAX ES9251 II](https://www.hyperflight.co.uk/products.asp?code=EMAX-ES9251&name=emax-es9251-ii-submicro-servo-0-9kg-cm-0-08s-3-8g-8mm) | Manufacturer drawing (user-supplied) plus listing | Body 18.40 × 8.25 × 17.15, 20.25 overall to spline tip, ears 25.49 across, Ø1.80 holes at 21.95 pitch, ear top 11.35 above the back, ear 0.95 thick, shaft 5.90 from the nearer hole (4.13 from the body end), Ø3.87 15T spline | Digital coreless, **nylon gears**, 4.0–5.5 V. 0.66 / 0.80 / 0.92 kgf·cm at 4.0 / 4.8 / 5.5 V and 0.11 / 0.09 / 0.08 s per 60°. 3.8 g (listing does not say whether the lead is included). 180 mm lead, connector not listed. Boss Ø5.6 is scaled from the drawing, not dimensioned. Arms carry no walking load. Nylon gears are acceptable there but will not survive a hard snag. |
+| 6 knees | [BlueBird BMS-101DMG](https://www.blue-bird-model.com/products_detail/65.htm) | Manufacturer drawing (user-supplied) | Body 18.6 × 7.6 × 15.7, 19.05 overall to spline tip, ears 26.6 across, 2 × Ø2 holes at 22.6 pitch, ear plane 11.95 above the back, spline tip 7.1 above the ear plane, shaft 7.7 from the ear end (3.7 from the body end) | Metal gears, digital. 4.4 ± 0.5 g wired (CAD uses 4.4 g and adds lead mass again, so it is conservative). 4.8–6.0 V. Ear thickness (1.0 mm) and boss Ø6.6 are scaled from the drawing, not dimensioned. Spline size and tooth count are not on the drawing; `spline` 3.4 and `teeth` 19 are still placeholders. |
+
+Open items: order one sample of each. Measure bare mass, ear dimensions, shaft offset, lead and connector, and confirm 3.3 V PWM at the 5 V rail (about 4.8–5.2 V, inside both ratings). The knee calculation in the MuJoCo models gives 0.14–0.29 kgf·cm, so 0.8 kgf·cm leaves about 2.8×. Do not use 1.7 g plastic-gear servos at the knees.

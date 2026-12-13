@@ -155,8 +155,20 @@
 	(pad "11" smd rect
 		(at 0 0)
 		(size 1.1 2.6)
-		(layers "F.Cu" "F.Mask" "F.Paste")
+		(layers "F.Cu" "F.Mask")
 		(uuid "92baea25-3c20-434f-89ab-cbedd2a4efed")
+	)
+	(pad "" smd rect
+		(at 0 -0.6)
+		(size 0.85 1.0)
+		(layers "F.Paste")
+		(uuid "4d7f4868-1e72-5e30-b8d9-91f2a70a1001")
+	)
+	(pad "" smd rect
+		(at 0 0.6)
+		(size 0.85 1.0)
+		(layers "F.Paste")
+		(uuid "4d7f4868-1e72-5e30-b8d9-91f2a70a1002")
 	)
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/CRABBY.3dshapes/DML0010A_envelope.step"

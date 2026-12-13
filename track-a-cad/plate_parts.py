@@ -1,40 +1,47 @@
 """Write each physical polymer part once, in bed coordinates, from the assembly."""
 
 import json
+import shutil
 from pathlib import Path
 import cadquery as cq
 import trimesh
 import numpy as np
 
 
-def bed_orientation(n):
+def bed_orientation(n, cfg=None):
     if n == "Canopy":
         return "06_Canopy", "Z", 0
     if n.startswith("Feeler"):
-        return "07_Feelers", "Z", 0
+        return "07_Feelers", "X", 180  # flat-topped ball on the bed, peg up
     if n == "Bezel" or n.startswith("Blush"):
         return "05_Face_and_claws", "X", 90
     if n.endswith("Claw"):
         return "05_Face_and_claws", "X", -90
     if n.endswith("Pedestal"):
         return "02_Yaw_saddles", "Z", 0
-    if n.endswith(("Hanger", "CuffCleat")):
-        return "02_Yaw_saddles", "X", -90
-    if n.endswith(("Drive", "Cheek")):
+    if n.endswith("Cheek"):
+        return "10_Motor_cheeks", "X", 90
+    if n.endswith("Drive"):
         return "10_Motor_cheeks", "X", -90
-    if n.endswith(("Blade1", "Blade-1")):
+    if n.endswith("Blade1"):
         return "03_Links", "X", -90
     if n.endswith("Arm"):
         return "03_Links", "Y", 90
-    if n.endswith(("Bridge", "Shoulder", "Tie")):
-        return "03_Links", "Z", 0
+    if n.endswith("Bridge"):
+        return "03_Links", "X", 180
+    if n.endswith("Shoulder"):
+        return "03_Links", "Y", 180
+    if n == "PackGuard":
+        return "01_Chassis", "X", 180
     if n.endswith("Foot"):
-        return "04_Soles", "X", 180
+        return "04_Soles", "X", 90
     return "01_Chassis", "Z", 0
 
 
 def export_parts(local_shapes, printed, out, cfg, fixture_parts):
     dest = out / "P1S" / "STL"
+    if dest.exists():
+        shutil.rmtree(dest)  # drop meshes of parts that no longer exist
     dest.mkdir(parents=True, exist_ok=True)
     records = []
 
@@ -75,13 +82,13 @@ def export_parts(local_shapes, printed, out, cfg, fixture_parts):
         )
 
     for n in printed:
-        write(n, local_shapes[n], *bed_orientation(n))
+        write(n, local_shapes[n], *bed_orientation(n, cfg))
     for n, sh in fixture_parts.items():
         if "Fixed" in n:
             write(n, sh, "08_Fixed_axes", "X", 90)
         else:
             write(n, sh, "09_Load_deck")
-    for n in ("AFRCGauge", "FitCoupon"):
+    for n in ("AFRCGauge", "KneeGauge", "ArmGauge", "FitCoupon"):
         write(n, cq.importers.importStep(str(out / (n + ".step"))).val(), "00_Fit")
     (dest.parent / "manifest.json").write_text(json.dumps(records, indent=2) + "\n")
     print("Print meshes", len(records), "including gauges", flush=True)

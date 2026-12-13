@@ -1,4 +1,4 @@
-"""Generate the local A2 simulator bench build. No upload or production release."""
+"""Generate the local A3 simulator bench build. No upload or production release."""
 import csv
 import hashlib
 from pathlib import Path
@@ -14,8 +14,8 @@ from jlc_placement import placement
 
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
-dest = repo / '.artifacts/ecad/A2-review'
-upload = repo / 'manufacturing/JLCPCB-A2'
+dest = repo / '.artifacts/ecad/A3-review'
+upload = repo / 'manufacturing/JLCPCB-A3'
 dest.parent.mkdir(parents=True, exist_ok=True)
 if not __debug__:
     raise RuntimeError('Checks require Python assertions')
@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
     run('kicad-cli','sch','erc','--severity-all','--exit-code-violations','-o',out/'ERC.rpt',sch)
     run('kicad-cli','pcb','drc','--severity-all','--all-track-errors','--schematic-parity',
         '--exit-code-violations','-o',out/'DRC.rpt',board)
-    run('kicad-cli','sch','export','pdf','-o',out/'A2.pdf',sch)
+    run('kicad-cli','sch','export','pdf','-o',out/'A3.pdf',sch)
     files = out/'upload'
     files.mkdir()
     fab = out/'layers'
@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         codes.update(dict.fromkeys(refs, code))
         bom.append([stock[code],','.join(refs),group['Footprint'].split(':')[1],code])
     assert {r[0] for r in manual} == {'J1','J2','J4','J6'}
-    assert len(fitted) == 92 and fitted == set(re.findall(r'%TO\.C,([^*]+)',paste.read_text()))
+    assert len(fitted) == 105 and fitted == set(re.findall(r'%TO\.C,([^*]+)',paste.read_text()))
     place = {p['Ref']:p for p in rows(here/'placement.csv')}
     assert fitted == set(place) - {r[0] for r in manual}
     run('kicad-cli','pcb','export','pos','--side','front','--format','csv','--units','mm',
@@ -117,7 +117,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
     assert {(r['LCSC'], r['MPN'], r['References'], int(r['Required_two_boards_before_attrition']))
             for r in inventory} == {(code, mpn, refs.replace(',', ' '), 2*len(refs.split(',')))
                                     for mpn, refs, _, code in bom}
-    assert sum(int(r['Required_two_boards_before_attrition']) for r in inventory) == 184
+    assert sum(int(r['Required_two_boards_before_attrition']) for r in inventory) == 210
     for r in inventory:
         if r['SMT_service'] not in {'Standard Only', 'Economic and Standard'}:
             raise ValueError(f"Standard PCBA eligibility unconfirmed for {r['MPN']}")

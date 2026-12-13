@@ -113,18 +113,19 @@ def pad_low(centre, axis):
 
 def arm_fk(side, yaw, pitch):
     """Body-frame points: yaw axis, pitch pivot, wrist, then the 8 mitten corners. Mirrors
-    assembly.py: forearm beside the pitch servo, raised 27 degrees, mitten 18 wide x 9 deep x 18
-    tall ahead of the wrist and rolled inward 22 degrees. Angles are right-hand rotations about
+    assembly.py: forearm beside the pitch servo, raised arm.raise_deg, mitten claw_width wide x depth
+    deep x claw tall ahead of the wrist and rolled inward arm.tilt_deg. Angles are right-hand rotations about
     +Z (yaw) and +X (pitch) as in track-a-cad/sweep.py, so positive pitch lowers the claw."""
     sx = 1 if side == "L" else -1
     y0 = np.array([sx * A.x, A.y, A.z])
-    ax = sx * (A.x + cfg["afrc"]["overall"] / 2 + L.axial_clearance + L.web / 2)
+    ax = sx * (A.x + cfg["arm_servo"]["overall"] / 2 + L.axial_clearance + L.web / 2)
     pivot = np.array([ax, A.y - A.reach, A.z])
     lift = math.radians(A.raise_deg)
     wrist = pivot + A.forearm * np.array([0, -math.cos(lift), math.sin(lift)])
     t = -sx * math.radians(A.tilt_deg)
     roll = np.array([[math.cos(t), 0, math.sin(t)], [0, 1, 0], [-math.sin(t), 0, math.cos(t)]])
-    corners = [wrist + roll @ [x, y, z] for x in (-9, 9) for y in (-9, 0) for z in (-9, 9)]
+    hw, hh = A.claw_width / 2, A.claw / 2
+    corners = [wrist + roll @ [x, y, z] for x in (-hw, hw) for y in (-A.depth, 0) for z in (-hh, hh)]
     cp, sp = math.cos(pitch), math.sin(pitch)
     rx = np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]])
     cy, sy = math.cos(yaw), math.sin(yaw)

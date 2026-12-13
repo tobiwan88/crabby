@@ -1,4 +1,4 @@
-"""Cross-check A2 pin and purchasing tables against KiCad. Does not replace ERC or DRC."""
+"""Cross-check A3 pin and purchasing tables against KiCad. Does not replace ERC or DRC."""
 import csv
 import shutil
 import subprocess
@@ -64,28 +64,52 @@ named = {row["Net"]: set(row["Endpoints"].split()) for row in rows("netlist.csv"
 assert named == {n: {ref + "." + pin for (ref, pin), name in nets.items() if name == n}
                  for n in set(nets.values()) - {"NC"}}
 
-# Independently stated A2 power contract, including all charger NCs.
+# Independently stated A3 power and sensor contract.
 for ref, expected in {
-    "U4": "VBUS ISET GND TERM NC NC NC NC NTC VBAT GND",
+    "U4": "NTC VBAT VBAT SW CHG_OUT GND NC GND NC CHG_OUT CHG_OUT ILIM VBUS TMR NC ISET GND",
     "U5": "FB COMP GND LX 5V_SERVO BOOST_EN VBAT_SW BST LX GND VCC",
+    "U6": "FB_3V3 HOLD HOLD GND SW_3V3 BST_3V3",
     "U7": "SLEW NC VBAT VBAT RUN GND BOOST_EN VBAT_SW VBAT_SW VBAT_SW VBAT",
     "U8": "GND RUN VBAT",
-    "J4": "GND VBAT",
+    "U9": "CHG_OUT GND VBUS NC ILIM_USB HOLD",
+    "D4": "USB_P GND USB_N USB_N VBUS USB_P",
+    "J4": "GND VBAT_IN",
+    "F1": "VBAT_IN VBAT",
     "J6": "SW SW_FEED NTC GND",
-    "Q1": "SW GND NTC",
+    "J7": "GND 3V3_LOGIC TOF_SCL TOF_SDA TOF_INT TOF_LPN NC",
+    "D1": "5V_SERVO GND",
+    "D2": "HOLD 5V_SERVO",
     "L2": "VBAT_SW LX",
+    "L3": "SW_3V3 3V3_LOGIC",
     "R35": "VBAT SW_FEED",
     "R39": "SW RUN",
     "R40": "RUN GND",
     "R50": "VBAT_SW BOOST_EN",
+    "R51": "TOF_SDA 3V3_LOGIC",
+    "R52": "TOF_SCL 3V3_LOGIC",
+    "R53": "3V3_LOGIC FB_3V3",
+    "R54": "FB_3V3 GND",
+    "R55": "ILIM_USB GND",
+    "R56": "VBUS GND",
     "C15": "BST LX",
     "C16": "VCC GND",
+    "C30": "BST_3V3 SW_3V3",
 }.items():
-    assert [nets[ref, str(i+1)] for i in range(len(expected.split()))] == expected.split(), ref
-assert named["NTC"] == {"U4.9", "J6.3", "R38.1", "Q1.3", "TP8.1"}
-assert named["TERM"] == {"U4.4", "R37.1"}
-assert named["ISET"] == {"U4.2", "R36.1"}
-assert all(nets["R"+str(i),"2"]=="GND" for i in (34,36,37,38))
+    pins = [str(i+1) for i in range(len(expected.split()))]
+    if ref == "J7":
+        pins = ["1", "2", "3", "4", "5", "6", "MP"]
+    assert [nets[ref, p] for p in pins] == expected.split(), ref
+assert named["NTC"] == {"U4.1", "J6.3", "TP8.1"}
+assert named["ILIM"] == {"U4.12", "R37.1"}
+assert named["ISET"] == {"U4.16", "R36.1"}
+assert named["TMR"] == {"U4.14", "R38.1"}
+assert named["FB_3V3"] == {"U6.1", "R53.2", "R54.1"}
+assert named["BST_3V3"] == {"U6.6", "C30.1"}
+assert named["SW_3V3"] == {"U6.5", "C30.2", "L3.1"}
+assert named["ILIM_USB"] == {"U9.5", "R55.1"}
+assert named["CHG_OUT"] == {"U4.5", "U4.10", "U4.11", "C28.1", "U9.1"}
+assert named["HOLD"] == {"C25.1", "C26.1", "D2.1", "TP15.1", "U6.2", "U6.3", "U9.6"}
+assert all(nets["R"+str(i),"2"]=="GND" for i in (33,34,36,37,38,54,55,56))
 assert named["LX"] == {"U5.4","U5.9","C15.2","L2.2"}
 
 # Compare channel order to the firmware contract separately from the CSV comparison.
@@ -98,18 +122,24 @@ pwm = [leg + "_" + joint for leg in ("LF", "LM", "LR", "RF", "RM", "RR")
 assert [nets["U2", str(i)] for i in (*range(6, 14), *range(15, 23))] == pwm
 assert named["PWM_OE"] == {"U1.19", "U2.23", "R31.1", "TP20.1"} and nets["R31", "2"] == "3V3_LOGIC"
 assert named["USB_DM"] == {"U1.13", "R25.2"} and named["USB_DP"] == {"U1.14", "R26.2"}
-assert named["USB_N"] == {"J3.A7", "J3.B7", "R25.1"}
-assert named["USB_P"] == {"J3.A6", "J3.B6", "R26.1"}
+assert named["USB_N"] == {"J3.A7", "J3.B7", "D4.3", "D4.4", "R25.1"}
+assert named["USB_P"] == {"J3.A6", "J3.B6", "D4.1", "D4.6", "R26.1"}
 assert named["COMP"] == {"U5.2", "C20.1", "C21.1"} and nets["C21","2"] == "GND"
 assert named["RC"] == {"C20.2", "R43.1"} and nets["R43", "2"] == "GND"
 assert named["FB"] == {"U5.1", "R41.2", "R42.1"}
 assert nets["R41", "1"] == "5V_SERVO" and nets["R42", "2"] == "GND"
-for ref, value in {"R36":"5k1", "R37":"2k", "R38":"237k", "R41":"73k2", "R42":"10k",
-                   "R43":"100k", "C12":"10n", "C20":"3n3", "C21":"47p", "C16":"4u7",
-                   "C22":"330u 6V3", "C25":"330u 6V3", "L2":"1uH 13A",
+assert [nets["U1", str(p)] for p in (8, 9, 10, 11)] == ["TOF_INT", "TOF_LPN", "TOF_SDA", "TOF_SCL"]
+for ref, value in {"R33":"22k", "R35":"2k", "R36":"2k", "R37":"2k", "R38":"68k",
+                   "R41":"73k2", "R42":"10k", "R43":"100k", "R51":"4k7", "R52":"4k7",
+                   "R53":"68k", "R54":"22k", "R55":"33k", "R56":"100k",
+                   "C10":"10u", "C12":"10n", "C20":"3n3",
+                   "C21":"47p", "C16":"4u7", "C22":"220u 10V", "C25":"220u 10V",
+                   "C26":"10u", "C27":"22u", "C28":"10u", "C30":"100n", "L2":"1uH 13A",
+                   "L3":"4u7 2.5A", "F1":"S1206-FA-8.0A", "D1":"SMAJ6.0A",
+                   "D2":"SS54", "D4":"USBLC6-2SC6", "U6":"AP63200WU-7", "U9":"TPS2553DBVR",
                    "R31":"10k", "R25":"22", "R26":"22"}.items():
     assert parts[ref].findtext("value") == value, ref
 
-assert not {"U9","Q2","R53","R51","R52","C28"}.intersection(parts)
-assert not {"CELL_NEG","CHG_GATE","DSG_GATE","FET_S1","BAT_FILT","PACK_SENSE"}.intersection(named)
+assert not {"Q1","Q2","C29","D3"}.intersection(parts)
+assert not {"TERM","CELL_NEG","CHG_GATE","DSG_GATE","FET_S1","BAT_FILT","PACK_SENSE"}.intersection(named)
 assert named["UART_RX"] == {"U1.36","TP2.1"} and named["UART_TX"] == {"U1.37","TP3.1"}

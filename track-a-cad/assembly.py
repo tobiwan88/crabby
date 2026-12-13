@@ -9,9 +9,19 @@ from functools import cache
 root = Path(__file__).resolve().parent
 out = root / "out"
 cfg = json.loads((root.parent / "config/crabby.json").read_text())
-b, l, s, p, d, a, r = (
+b, l, s, ks, asv, p, d, a, r = (
     SimpleNamespace(**cfg[k])
-    for k in ("body", "leg", "afrc", "pack", "board", "arm", "bearing")
+    for k in (
+        "body",
+        "leg",
+        "afrc",
+        "knee_servo",
+        "arm_servo",
+        "pack",
+        "board",
+        "arm",
+        "bearing",
+    )
 )
 hw = SimpleNamespace(**cfg["hardware"])
 pr = SimpleNamespace(**cfg["print"])
@@ -57,9 +67,8 @@ def yplane(sh):
 
 
 base = b.floor + b.height - b.lid
-place("Canopy", sc("Canopy"), (0, 0, base), shell)
+canopy_add, canopy_cut = [], []  # fixings fused into / drilled out of the canopy
 place("Belly", sc("Belly"), (0, 0, b.floor), shell)
-place("Frame", sc("Frame"), (0, 0, b.floor + b.wall), rim)
 place("PCB", sc("Mainboard"), (0, d.dy, d.z), "16684e")
 top = d.z + d.height
 
@@ -73,8 +82,8 @@ board("Shield", box(16, 18, 0.5, 1), d.esp_x, d.esp_y - 3, 6.9, steel)
 board("USB", box(*cfg["envelopes"]["J3"], 0.8, "Y"), d.usb_x, d.usb_y, 3.3, steel)
 board("XT30", box(*cfg["envelopes"]["J4"], 1), d.xt_x, d.xt_y, 12, gold)
 board("IMU", box(*cfg["envelopes"]["U3"]), d.x / 2, d.y / 2, 0.9, black)
-for i, (x, y, diam, h) in enumerate(d.caps):
-    board("Polymer" + str(i), cylinder(diam / 2, h), x, y, h, steel)
+for i, (x, y, sx, sy, h) in enumerate(d.caps):
+    board("Polymer" + str(i), box(sx, sy, h), x, y, h, steel)
 for side, sign in [("L", 1), ("R", -1)]:
     x = d.x / 2 + sign * (d.x / 2 - d.header)
     strip = box(3 * d.pitch, 11 * d.pitch, d.strip_h)
@@ -156,6 +165,7 @@ with (ecad / "placement.csv").open() as report:
             "U1": (d.esp_x, d.esp_y),
             "J3": (d.usb_x, d.usb_y),
             "J4": (d.xt_x - 2.5, d.xt_y),
+            "J7": (d.j7_x, d.j7_y),
             "J1": (d.x - d.header, d.y / 2),
             "J2": (d.header, d.y / 2),
             **{n: tuple(v[:2]) for n, v in zip(("C22", "C25"), d.caps)},
@@ -210,17 +220,19 @@ assert pr.guard_y + post_r <= gy / 2 and pr.guard_x + post_r <= gx / 2, "Unsuppo
 reserve = p.guard_z - p.z - p.height - p.pad
 tail_gap = d.z - p.tail_max - p.guard_z - gz
 assert min(reserve, tail_gap) > 0, "Guard or pack stack has no clearance"
-place("PackGuard", box(gx, gy, gz), (0, p.dy, p.guard_z + gz / 2), shell)
-print(f"Pack to guard {reserve:g} mm, guard to maximum tail {tail_gap:g} mm")
+guard = box(gx, gy, gz).translate((0, p.dy, p.guard_z + gz / 2))
+guard_pegs = []
 for sx in (-1, 1):
     for sy in (-1, 1):
         height = p.guard_z - b.floor - b.tray
-        place(
-            f"GuardLeg{sx}_{sy}",
-            cylinder(hw.post_d / 2, height),
-            (sx * pr.guard_x, p.dy + sy * pr.guard_y, b.floor + b.tray + height / 2),
-            rim,
+        gl = cylinder(hw.post_d / 2, height).translate(
+            (sx * pr.guard_x, p.dy + sy * pr.guard_y, b.floor + b.tray + height / 2)
         )
+        peg = cylinder(pr.peg_d / 2, b.frame_t).translate(
+            (sx * pr.guard_x, p.dy + sy * pr.guard_y, b.floor + b.tray - b.frame_t / 2)
+        )
+        guard = guard.fuse(gl).fuse(peg)
+        guard_pegs.append((sx * pr.guard_x, p.dy + sy * pr.guard_y))
         mount_y = d.dy + sy * (d.y / 2 - d.inset)
         reach = b.cap_y / 2 - abs(mount_y)
         width = pr.post_width
@@ -238,12 +250,29 @@ for sx in (-1, 1):
         tab = tab.cut(
             cylinder(pr.post_bore / 2, pr.tab_thickness * 2).translate((0, -delta, 0))
         )
-        place(
-            f"ShellTab{sx}_{sy}",
-            tab,
-            (sx * (d.x / 2 - d.inset), mount_y + delta, top + pr.tab_thickness / 2),
-            shell,
+        canopy_add.append(
+            tab.translate(
+                (sx * (d.x / 2 - d.inset), mount_y + delta, top + pr.tab_thickness / 2)
+            )
         )
+place("PackGuard", guard, (0, 0, 0), shell)
+frame_cut = sc("Frame").cut(
+    *[
+        cylinder(pr.peg_hole / 2, b.frame_t * 3).translate((gx_, gy_, b.frame_t / 2))
+        for gx_, gy_ in guard_pegs
+    ]
+)
+place("Frame", frame_cut, (0, 0, b.floor + b.wall), rim)
+canopy_mold_early = (
+    cq.Workplane("XY")
+    .box(b.cap_x, b.cap_y, b.lid, centered=(True, True, False))
+    .edges("|Z")
+    .fillet(b.cap_r)
+    .edges(">Z")
+    .fillet(b.crown)
+    .val()
+    .translate((0, 0, base))
+)
 fz = base + b.eye_z
 # Winstar WEO012864D glass envelope, with centered display assumed.
 px, py, pz = b.panel
@@ -251,11 +280,28 @@ clear = b.panel_clearance
 back = -b.cap_y / 2
 place("Panel", box(*b.panel), (0, back - clear - py / 2, fz), palette.ink)
 bezel = box(*b.bezel, b.bezel[2] / 4, "Y")
-pocket = box(px + 2 * clear, py + 3 * clear, pz + 2 * clear)
-bezel = bezel.cut(pocket.translate((0, (b.bezel[1] - py - clear) / 2, 0)))
+p_top = pz / 2 + clear
+p_bot = -b.bezel[2] / 2 - clear
+pocket = box(px + 2 * clear, py + 3 * clear, p_top - p_bot)
+bezel = bezel.cut(
+    pocket.translate((0, (b.bezel[1] - py - clear) / 2, (p_top + p_bot) / 2))
+)
 # The dark mask and lit pixels are visual proxies for the front surface.
 aperture = box(b.window_x, 2 * (b.bezel[1] + b.glass[1]), b.window_z, b.wall, "Y")
-place("Bezel", bezel.cut(aperture), (0, back - b.bezel[1] / 2, fz), palette.peach)
+bezel = bezel.cut(aperture)
+bezel_pilots = [
+    cylinder(pr.shin_pilot / 2, pr.bezel_pilot_depth * 2, (0, 1, 0)).translate(
+        (sx_ * pr.bezel_screw_x, b.bezel[1] / 2, 0)
+    )
+    for sx_ in (-1, 1)
+]
+place("Bezel", bezel.cut(*bezel_pilots), (0, back - b.bezel[1] / 2, fz), palette.peach)
+for sx_ in (-1, 1):
+    canopy_cut.append(
+        cylinder(pr.bezel_clear / 2, 4 * b.wall, (0, 1, 0)).translate(
+            (sx_ * pr.bezel_screw_x, back, fz)
+        )
+    )
 place(
     "Glass",
     box(*b.glass, 8, "Y").cut(aperture),
@@ -271,14 +317,54 @@ for sign in (-1, 1):
     place(
         "Eye" + str(sign), eye, (sign * b.eye_pitch / 2, fy - 0.375, fz + 0.5), bright
     )
-    cheek = box(*b.blush, b.blush[2] / 2 - 0.1, "Y")
-    place(
-        "Blush" + str(sign),
-        cheek.fillet(b.blush[1] * 0.45, cheek.Edges()),
-        (sign * b.blush_x, -b.cap_y / 2 - b.blush[1] / 2, fz - 2.8),
-        palette.peach,
+    # The pad is cut back to the curved shell corner, then two friction pegs go through the wall.
+    depth = b.blush[1] + 2.0
+    cheek = box(b.blush[0], depth, b.blush[2], b.blush[2] / 2 - 0.1, "Y")
+    cheek = cheek.fillet(b.blush[1] * 0.45, cheek.Edges())
+    cheek = cheek.translate(
+        (
+            sign * b.blush_x,
+            -b.cap_y / 2 - b.blush[1] + depth / 2,
+            fz - 2.8,
+        )
+    ).cut(canopy_mold_early)
+    for px_ in (-1.8, 1.8):
+        cheek = cheek.fuse(
+            cylinder(pr.blush_peg_d / 2, pr.peg_len, (0, 1, 0)).translate(
+                (sign * b.blush_x + px_, -b.cap_y / 2 - 0.5 + pr.peg_len / 2, fz - 2.8)
+            )
+        )
+        canopy_cut.append(
+            cylinder(pr.blush_peg_hole / 2, 4 * b.wall, (0, 1, 0)).translate(
+                (sign * b.blush_x + px_, -b.cap_y / 2, fz - 2.8)
+            )
+        )
+    assert len(cheek.Solids()) == 1, "Blush must stay one piece"
+    place("Blush" + str(sign), cheek, (0, 0, 0), palette.peach)
+    top_z = b.feel_h + b.tip_r - 1.0  # flat top, printed face down on the bed
+    peg_len = b.wall + 0.8
+    feeler = (
+        sc("Feeler")
+        .cut(box(30, 30, 10).translate((0, 0, top_z + 5)))
+        .fuse(cylinder(pr.feel_peg_d / 2, peg_len).translate((0, 0, -peg_len / 2 + 0.01)))
+        # Two 30 AWG LED wires run down this bore and out of the base.
+        .cut(cylinder(pr.feel_bore / 2, top_z + peg_len).translate((0, 0, (top_z - peg_len) / 2)))
+        # The LED drops into the pocket from the flat top and its lens stays flush.
+        .cut(cylinder(pr.led_d / 2, pr.led_depth).translate((0, 0, top_z - pr.led_depth / 2)))
     )
-    place("Feeler" + str(sign), sc("Feeler"), (sign * b.feel_x, 0, base + b.lid), dark)
+    assert len(feeler.Solids()) == 1, "Feeler must stay one piece"
+    place(
+        "AntennaLED" + str(sign),
+        box(pr.led_size[0], pr.led_size[1], pr.led_size[2]),
+        (sign * b.feel_x, 0, base + b.lid + top_z - pr.led_depth + pr.led_size[2] / 2),
+        "ffb347",
+    )
+    canopy_cut.append(
+        cylinder(pr.feel_peg_hole / 2, 4 * b.wall).translate(
+            (sign * b.feel_x, 0, base + b.lid)
+        )
+    )
+    place("Feeler" + str(sign), feeler, (sign * b.feel_x, 0, base + b.lid), dark)
 for j in range(-5, 6):
     place(
         "Smile" + str(j),
@@ -286,101 +372,168 @@ for j in range(-5, 6):
         (j * 0.37, fy - 0.375, fz - 2 + j * j * 0.047),
         bright,
     )
-f = SimpleNamespace(**cfg["afrc"])
-unit = box(f.length, f.width, f.height).translate((0, 0, f.height / 2))
-tabs = box(f.ear_span, f.width, f.ear_t_est, f.width / 2 - 0.1).translate(
-    (0, 0, f.seat_z + f.ear_t_est / 2)
+# Faceboard: one 36 x 24 x 1 PCB carries the OLED passives, the VL53L8CX and the 6-pin J1.
+# It stands upright behind the flat front wall on four M1.6 posts, sensor looking out of the ToF window.
+fb = SimpleNamespace(**cfg["face"])
+fbx, fby, fbz = fb.board
+fcz = fb.bottom_z + fbz / 2
+place("Faceboard", box(fbx, fby, fbz), (0, fb.face_y + fby / 2, fcz), "16684e")
+place(
+    "ToFSensor",
+    box(*fb.ic),
+    (0, fb.face_y - fb.ic[1] / 2, fb.ic_z),
+    palette.ink,
 )
-for sign in [-1, 1]:
-    tabs = tabs.cut(
-        cylinder(f.ear_hole / 2, f.ear_t_est + 1).translate(
-            (sign * f.ear_pitch / 2, 0, f.seat_z + f.ear_t_est / 2)
+place(
+    "FaceJ1",
+    box(*fb.j1),
+    (fb.j1_x, fb.face_y + fby + fb.j1[1] / 2, fb.bottom_z + fb.j1_z - 56),
+    "b89b78",
+)
+for sx_ in (-1, 1):
+    for pz_ in fb.post_z:
+        y0 = -b.cap_y / 2 + b.wall - fb.post_embed
+        post = cylinder(fb.post_d / 2, fb.face_y - y0, (0, 1, 0)).translate(
+            (sx_ * fb.post_x, (y0 + fb.face_y) / 2, pz_)
+        )
+        post = post.cut(
+            cylinder(pr.shin_pilot / 2, 2 * fb.pilot_depth, (0, 1, 0)).translate(
+                (sx_ * fb.post_x, fb.face_y, pz_)
+            )
+        )
+        canopy_add.append(post)
+def make_servo(sv):
+    unit = box(sv.length, sv.width, sv.height).translate((0, 0, sv.height / 2))
+    tabs = box(sv.ear_span, sv.width, sv.ear_t_est, sv.width / 2 - 0.1).translate(
+        (0, 0, sv.seat_z + sv.ear_t_est / 2)
+    )
+    for sign in [-1, 1]:
+        tabs = tabs.cut(
+            cylinder(sv.ear_hole / 2, sv.ear_t_est + 1).translate(
+                (sign * sv.ear_pitch / 2, 0, sv.seat_z + sv.ear_t_est / 2)
+            )
+        )
+    reach = sv.overall - sv.height
+    off = sv.length / 2 - sv.offset_est
+    shaft = cylinder(sv.spline / 2, reach).translate((off, 0, sv.height + reach / 2))
+    boss = cylinder(sv.boss_d_est / 2, sv.boss_h_est).translate(
+        (off, 0, sv.height + sv.boss_h_est / 2)
+    )
+    vendor = unit.fuse(tabs, shaft, boss)
+    # Local origin on output axis, centered along the full axial envelope.
+    yaw = vendor.translate((-off, 0, -sv.height / 2))
+    pitch = (
+        vendor.translate((-off, 0, -sv.overall / 2))
+        .rotate((0, 0, 0), (1, 0, 0), -90)
+        .rotate((0, 0, 0), (0, 1, 0), -90)
+    )
+    # Fit envelopes only. The circular bore reserves spline clearance.
+    horn_z = sv.height + sv.boss_h_est + sv.horn_slip
+    horn_len = sv.overall + l.axial_clearance - horn_z
+    horn = cylinder(sv.horn_d_est / 2, horn_len).cut(
+        cylinder(sv.spline / 2 + sv.horn_slip, horn_len * 2)
+    )
+    horn_center = horn_z + horn_len / 2
+    # The drive-side knee blade rotates independently. Limit the flange to
+    # half of the axial allowance and carry the narrow adapter through the pilot.
+    relief = l.axial_clearance / 2
+    knee_len = horn_len - relief
+    knee_horn = cylinder(sv.horn_d_est / 2, knee_len).cut(
+        cylinder(sv.spline / 2 + sv.horn_slip, knee_len).translate(
+            (0, 0, -sv.horn_slip)
         )
     )
-reach = f.overall - f.height
-shaft = cylinder(f.spline / 2, reach).translate(
-    (f.length / 2 - f.offset_est, 0, f.height + reach / 2)
-)
-boss = cylinder(f.boss_d_est / 2, f.boss_h_est).translate(
-    (f.length / 2 - f.offset_est, 0, f.height + f.boss_h_est / 2)
-)
-vendor = unit.fuse(tabs, shaft, boss)
-# Local origin on output axis, centered along the full axial envelope.
-off = s.length / 2 - s.offset_est
-yaw = vendor.translate((-off, 0, -s.height / 2))
-pitch = (
-    vendor.translate((-off, 0, -s.overall / 2))
-    .rotate((0, 0, 0), (1, 0, 0), -90)
-    .rotate((0, 0, 0), (0, 1, 0), -90)
-)
-bridge_z = l.yaw_z - s.height / 2 + s.overall + l.axial_clearance
+    return SimpleNamespace(
+        cfg=sv,
+        off=off,
+        vendor=vendor,
+        yaw=yaw,
+        pitch=pitch,
+        horn=horn,
+        horn_center=horn_center,
+        knee_horn=knee_horn,
+        relief=relief,
+    )
 
-# Fit envelopes only. The circular bore reserves spline clearance.
-horn_z = s.height + s.boss_h_est + s.horn_slip
-horn_len = s.overall + l.axial_clearance - horn_z
-horn = cylinder(s.horn_d_est / 2, horn_len).cut(
-    cylinder(s.spline / 2 + s.horn_slip, horn_len * 2)
-)
-horn_center = horn_z + horn_len / 2
-# The drive-side knee blade rotates independently. Limit the flange to
-# half of the axial allowance and carry the narrow adapter through the pilot.
-relief = l.axial_clearance / 2
-knee_len = horn_len - relief
-knee_horn = cylinder(s.horn_d_est / 2, knee_len).cut(
-    cylinder(s.spline / 2 + s.horn_slip, knee_len).translate((0, 0, -s.horn_slip))
-)
+
+s_afrc = make_servo(s)
+s_knee = make_servo(ks)
+s_arm = make_servo(asv)
+bridge_z = l.yaw_z - s.height / 2 + s.overall + l.axial_clearance
 cap = b.floor - hw.rail_t / 2
 floor_z = l.yaw_z - s.height / 2
 support_h = floor_z - b.floor
+arm_floor_z = bridge_z - asv.overall - l.axial_clearance
+arm_yaw_z = arm_floor_z + asv.height / 2
+arm_support_h = arm_floor_z - b.floor
+
+
 # Yaw saddles share the ear datum and sit against a full-width bottom.
 # The negative end has a transverse lead tunnel below the pilot.
-lead_z = s.seat_z - pr.pilot_depth - hw.wire_radius
-
-
-def saddle(height):
-    floor = box(s.ear_span, s.width, height, 1).translate((0, 0, -height / 2))
+def saddle(sv, height):
+    # The 5 mm lead tunnel keeps 0.6 mm of plastic under the pilot tip.
+    # Tunnel top stays 0.6 mm or more below the pilot tip, so no screw breaks into it.
+    tunnel_h = pr.tunnel_h
+    lead_z = sv.seat_z - pr.tunnel_drop
+    assert lead_z + tunnel_h / 2 <= sv.seat_z - pr.pilot_depth - 0.6 + 1e-6
+    assert lead_z - tunnel_h / 2 > 0, "Lead tunnel would cut the saddle floor"
+    floor = box(sv.ear_span, sv.width, height, 1).translate((0, 0, -height / 2))
     for sign in (-1, 1):
-        cx = sign * s.ear_pitch / 2
-        pillar = box(pr.ear_land, s.width, s.seat_z).translate((cx, 0, s.seat_z / 2))
+        cx = sign * sv.ear_pitch / 2
+        pillar = box(pr.ear_land, sv.width, sv.seat_z).translate(
+            (cx, 0, sv.seat_z / 2)
+        )
         pillar = pillar.cut(
             cylinder(pr.pilot / 2, pr.pilot_depth).translate(
-                (cx, 0, s.seat_z - pr.pilot_depth / 2)
+                (cx, 0, sv.seat_z - pr.pilot_depth / 2)
             )
         )
         if sign < 0:
-            tunnel = box(s.width, pr.tab_depth, pr.tab_depth).translate((cx, 0, lead_z))
+            tunnel = box(sv.width, pr.tab_depth, tunnel_h).translate(
+                (cx, 0, lead_z)
+            )
             pillar = pillar.cut(tunnel)
         floor = floor.fuse(pillar)
     return floor.clean()
 
 
-yaw_tray = saddle(support_h - b.tray)
+yaw_tray = saddle(s, support_h - b.tray)
+arm_yaw_tray = saddle(asv, arm_support_h - b.tray)
 riser = box(hw.rail_w, hw.rail_w, b.tray, 1)
 
 
 # Tab contact plane y = seat_z - overall/2, with screw normal to the tab.
-def cleat(name):
+def cleat(name, sv):
     sh = sc(name)
     return yplane(sh).translate(
-        (0, s.seat_z - s.overall / 2, sh.BoundingBox().ylen / 2)
+        (0, sv.seat_z - sv.overall / 2, sh.BoundingBox().ylen / 2)
     )
 
 
-upper = cleat("UpperCleat")
-lower = cleat("LowerCleat")
+upper = cleat("UpperCleat", s)
+lower = cleat("LowerCleat", ks)
+arm_hanger = cleat("ArmHanger", asv)
 upper_base = l.tibia + s.offset_est + pr.ear_gap
-tie = sc("ThighTie")
 
 bearing = cylinder(r.od / 2, r.width, (0, 1, 0)).cut(
     cylinder(r.id / 2, r.width + 1, (0, 1, 0))
 )
 # The IK target is directly beneath the cylindrical sole center.
-pad_span = s.overall + 2 * l.axial_clearance
+pad_span = ks.overall + 2 * l.axial_clearance
 pad_blank = box(l.pad_width, pad_span, 2 * l.toe, l.toe / 2).translate((0, 0, l.toe))
 pad = pad_blank.intersect(
     cylinder(l.sole_radius, pad_span + l.web, (0, 1, 0)).translate(
         (0, 0, l.sole_radius)
     )
+)
+# Two M1.6 thread-forming pilots on the removable-blade side of the sole.
+pad_tapped = pad.cut(
+    *[
+        cylinder(pr.shin_pilot / 2, pr.shin_pilot_depth, (0, 1, 0)).translate(
+            (sx, pad_span / 2 - pr.shin_pilot_depth / 2, l.blade_screw_z)
+        )
+        for sx in (-l.blade_screw_x, l.blade_screw_x)
+    ]
 )
 for side, sign in [("L", 1), ("R", -1)]:
     for label, q in [("F", -1), ("M", 0), ("R", 1)]:
@@ -400,59 +553,70 @@ for side, sign in [("L", 1), ("R", -1)]:
             )
 
         z = l.tibia
-        local("ServoYaw", yaw, 0, 0, l.yaw_z, black)
-        local("Bridge", sc("CoxaPlate"), l.coxa / 2, 0, bridge_z, dark)
-        local("HornYaw", horn, 0, 0, floor_z + horn_center, gold)
-        local("Hanger", upper, l.coxa, 0, upper_base, rim)
-        local("Pedestal", yaw_tray, -off, 0, floor_z, shell)
+        local("ServoYaw", s_afrc.yaw, 0, 0, l.yaw_z, black)
+        bracket = (
+            sc("CoxaPlate")
+            .translate((l.coxa / 2, 0, bridge_z))
+            .fuse(upper.translate((l.coxa, 0, upper_base)))
+            .fuse(
+                cylinder(l.bore / 2, l.cheek).translate(
+                    (l.coxa, 0, bridge_z + l.cheek / 2)
+                )
+            )
+            .clean()
+        )
+        assert len(bracket.Solids()) == 1, "Bridge and UpperCleat must touch"
+        local("Bridge", bracket, 0, 0, 0, dark)
+        local("HornYaw", s_afrc.horn, 0, 0, floor_z + s_afrc.horn_center, gold)
+        local("Pedestal", yaw_tray, -s_afrc.off, 0, floor_z, shell)
         if q:
             local("Riser", riser, 0, 0, b.floor + b.tray / 2, shell)
-        local("Tie", tie, l.coxa + l.femur / 2, 0, z - pr.tie_height / 2, rim)
-        local("CuffCleat", lower, l.coxa + l.femur, 0, 2 * l.toe, rim)
         lap = pr.rail_lap if q else 0
         local(
             "Rail",
             box(s.ear_span + lap, hw.rail_w, hw.rail_t, 1),
-            -off - lap / 2,
+            -s_afrc.off - lap / 2,
             0,
             cap,
             shell,
         )
-        for label, offset in [("Hip", l.coxa), ("Knee", l.coxa + l.femur)]:
+        knee = l.coxa + l.femur
+        for label, offset, sv in [("Hip", l.coxa, s_afrc), ("Knee", knee, s_knee)]:
+            is_knee = label == "Knee"
             local(
                 "Horn" + label,
-                (knee_horn if label == "Knee" else horn).rotate(
+                (sv.knee_horn if is_knee else sv.horn).rotate(
                     (0, 0, 0), (1, 0, 0), -90
                 ),
                 offset,
-                -s.overall / 2 + horn_center - (relief / 2 if label == "Knee" else 0),
+                -sv.cfg.overall / 2
+                + sv.horn_center
+                - (sv.relief / 2 if is_knee else 0),
                 z,
                 gold,
             )
-        knee = l.coxa + l.femur
-        for n, x in [("Hip", l.coxa), ("Knee", knee)]:
-            local("Servo" + n, pitch, x, 0, z, dark)
-            local("MR52" + n, bearing, x, -l.gap / 2 - r.width / 2, z, steel)
+            local("Servo" + label, sv.pitch, offset, 0, z, black)
+            local("MR52" + label, bearing, offset, -l.gap / 2 - r.width / 2, z, steel)
             # Reserve coaxial adapter space, leaving both motor faces clear.
             for direction, label_pin in [(-1, "Pin"), (1, "Hub")]:
-                start = s.overall / 2 + l.axial_clearance
-                if direction == 1 and n == "Knee":
-                    start -= relief
+                start = sv.cfg.overall / 2 + l.axial_clearance
+                if direction == 1 and is_knee:
+                    start -= sv.relief
                 end = l.gap / 2 + l.cheek
                 local(
-                    label_pin + n,
+                    label_pin + label,
                     cylinder(r.id / 2, end - start, (0, 1, 0)),
-                    x,
+                    offset,
                     direction * (start + end) / 2,
                     z,
                     gold,
                 )
         local(
-            "Cheek", yplane(sc("FemurPlate")), l.coxa + l.femur / 2, -l.gap / 2, z, rim
+            "Cheek", yplane(sc("FemurCheek")), l.coxa + l.femur / 2, -l.gap / 2, z, rim
         )
         local(
             "Drive",
-            yplane(sc("FemurPlate")),
+            yplane(sc("FemurDrive")),
             l.coxa + l.femur / 2,
             l.gap / 2 + l.cheek,
             z,
@@ -476,64 +640,89 @@ for side, sign in [("L", 1), ("R", -1)]:
                     z,
                     dark,
                 )
-        blade = yplane(sc("Tibia")).rotate((0, 0, 0), (0, 1, 0), 90)
-        for t in (-1, 1):
-            local(
-                "Blade" + str(t),
-                blade,
-                knee,
-                t * (s.overall / 2 + l.axial_clearance + l.web / 2) + l.web / 2,
-                z,
-                rim,
+        blade_y = ks.overall / 2 + l.axial_clearance + l.web / 2
+        removable = yplane(sc("Tibia")).rotate((0, 0, 0), (0, 1, 0), 90)
+        local("Blade1", removable, knee, blade_y + l.web / 2, z, rim)
+        # One print: sole, knee-ear cleat and the fixed side blade. The cleat takes the
+        # servo ear screw and the blade seats flush on the pad side, so nothing is glued.
+        fixed = yplane(sc("TibiaFixed")).rotate((0, 0, 0), (0, 1, 0), 90)
+        cleat_pos = lower.translate((knee, 0, 2 * l.toe))
+        cb = cleat_pos.BoundingBox()
+        # Fill from the fixed blade to the cleat so the print has no overhang under it.
+        web = box(cb.xlen, cb.ymin - (-pad_span / 2), cb.zmax - cb.zmin - 0.3).translate(
+            (
+                (cb.xmin + cb.xmax) / 2,
+                (cb.ymin - pad_span / 2) / 2,
+                (cb.zmin + cb.zmax - 0.3) / 2,
             )
-        # The lower cleat bolts the knee ear directly to the sole. The side
-        # blades seat on the flat sides of the pad and leave the bolt accessible.
-        local("Foot", pad, knee, 0, 0, black)
+        )
+        shin = (
+            pad_tapped.translate((knee, 0, 0))
+            .fuse(cleat_pos)
+            .fuse(web)
+            .fuse(fixed.translate((knee, -blade_y + l.web / 2, z)))
+            .clean()
+        )
+        assert len(shin.Solids()) == 1, "sole, cleat and fixed blade must touch"
+        local("Foot", shin, 0, 0, 0, rim)
     x = sign * a.x
-    place(side + "ServoYaw", yaw, (x, a.y, l.yaw_z), black, -90)
-    place(side + "ServoPitch", pitch, (x, a.y - a.reach, a.z), dark, -sign * 90)
-    place(
-        side + "Shoulder",
-        box(l.width, a.reach + l.width, l.cheek, 4).cut(
-            *[
-                cylinder(l.bore / 2, l.cheek * 2).translate((0, t * a.reach / 2, 0))
-                for t in (-1, 1)
-            ]
-        ),
-        (x, a.y - a.reach / 2, bridge_z + l.cheek / 2),
-        shell,
+    place(side + "ServoYaw", s_arm.yaw, (x, a.y, arm_yaw_z), black, -90)
+    place(side + "ServoPitch", s_arm.pitch, (x, a.y - a.reach, a.z), black, -sign * 90)
+    shoulder = box(l.width, a.reach + l.width, l.cheek, 4).cut(
+        *[
+            cylinder(l.bore / 2, l.cheek * 2).translate((0, t * a.reach / 2, 0))
+            for t in (-1, 1)
+        ]
+    ).translate((x, a.y - a.reach / 2, bridge_z + l.cheek / 2))
+    hanger = arm_hanger.rotate((0, 0, 0), (0, 0, 1), -sign * 90).translate(
+        (x, a.y - a.reach, a.z + asv.offset_est + pr.ear_gap)
     )
-    ax = x + sign * (s.overall / 2 + l.axial_clearance + l.web / 2)
-    place(side + "HornYaw", horn, (x, a.y, floor_z + horn_center), gold)
+    bracket = (
+        shoulder.fuse(hanger)
+        .fuse(
+            cylinder(l.bore / 2, l.cheek).translate(
+                (x, a.y - a.reach, bridge_z + l.cheek / 2)
+            )
+        )
+        .clean()
+    )
+    assert len(bracket.Solids()) == 1, "Shoulder and ArmHanger must touch"
+    place(side + "Shoulder", bracket, (0, 0, 0), shell)
+    ax = x + sign * (asv.overall / 2 + l.axial_clearance + l.web / 2)
+    place(side + "HornYaw", s_arm.horn, (x, a.y, arm_floor_z + s_arm.horn_center), gold)
     place(
         side + "HornPitch",
-        horn.rotate((0, 0, 0), (0, 1, 0), sign * 90),
-        (x + sign * (horn_center - s.overall / 2), a.y - a.reach, a.z),
+        s_arm.horn.rotate((0, 0, 0), (0, 1, 0), sign * 90),
+        (x + sign * (s_arm.horn_center - asv.overall / 2), a.y - a.reach, a.z),
         gold,
     )
     place(side + "Riser", riser, (x, a.y, b.floor + b.tray / 2), shell)
-    place(
-        side + "Hanger",
-        upper,
-        (x, a.y - a.reach, a.z + s.offset_est + pr.ear_gap),
-        rim,
-        -sign * 90,
-    )
-    place(side + "Pedestal", yaw_tray, (x, a.y + off, floor_z), shell, -90)
+    place(side + "Pedestal", arm_yaw_tray, (x, a.y + s_arm.off, arm_floor_z), shell, -90)
     place(
         side + "Rail",
-        box(hw.rail_w, s.ear_span, hw.rail_t, 1),
-        (x, a.y + off, cap),
+        box(hw.rail_w, asv.ear_span, hw.rail_t, 1),
+        (x, a.y + s_arm.off, cap),
         shell,
     )
-    # Clip the raised link flush with the flat back of the mitten.
+    # Tapered rounded forearm link, clipped flush with the flat back of the pincer.
     angle = math.radians(a.raise_deg)
     wrist_y = -a.forearm * math.cos(angle)
     wrist_z = a.forearm * math.sin(angle)
-    link = box(l.web, a.forearm + l.width, l.width, l.width / 2 - 0.1, "X")
-    link = link.translate((0, -a.forearm / 2, 0)).rotate(
-        (0, 0, 0), (1, 0, 0), -a.raise_deg
+    r0, r1 = a.arm_width / 2, a.wrist_width / 2
+    sin_t = (r0 - r1) / a.forearm
+    cos_t = math.sqrt(1 - sin_t * sin_t)
+    link = (
+        cq.Workplane("YZ")
+        .moveTo(r0 * sin_t, r0 * cos_t)
+        .lineTo(-a.forearm + r1 * sin_t, r1 * cos_t)
+        .threePointArc((-a.forearm - r1, 0), (-a.forearm + r1 * sin_t, -r1 * cos_t))
+        .lineTo(r0 * sin_t, -r0 * cos_t)
+        .threePointArc((r0, 0), (r0 * sin_t, r0 * cos_t))
+        .close()
+        .extrude(l.web / 2, both=True)
+        .val()
     )
+    link = link.rotate((0, 0, 0), (1, 0, 0), -a.raise_deg)
     link = link.cut(
         box(l.width, a.forearm, a.forearm * 2).translate(
             (0, wrist_y - a.forearm / 2, wrist_z)
@@ -541,8 +730,64 @@ for side, sign in [("L", 1), ("R", -1)]:
     )
     link = link.cut(cylinder(l.bore / 2, l.web * 2, (1, 0, 0)))
     place(side + "Arm", link, (ax, a.y - a.reach, a.z), rim)
-    claw = yplane(sc("Mitten")).rotate((0, 0, 0), (0, 1, 0), -sign * a.tilt_deg)
+    claw = yplane(sc("Mitten"))
+    if sign < 0:
+        claw = claw.mirror("YZ")
+    claw = claw.rotate((0, 0, 0), (0, 1, 0), -sign * a.tilt_deg)
     place(side + "Claw", claw, (ax, a.y - a.reach + wrist_y, a.z + wrist_z), dark)
+# One-piece chassis: belly, pack seat, rails, risers and yaw saddles. The belly underside is
+# brought down to the rail underside so the print has a flat bed face and nothing to glue.
+chassis_names = [
+    n
+    for n in parts
+    if n in ("Belly", "PackSeat", "Frame")
+    or n.split("_")[-1] in ("Rail", "Riser", "Pedestal")
+    or n[1:] in ("Rail", "Riser", "Pedestal")
+]
+under = (
+    cq.Workplane("XY")
+    .box(b.x, b.y, hw.rail_t, centered=(True, True, False))
+    .edges("|Z")
+    .fillet(b.corner)
+    .val()
+    .translate((0, 0, b.floor - hw.rail_t))
+)
+under = under.cut(
+    *[
+        cylinder(pr.hardware['through'][2] / 2 + 0.3, 4 * hw.rail_t).translate(
+            (sx_ * (d.x / 2 - d.inset), d.dy + sy_ * (d.y / 2 - d.inset), b.floor)
+        )
+        for sx_ in (-1, 1)
+        for sy_ in (-1, 1)
+    ]
+)
+chassis = under
+for n in chassis_names:
+    chassis = chassis.fuse(parts[n])
+    if n.endswith("Pedestal"):
+        # Carry each saddle floor straight down to the bed so it prints without supports.
+        face = cq.Workplane(obj=parts[n]).faces("<Z").val()
+        drop = face.Center().z - (b.floor - hw.rail_t)
+        if drop > 0.05:
+            chassis = chassis.fuse(
+                cq.Solid.extrudeLinear(face, cq.Vector(0, 0, -drop))
+            )
+chassis = chassis.clean()
+if len(chassis.Solids()) != 1:
+    for sol in chassis.Solids():
+        bb = sol.BoundingBox()
+        print("chassis fragment", round(sol.Volume()), [round(v, 1) for v in (bb.xmin, bb.xmax, bb.ymin, bb.ymax, bb.zmin, bb.zmax)])
+    raise AssertionError("Chassis pieces must touch")
+for n in chassis_names:
+    model.remove(n)
+    del parts[n], local_shapes[n]
+place("Chassis", chassis, (0, 0, 0), shell)
+canopy_final = sc("Canopy").translate((0, 0, base))
+for tab_ in canopy_add:
+    canopy_final = canopy_final.fuse(tab_)
+canopy_final = canopy_final.cut(*canopy_cut).clean()
+assert len(canopy_final.Solids()) == 1, "Shell tabs must touch the canopy wall"
+place("Canopy", canopy_final, (0, 0, 0), shell)
 assert sum("Servo" in n for n in parts) == 22
 assert sum("Horn" in n for n in parts) == 22
 assert sum("JR" in n for n in parts) == 22
@@ -550,8 +795,8 @@ assert sum("JR" in n for n in parts) == 22
 printed = {
     n: obj.Volume() / 1000
     for n, obj in parts.items()
-    if n in ("Belly", "Frame", "Canopy", "PackSeat", "PackGuard", "Bezel")
-    or n.startswith(("Blush", "Feeler", "GuardLeg", "ShellTab"))
+    if n in ("Chassis", "Canopy", "PackGuard", "Bezel")
+    or n.startswith(("Blush", "Feeler"))
     or n.split("_")[-1].startswith(
         (
             "Riser",
@@ -602,14 +847,19 @@ with (out / "intersections.csv").open("w") as report:
                 writer.writerow([n, other, round(volume, 2)])
 bb = model.toCompound().BoundingBox()
 print(len(parts), "items, bbox mm:", bb.xlen, bb.ylen, bb.zlen)
-# Vendor envelope in a gauge. Estimated boss dimensions bound the shoulder
+# Vendor envelopes in fit gauges. Estimated boss dimensions bound the shoulder
 # below the shaft. No spline tooth geometry is inferred.
-gauge = sc("AFRCGauge").translate((0, 0, f.seat_z - f.plate))
-assert vendor.isValid() and vendor.intersect(gauge).Volume() < 0.001
-fixture = cq.Assembly(name="D1708MG_Fit")
-fixture.add(vendor, name="Vendor_envelope", color=cq.Color(0.15, 0.16, 0.18))
-fixture.add(gauge, name="Gauge", color=cq.Color(0.88, 0.55, 0.21))
-fixture.export(str(out / "D1708MG_Fit.step"))
+for gauge_name, sv, fit_name in [
+    ("AFRCGauge", s_afrc, "D1708MG_Fit"),
+    ("KneeGauge", s_knee, "BMS101DMG_Fit"),
+    ("ArmGauge", s_arm, "ES9251_Fit"),
+]:
+    gauge = sc(gauge_name).translate((0, 0, sv.cfg.seat_z - sv.cfg.plate))
+    assert sv.vendor.isValid() and sv.vendor.intersect(gauge).Volume() < 0.001, gauge_name
+    fixture = cq.Assembly(name=fit_name)
+    fixture.add(sv.vendor, name="Vendor_envelope", color=cq.Color(0.15, 0.16, 0.18))
+    fixture.add(gauge, name="Gauge", color=cq.Color(0.88, 0.55, 0.21))
+    fixture.export(str(out / (fit_name + ".step")))
 assert len((out / "intersections.csv").read_text().splitlines()) == 1, (
     "Inspect intersections.csv"
 )

@@ -48,3 +48,15 @@ A2 1S power,C22914,0603WAF2373T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.
 A2 1S power,C14890,0603WAF7322T5E,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C14890,https://www.lcsc.com/product-detail/C14890.html
 A2 1S power,C302028,0603B332K500CT,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C302028,https://www.lcsc.com/product-detail/C302028.html
 A2 1S power,C94904,0603CG470J500NT,0603,Verify at quote,,Top SMT,,https://jlcpcb.com/partdetail/C94904,https://www.lcsc.com/product-detail/C94904.html
+A3 3V3 2A sync buck,C141836,TLV62569DBVR,SOT-23-5,InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C141836,https://www.lcsc.com/product-detail/C141836.html
+A3 3V3 2A 32V wide-VIN sync buck,C2071868,AP63200WU-7,TSOT-23-6,InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C2071868,https://www.lcsc.com/product-detail/C2071868.html
+A3 2.2uH 3.4A buck inductor,C135262,SMNR4020-2.2UH,"SMD,4x4mm",InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C135262,https://www.lcsc.com/product-detail/C135262.html
+A3 4.7uH 2.5A buck inductor,C48427,SWPA4020S4R7MT,"SMD,4x4mm",InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C48427,https://www.lcsc.com/product-detail/C48427.html
+A3 USB reverse-blocking current-limited switch,C55266,TPS2553DBVR,SOT-23-6,InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C55266,https://www.lcsc.com/product-detail/C55266.html
+A3 USB 2.0 ESD array,C7519,USBLC6-2SC6,SOT-23-6L,InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C7519,https://www.lcsc.com/product-detail/C7519.html
+A3 220uF 10V polymer cap,C147767,10TPE220ML,"SMD,7.3x4.3mm",InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C147767,https://www.lcsc.com/product-detail/C147767.html
+A3 6V 400W servo TVS,C353434,SMAJ6.0A,SMA,InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C353434,https://www.lcsc.com/product-detail/C353434.html
+A3 1S power-path charger,C54313,BQ24074RGTR,QFN-16-EP(3x3),InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C54313,https://www.lcsc.com/product-detail/C54313.html
+A3 8A fast 1206 fuse,C183158,S1206-FA-8.0A,1206,InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C183158,https://www.lcsc.com/product-detail/C183158.html
+A3 6 contact JST SH ToF port,C160405,SM06B-SRSS-TB(LF)(SN),"SMD,P=1mm,Surface Mount,Right Angle",InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C160405,https://www.lcsc.com/product-detail/C160405.html
+ToF sensor ref (Pololu #3419 breakout),C7386355,VL53L8CXV0GC/1,LGA-16,InStock,Extended,Standard Only,,https://jlcpcb.com/partdetail/C7386355,https://www.lcsc.com/product-detail/C7386355.html

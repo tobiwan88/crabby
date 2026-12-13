@@ -6,7 +6,7 @@
 
 Prefer exact MPNs available directly from JLCPCB for every new or replacement SMT part. Verify the JLC part code, package, land pattern and electrical limits before layout. Recheck quantities including attrition in the quote. Treat Global Sourcing and consignment as exceptions.
 
-The [A2 stock check](../track-c-hw-fw/ecad-1s/availability.csv) covers all 34 SMT lines for two samples before attrition. Check factory pack protection and use captive bench leads for the first samples.
+The [A3 stock check](../track-c-hw-fw/ecad-1s/availability.csv) covers all 39 SMT lines (`105` placements per board, `210` for two samples before attrition, checked `2026-12-13`). Check factory pack protection and use captive bench leads for the first samples.
 
 ## What can be built through JLCPCB
 
@@ -18,7 +18,8 @@ The [A2 stock check](../track-c-hw-fw/ecad-1s/availability.csv) covers all 34 SM
 | Nordic module | [Nordic module directory](https://www.nordicsemi.com/Resources/Nordic-Partners/Third-party-modules) lists Raytac AN54LM-P20B, HJ-N54_SM_LM20B, ALMA-B216 and Ophelia-VI at 66 GPIO, Ezurio BL54LM20B 453-00671 at 40. | No exact stocked public JLC/LCSC match established for those five. This is an unconfirmed supply path, not evidence of zero worldwide stock. [Raytac](https://www.raytac.com/product/ins.php?index_id=186) offers samples and preliminary documentation through project registration. Obtain final drawings, certification IDs and integration conditions, MOQ and delivery date. |
 | XIAO nRF54LM20B | [Nordic SDK board entry](https://nrfconnectdocs.nordicsemi.com/ncs/latest/zephyr/boards/seeed/xiao_nrf54lm20b/doc/index.html) lists 28 GPIO, USB, IMU and PMIC. | Exact stock and a plug-in drawing exposing the required signals through 2.54 mm headers remain unconfirmed. Verify accessible pins, power isolation and USB path first. |
 | ESP32-S3 | [JLC C2913202](https://jlcpcb.com/partdetail/C2913202) in stock, [LCSC](https://www.lcsc.com/product-detail/C2913202.html) 26,864 | Quote **Standard PCBA, top only**. Both the module and [IMU](https://jlcpcb.com/partdetail/C967633) specify Standard Only with X-ray. |
-| PCA9685 | [JLC C92206](https://jlcpcb.com/partdetail/C92206) in stock, [LCSC](https://www.lcsc.com/product-detail/C92206.html) only 7. Exact part is PCA9685PW/Q900,118. | Check allocation early. [C2678753](https://jlcpcb.com/partdetail/C2678753) PCA9685PW,118 has [657 at LCSC](https://www.lcsc.com/product-detail/C2678753.html). Alternate pending engineering approval. |
+| PCA9685 | [JLC C2678753](https://jlcpcb.com/partdetail/C2678753) PCA9685PW,118 (`605` in stock on `2026-12-13` snapshot). | Active A3 BOM line replacing low-stock `C92206`. Check live allocation at order time. |
+| Power / protection / ToF (A3) | `U4` BQ24074RGTR (`C54313`), `U6` AP63200WU-7 (`C2071868`), `L3` SWPA4020S4R7MT (`C48427`), `U9` TPS2553DBVR (`C55266`), `D4` USBLC6-2SC6 (`C7519`), `F1` S1206-FA-8.0A (`C183158`), `D1` SMAJ6.0A (`C353434`), `D2` SS54 (`C22452`), `C22/C25` 220 µF 10 V (`C147767`), `J7` SM06B-SRSS-TB (`C160405`), plus consolidated resistor values (`2k`, `4k7`, `10k`, `22k`, `33k`, `68k`, `100k`). | All 39 SMT codes `InStock` on live JLCPCB snapshot (105 placements/board). |
 
 For a Nordic consignment, request the JLC part number and assembly review before shipment. Obtain quantity including attrition, tape or tray requirements and a full landed quote. Allow for freight, customs documentation, duty and VAT. For the same code, JLC restricts mixing consigned and public stock. See [submission requirements](https://jlcpcb.com/help/article/important-note-before-you-consign-the-part-to-jlcpcb) and [consignment terms](https://jlcpcb.com/help/article/consignment-part-terms-conditions).
 
@@ -30,4 +31,4 @@ For a Nordic consignment, request the JLC part number and assembly review before
 
 ## Single-cell prototype
 
-Use the [A2 bench assembly instructions](../track-c-hw-fw/ecad-1s/BUILD.md), [hand wiring list](../track-c-hw-fw/ecad-1s/bench-bom.csv) and [1S power screen](power.md). The parts register includes alternatives. The A2 assembly package defines the 92 fitted placements. Check live availability at quotation.
+Use the [A3 bench assembly instructions](../track-c-hw-fw/ecad-1s/BUILD.md), [hand wiring list](../track-c-hw-fw/ecad-1s/bench-bom.csv) and [1S power screen](power.md). The parts register includes alternatives. The A3 assembly package defines the 105 fitted placements across 39 SMT codes. Check live availability at quotation.

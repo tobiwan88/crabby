@@ -90,7 +90,7 @@ def shot(title, w, h, scale, pos, target):
 
 if fixed:
     for o in objects:
-        if o.name.startswith(("Canopy", "Blush", "Feeler", "Bezel", "ShellTab")):
+        if o.name.startswith(("Canopy", "Blush", "Feeler", "Bezel", "ShellTab", "ToF")):
             o.hide_render = True
     shot("Ballast_deck", 1260, 1020, 258, (75, -240, 225), (0, 0, 29))
     sys.exit(0)
@@ -99,7 +99,7 @@ cover = [
     o
     for o in objects
     if o.name.startswith(
-        ("Canopy", "Blush", "Feeler", "Eye", "Smile", "Panel", "OLED", "Glass", "Bezel")
+        ("Canopy", "Blush", "Feeler", "Eye", "Smile", "Panel", "OLED", "Glass", "Bezel", "ToF")
     )
 ]
 for o in cover:
@@ -118,14 +118,12 @@ for o in objects:
         continue
     if n == "Canopy" or n.startswith(("Blush", "Feeler")):
         delta = (0, 0, 81)
-    elif n.startswith(("Eye", "Smile", "Panel", "OLED", "Glass", "Bezel")):
+    elif n.startswith(("Eye", "Smile", "Panel", "OLED", "Glass", "Bezel", "ToF")):
         delta = (0, -45, 72)
     elif n.startswith(("Cell", "Pack")) or n == "Foam":
         delta = (0, 0, -55)
-    elif n == "Belly":
-        delta = (0, 0, -90)
-    elif n == "Frame":
-        delta = (0, 0, -15)
+    elif n == "Chassis":
+        continue  # one piece with the yaw saddles, stays with the servos
     elif n.startswith(("L", "R")) and (
         "_" in n
         or n[1:].startswith(

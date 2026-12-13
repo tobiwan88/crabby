@@ -1,4 +1,4 @@
-"""A2 constant-power pulse screen. All load and path estimates need measurements."""
+"""A3 constant-power pulse screen. All load and path estimates need measurements."""
 import json
 import math
 from pathlib import Path
@@ -51,10 +51,10 @@ def thermal():
                   f'U7 at 5.7 mOhm {40+51.4*.0057*current**2:.0f} C, '
                   f'L2 DC loss {current**2*.0085:.2f} W')
     for load in (.10,.20,.25,.30,.50):
-        print(f'U6 {load:.2f} A at HOLD=4.6 V / 5.0 V, Tj '
-              f'{40+184*1.3*load:.1f} / {40+184*1.7*load:.1f} C')
-    print(f'U4 at 5.25 V to 3.0 V, 100 mA, Tj {40+63.5*2.25*.1:.1f} C')
-    print('No transient duration, ambient rise, mutual heating or measured board theta included.')
+        ploss = 3.273 * load * (1.0 / 0.89 - 1.0)
+        print(f'U6 AP63200WU-7 {load:.2f} A (~89% eff, 3.8-32 V in), Tj {40+160*ploss:.1f} C')
+    print(f'U4 BQ24074RGTR at 5.25 V to 3.0 V, 445 mA charge (805 mA typ ILIM, 9.07 h timer), Tj {40+44.5*2.25*.445:.1f} C')
+    print('F1 S1206-FA-8.0A 6.7 mOhm DCR; no transient duration, ambient rise, mutual heating or measured board theta included.')
 
 
 if __name__ == '__main__':
@@ -71,12 +71,12 @@ if __name__ == '__main__':
     # TI TPS61288 first-order CCM approximation at the design test point.
     ratio = 3.2/VOUT
     rhpz = VOUT/5 * ratio**2/(2*math.pi*1.2e-6)
-    for uf in (300, 396.1, 726.1):
+    for uf in (440, 536.1, 866.1):
         fc = 100e3*ratio*.6*180e-6*13.5/(2*math.pi*VOUT*uf*1e-6)
         print(f'{uf:g} uF approximate crossover {fc:.0f} Hz, RHPZ/5 {rhpz/5:.0f} Hz')
     config = Path(__file__).resolve().parents[1] / "config/crabby.json"
     mah = json.loads(config.read_text())["pack"]["mah"]
-    print(f'{mah} mAh at 92 mA ideally {mah/92:.2f} h before taper and losses')
+    print(f'{mah} mAh at 445 mA ideally {mah/445:.2f} h before taper and losses')
     print('25% above total demand, 5.19 V high rail, 85% efficiency, 5 A input ceiling')
     for voc in (4.2, 3.7, 3.5):
         for path in (.05, .08):

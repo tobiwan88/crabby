@@ -13,8 +13,11 @@
     "bore": 2.2,
     "blade_bore": 2.6,
     "web": 1.5,
-    "gap": 30,
+    "gap": 26.4,
     "toe": 3,
+    "blade_drop": 2.6,
+    "blade_screw_x": 2.0,
+    "blade_screw_z": 4,
     "pad_width": 13,
     "sole_radius": 10,
     "yaw_z": 33,
@@ -34,7 +37,7 @@
     "lid": 33,
     "wall": 1.2,
     "corner": 16,
-    "crown": 24,
+    "crown": 12,
     "tray": 2.2,
     "lip": 1.5,
     "window_x": 24,
@@ -75,10 +78,10 @@
     "scallop_r": 13,
     "scallop_h": 3,
     "scallop_pitch": 26,
-    "feel_x": 15,
-    "feel_h": 9,
-    "feel_r": 1.6,
-    "tip_r": 4,
+    "feel_x": 18,
+    "feel_h": 14,
+    "feel_r": 2.0,
+    "tip_r": 5.0,
     "panel": [
       26.7,
       1.26,
@@ -104,18 +107,22 @@
     "esp_y": 48.35,
     "xt_x": 26,
     "xt_y": 50,
+    "j7_x": 13.5,
+    "j7_y": 3.8,
     "caps": [
       [
         36.35,
         17,
-        6.3,
-        5.9
+        4.3,
+        7.3,
+        2.8
       ],
       [
         54,
         6,
-        6.3,
-        5.9
+        7.3,
+        4.3,
+        2.8
       ]
     ],
     "strip_h": 2.54,
@@ -143,12 +150,32 @@
   "print": {
     "parts": {},
     "pilot": 1.35,
+    "shin_pilot": 1.35,
+    "shin_clear": 1.8,
+    "shin_pilot_depth": 4,
+    "peg_d": 2.2,
+    "peg_hole": 2.3,
+    "peg_len": 2.4,
+    "blush_peg_d": 1.5,
+    "blush_peg_hole": 1.6,
+    "bezel_screw_x": 16,
+    "bezel_clear": 1.8,
+    "bezel_pilot_depth": 2.4,
+    "insert_m2_hole": 3.2,
+    "insert_m2_depth": 5.0,
+    "tenon": 0.8,
+    "tenon_gap": 0.2,
+    "cbore_d": 4.2,
+    "cbore_h": 0,
     "ear_land": 3.2,
     "ear_gap": 0.25,
     "tab_depth": 5.0,
-    "tie_width": 6,
-    "tie_height": 6,
-    "pilot_depth": 5.5,
+    "tie_width": 6.4,
+    "tie_height": 6.4,
+    "pilot_depth": 3.5,
+    "m2_pilot_depth": 5.5,
+    "tunnel_drop": 6.35,
+    "tunnel_h": 4.4,
     "relief": 0.25,
     "post_bore": 2.3,
     "post_width": 4.8,
@@ -188,22 +215,41 @@
         4,
         1.6
       ],
-      "nut_d": 4.2,
+      "nut_d": 4.62,
       "nut_h": 1.6
-    }
+    },
+    "feel_peg_d": 3.4,
+    "feel_peg_hole": 3.5,
+    "feel_bore": 1.8,
+    "led_d": 3.1,
+    "led_depth": 3.0,
+    "led_size": [
+      2.0,
+      1.25,
+      0.8
+    ]
   },
   "arm": {
-    "x": 16.5,
+    "x": 13.5,
     "y": -38,
-    "z": 33,
-    "reach": 18,
-    "forearm": 21,
-    "claw": 18,
-    "jaw": 4,
-    "depth": 9,
-    "rounding": 1.8,
-    "raise_deg": 27,
-    "tilt_deg": 22
+    "z": 37,
+    "reach": 15,
+    "forearm": 16,
+    "claw": 19,
+    "claw_width": 22.5,
+    "jaw": 3.4,
+    "thumb_offset": 2,
+    "palm_r": 8.5,
+    "outer_r": 3.8,
+    "thumb_r": 2.4,
+    "tip_r": 2.3,
+    "depth": 8.5,
+    "rounding": 2.2,
+    "back_rounding": 1.0,
+    "arm_width": 7.6,
+    "wrist_width": 5.4,
+    "raise_deg": 45,
+    "tilt_deg": 30
   },
   "afrc": {
     "length": 20,
@@ -230,6 +276,56 @@
     "horn_d_est": 6.4,
     "horn_slip": 0.15
   },
+  "knee_servo": {
+    "length": 18.6,
+    "width": 7.6,
+    "height": 15.7,
+    "overall": 19.05,
+    "ear_span": 26.6,
+    "ear_pitch": 22.6,
+    "ear_hole": 2.0,
+    "spline": 3.4,
+    "teeth": 19,
+    "seat_z": 11.95,
+    "slip": 0.25,
+    "margin": 2,
+    "plate": 2,
+    "ear_t_est": 1.0,
+    "offset_est": 3.7,
+    "mass_g": 4.4,
+    "boss_h_est": 3.35,
+    "boss_d_est": 6.6,
+    "torque_5v_kgcm": 0.8,
+    "sec_60_5v": 0.09,
+    "lead": 150,
+    "horn_d_est": 6.0,
+    "horn_slip": 0.15
+  },
+  "arm_servo": {
+    "length": 18.4,
+    "width": 8.25,
+    "height": 17.15,
+    "overall": 20.25,
+    "ear_span": 25.49,
+    "ear_pitch": 21.95,
+    "ear_hole": 1.8,
+    "spline": 3.87,
+    "teeth": 15,
+    "seat_z": 11.35,
+    "slip": 0.25,
+    "margin": 2,
+    "plate": 2,
+    "ear_t_est": 0.95,
+    "offset_est": 4.13,
+    "mass_g": 3.8,
+    "boss_h_est": 3.1,
+    "boss_d_est": 5.6,
+    "torque_5v_kgcm": 0.8,
+    "sec_60_5v": 0.09,
+    "lead": 180,
+    "horn_d_est": 5.8,
+    "horn_slip": 0.15
+  },
   "envelopes": {
     "U2": [
       4.4,
@@ -237,9 +333,9 @@
       1.2
     ],
     "U4": [
-      2,
-      2,
-      0.8
+      3,
+      3,
+      0.9
     ],
     "U5": [
       3,
@@ -249,17 +345,27 @@
     "U6": [
       2.9,
       1.6,
-      1.4
-    ],
-    "Q1": [
-      2.9,
-      1.6,
-      1.4
+      1.45
     ],
     "J5": [
       6,
       4.2,
       3
+    ],
+    "J7": [
+      8.2,
+      4.2,
+      3
+    ],
+    "F1": [
+      3.2,
+      1.6,
+      1.1
+    ],
+    "L3": [
+      4,
+      4,
+      2
     ],
     "SW": [
       3,
@@ -320,6 +426,16 @@
       2.9,
       1.6,
       1.4
+    ],
+    "U9": [
+      2.9,
+      1.6,
+      1.45
+    ],
+    "D4": [
+      2.9,
+      1.6,
+      1.45
     ]
   },
   "palette": {
@@ -359,5 +475,43 @@
     "horn_mass_est_g": 0.45,
     "cycle_s": 2,
     "load_factor": 1.5
+  },
+  "tof": {
+    "window_x": 12,
+    "window_z": 4.6,
+    "z": 78.0
+  },
+  "face": {
+    "board": [
+      36,
+      1.0,
+      24
+    ],
+    "bottom_z": 56,
+    "face_y": -33.5,
+    "ic": [
+      6.4,
+      1.75,
+      3.0
+    ],
+    "ic_z": 78.0,
+    "j1": [
+      7.8,
+      3.0,
+      4.2
+    ],
+    "j1_x": -12,
+    "j1_z": 62,
+    "post_d": 4.4,
+    "post_x": 16,
+    "post_z": [
+      58,
+      77.5
+    ],
+    "post_embed": 0.6,
+    "hole": 1.7,
+    "pilot_depth": 2.4,
+    "screw_clear": 1.8,
+    "mass_g": 3.5
   }
 }
