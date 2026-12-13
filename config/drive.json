@@ -1,0 +1,10 @@
+{
+  "seed": 184, "epochs": 42, "batch": 8, "horizon": 150,
+  "cycle_ticks": 50, "speed_mm_s": 42, "yaw_rad_s": 0.35,
+  "stride_scale": [0.95, 1.02, 1.21],
+  "lift_mm": 7, "ramp_ticks": 18, "terrain_mm": 3,
+  "height_samples": 33, "half_width_m": 0.4,
+  "hip_scale_rad": 0.045, "noise_std": 0.18,
+  "cost": {"tilt": 1100, "rate": 0.10, "velocity": 0.20, "yaw": 0.10, "action": 0.035},
+  "ppo": {"clip": 0.2, "gamma": 0.96, "lambda": 0.90, "lr": 0.009, "updates": 6}
+}

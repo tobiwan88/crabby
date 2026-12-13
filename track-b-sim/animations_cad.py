@@ -21,7 +21,7 @@ import animations  # noqa: E402
 STEP = animations.CAD_STEP
 import sweep  # noqa: E402
 
-clips = animations.build()
+clips = [animations.analyse(animations.solve_clip(animations.joy_dance()))] if "--joy" in sys.argv else animations.build()
 IDENTITY = np.eye(4)
 
 
@@ -62,7 +62,7 @@ except Exception as e:  # keep the report even when a check raised
 finally:
     result = json.loads(report.read_text()) if report.exists() else {}
     result["error"] = error
-    (root / "track-a-cad/out/animations_sweep.json").write_text(json.dumps(result, indent=2) + "\n")
+    (report.with_name("joy_sweep.json" if "--joy" in sys.argv else "animations_sweep.json")).write_text(json.dumps(result, indent=2) + "\n")
     if saved is not None:
         report.write_text(saved)
 print("error:", error)

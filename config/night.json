@@ -1,0 +1,17 @@
+{
+  "seed": 20261212, "horizon": 160, "batch": 8, "hidden": 32,
+  "ppo": {"lr": 0.00055, "clip": 0.18, "epochs": 4, "gamma": 0.97, "lambda": 0.91, "sigma": 0.085, "anchor": 2.0},
+  "weights": {"velocity": 0.22, "yaw": 0.16, "tilt": 750, "rate": 0.06, "posture": 0.55, "orbit": 0.45, "step": 0.7, "smooth": 0.035, "fall": 15},
+  "validate_every": 32, "save_every": 5, "onnx_limit_bytes": 65536,
+  "stages": [
+    {"add":"sneak","rough_mm":0,"force_n":0,"ridge_mm":0,"payload_g":0},
+    {"add":"sleep","rough_mm":0.5,"force_n":0,"ridge_mm":0,"payload_g":2},
+    {"add":"threat","rough_mm":1,"force_n":0,"ridge_mm":0,"payload_g":3},
+    {"add":"peek","rough_mm":1.5,"force_n":0,"ridge_mm":0,"payload_g":4},
+    {"add":"orbit","rough_mm":2,"force_n":0,"ridge_mm":0,"payload_g":6},
+    {"add":"recover","rough_mm":2.5,"force_n":1.1,"ridge_mm":0,"payload_g":8},
+    {"add":"terrain","rough_mm":3,"force_n":1.15,"ridge_mm":3,"payload_g":10},
+    {"add":null,"rough_mm":4,"force_n":1.2,"ridge_mm":4.5,"payload_g":12},
+    {"add":null,"rough_mm":6,"force_n":1.4,"ridge_mm":6,"payload_g":15}
+  ]
+}

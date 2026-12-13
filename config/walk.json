@@ -1,0 +1,8 @@
+{
+  "seed": 42, "epochs": 36, "batch": 8, "cycle_s": 2, "stride_mm": 20, "lift_mm": 8,
+  "hip_scale_rad": 0.045, "noise_std": 0.22, "gyro_noise": 0.009, "accel_noise": 0.12,
+  "dr": {"friction": [0.55, 1.05], "kp_scale": [0.85, 1.15], "delay_frames": [0, 1],
+         "push_Nm": [-0.025, 0.025]},
+  "cost": {"tilt": 1800, "rate": 0.12, "velocity": 0.12, "action": 0.03},
+  "ppo": {"clip": 0.2, "gamma": 0.96, "lambda": 0.90, "lr": 0.012, "updates": 6}
+}

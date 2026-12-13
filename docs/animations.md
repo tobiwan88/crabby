@@ -50,5 +50,48 @@ The kinematic and load figures use the 319.5 g assembly estimate. The 396-pose C
 * `track-b-sim/animations_blender.py --shot <name>` loads `Crabby.glb`, groups the shells into the same rigid links as `sweep.py` and keys each link to the solved 4×4 matrices (`blender_motion.json`). Eyes, feelers (a damped spring), hearts and sparkles are render-only extras. Shots: face, explode, hero, wave, tripod, crab, dance, rl, wink. Frames are transparent PNGs in `track-a-cad/out/frames/<shot>/`, with foot and body anchors for contact shadows.
 * `track-b-sim/animations_demo.py` lays retro pop-art backdrops in the TRMK palette under those frames and adds Sora, Inter and Fira Code type, live joint traces, the foot-contact strip and 22-channel bars from `animations.json`. `track-b-sim/animations_audio.py` synthesizes the 100 BPM soundtrack. Output: `track-a-cad/out/Crabby-Demo.mp4`, 1920×1080, 25 fps, 50.4 s.
 * The explode shot reuses the part offsets of `track-a-cad/render.py`. The overall size and mass shown (195 × 177 × 99 mm, 305 g) come from the CAD bounding box and the load screen at the time of rendering. Rerender after the battery pack or shells change.
-* The RL shot is an illustration of the interface (joint targets out, joint and body-attitude observations in). No policy, gym or training code exists yet, and the on-screen text says so.
+* The RL shot is an illustration of the interface (joint targets out, joint and body-attitude observations in). The separate Freudentanz experiment below came later.
 * The credits card names the tools the user listed as co-designers. Nothing in the repo verifies who contributed what.
+
+## Freudentanz · CAD to ESP32-S3
+
+The separate 40-beat score keeps the short film and reel intact. At 100 BPM it gives 1,200 targets at 50 Hz and 600 video frames at 25 fps. The 16-beat opening leads into answering claws, lateral taps, two foot waves, a bow and a two-claw finish.
+
+Use the current assembly exports in `track-a-cad/out/` (Crabby.glb, polymer_cm3.json and loads.json) from the same configuration. Rebuild them after geometry changes. From the repository root with project requirements, ffmpeg and the existing macOS video fonts:
+
+```sh
+.venv/bin/python track-b-sim/joy_sim.py
+.venv/bin/python track-b-sim/joy_learn.py
+.venv/bin/python track-b-sim/joy_export.py
+.venv/bin/python track-b-sim/joy_video.py
+# Optional CAD rebuild and every-third-frame mesh check
+.venv/bin/python track-b-sim/animations_cad.py --joy
+# In an activated ESP-IDF environment
+cd track-c-hw-fw/joy-s3
+idf.py set-target esp32s3 build
+```
+
+Generated files live under `track-a-cad/out/joy_cad/`. Keep `crabby.xml` next to `meshes/` for the CAD view. `physics.xml` uses identical inertials without visual meshes. Initialize qpos from the first frame of `target.npz` and ctrl from its 22 joint angles. After initialization the base is free. The first seven qpos entries are XYZ in metres and a wxyz quaternion. The remaining radians are yaw, hip, knee for LF, LM, LR, RF, RM, RR, then left and right claw yaw and pitch. The channels array follows the separate firmware map.
+
+### Mechanical assumptions
+
+The importer uses sweep.py's rigid groups and converts the placed GLB geometry from Y-up mm to Z-up metres. It calculates the inertia tensor about each link centre using uniform-density parts and the parallel-axis theorem. The 375 parts form 23 bodies. The run used no bounding-box fallbacks. Printed volumes at 1.10 g/cm³, drives, horns, bearings, pack, board and display use the project mass ledger. Leads, protection and miscellaneous fixings are lumped at the PCB. The total is 319.45 g. See `cad.json` for the source hash and local tensors.
+
+All 23 transforms and six sole centres are checked against the animation at every frame. The 3 s stand test measured 0.82 mm sag. Only sole cylinders collide with the plane. The separate CAD check found no colliding pairs in 400 sampled reference poses. Servo dynamics, latency, friction and mass distribution still need bench measurements. The modeled 0.07845 Nm torque limit was reached. No domain randomization or hardware trials were performed.
+
+### Transfer and evaluation
+
+B.U.N.N.Y. (local revision e19810b) inspired the 50 Hz C runner, column scaling followed by per-output INT8 weight quantization, and simulation replay. Crabby uses PWM commands without joint telemetry. The linear residual uses the 22 planned angles and 22 forward differences. Three iterations of ridge regression fit simulated errors on beats 1–32. A quarter-strength correction with −1° hip trim was chosen from training-segment trials to reduce drift. No IMU feedback or PPO is involved.
+
+The exporter writes `track-c-hw-fw/joy-s3/main/joy_data.h`, compiles the C runner on the host, verifies all frames and replays its output in MuJoCo. The 968 weight bytes are separate from float scaling, biases, trim and the 52,800-byte int16 score. Maximum deviation from the equivalent float controller was 0.024°. ESP-IDF 6.1 built the 16 MB ESP32-S3 benchmark. It times inference and logs a checksum, with no servo output. Timing on silicon remains unmeasured.
+
+The last eight beats continue from the training segment, including accumulated drift. Pixel error is mean absolute grayscale difference on decoded 360 × 240 frames under the same fixed MuJoCo camera. Lower is better. These values cannot be compared directly to the earlier stylized renderer.
+
+| Controller | Pixel error | Joint RMS (°) | Body position RMS (mm) |
+|---|---:|---:|---:|
+| Direct playback | 6.17 | 1.34 | 3.27 |
+| Hip offset −2° | 5.67 | 1.13 | 2.65 |
+| Full float correction | 8.85 | 0.27 | 4.46 |
+| ESP32-S3 C runner | 6.30 | 0.85 | 3.04 |
+
+The first 480 video frames selected the −2° baseline. Its result also led on the last 120 frames. The exported controller improved joint tracking but lost on body and pixel error against that baseline. Keep the two separate in evaluation. `Vergleich-esp32.mp4` shows the C replay and `Vergleich-sim-2.mp4` shows the baseline. Raw metrics are in run.json, test.json, esp32.json and pixels.json.

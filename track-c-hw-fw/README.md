@@ -2,7 +2,7 @@
 
 **[Crabby A2 · 1S only](ecad-1s/README.md)** · 3.7 V nominal, 4.20 V charge target.
 
-**Host model only.** No board driver, wire protocol, flashing, servo output or fitted calibration is present. The ESP32-S3 map below is the working Rev A design. Verify routing and header orientation by continuity before connecting a servo.
+**Motion library and separate inference benchmark.** See the [ESP32-S3 dance benchmark](../docs/animations.md#freudentanz--cad-to-esp32-s3). No board driver, wire protocol, flashing, servo output or fitted calibration is present. The ESP32-S3 map below is the working Rev A design. Verify routing and header orientation by continuity before connecting a servo.
 
 From the repository root, run `bash .agents/skills/esp32-firmware/scripts/host_test.sh track-c-hw-fw/motion`. The Makefile reads link lengths from [crabby.json](../config/crabby.json). The portable C11 API in [motion.h](motion/motion.h) uses millimetres, radians and microseconds. The tests exercise virtual geometry, inverse rotations, gait phases, pulse validation and a fake clock. They do not model self-collision, torque, a loaded foot, balance or electrical behavior.
 
@@ -46,3 +46,5 @@ Port the same library to Zephyr/nRF Connect SDK. Keep BLE, pose generation, IMU 
 Prototype a double-buffered list of sorted timer edges with per-port set/clear masks. Swap only complete frames at rollover, expire stale frames locally and verify worst-case jitter with USB, BLE and inference active. Retain the expander until pin ownership, SDK target support, signal levels and timing are proven. Use the [LM20B Axon NPU](https://www.nordicsemi.com/Products/nRF54LM20B) for optional gesture classification only after an IMU baseline works. Wake word also requires the PDM microphone and a qualified model. Inference may request bounded gestures only.
 
 The [face renderer](motion/face.c) builds a 1024-byte SSD1306 page buffer for gaze, blink, smile and surprise. Supply the expression flags from the shared pose clock. The OLED transport and IMU driver remain open.
+
+See the [four-direction walking policy and IMU tests](../docs/walk.md) for the optional ESP32-S3 benchmark.

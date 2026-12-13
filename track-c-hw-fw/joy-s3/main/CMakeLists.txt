@@ -1,0 +1,8 @@
+if(CRABBY_DRIVE)
+    set(sources "drive_main.c" "drive.c" "drive_plan.c" "../../motion/motion.c")
+elseif(CRABBY_WALK)
+    set(sources "walk_main.c" "walk.c")
+else()
+    set(sources "main.c" "joy.c")
+endif()
+idf_component_register(SRCS ${sources} INCLUDE_DIRS "." "../../motion" PRIV_REQUIRES esp_timer)

@@ -209,35 +209,70 @@ FACE = [(1, 2, "open"), (2, 9, "happy"), (9, 13, "heart"), (13, 15, "happy"), (1
 SPARKLES, HEARTS, BLINKS = [8.0, 13.0, 16.0], [9.0, 11.0, 12.0], [1.2]  # beats, 1-based
 
 
-def sheet_track(name, delay=0.0):
+def sheet_track(name, delay=0.0, sheet=SHEET, beats=BEATS):
     """Monotone cubic through the keys, periodic over the loop: smooth, but never overshoots a key."""
     from scipy.interpolate import PchipInterpolator
 
-    keys = dict(SHEET[name])
-    for n in range(1, BEATS + 1):
+    keys = dict(sheet[name])
+    for n in range(1, beats + 1):
         keys.setdefault(n, 0.0)
     keys[16.4] = keys[16]  # hold the final pose for about half a beat
     xs = sorted(keys)
     x = np.array([k - 1 for k in xs])
     y = np.array([keys[k] for k in xs])
-    x3 = np.concatenate([x - BEATS, x, x + BEATS])
+    x3 = np.concatenate([x - beats, x, x + beats])
     spline = PchipInterpolator(x3, np.tile(y, 3))
-    return lambda beat: float(spline((beat - delay) % BEATS))
+    return lambda beat: float(spline((beat - delay) % beats))
 
 
-def dance(beat_s=BEAT_S, beats=BEATS):
-    """Sixteen beats, soles planted. A spline through the beat sheet drives body and claws, and
+def joy_dance():
+    """40 beats. Keep the short film's score intact and extend its curtain call."""
+    sheet = {name: keys.copy() for name, keys in SHEET.items()}
+    taps = TAPS.copy()
+    # Four beats per phrase, left and right claws answer one another.
+    phrases = [
+        # height, pitch, roll, slide, yaw, left lift, right lift, foot
+        [(1, 1, 2, 4, -3, 26, 0, 0), (-2, 0, 0, 0, 0, 6, 6, None),
+         (1, 1, -2, -4, 3, 0, 26, 3), (3, 2, 0, 0, 0, 24, 24, None)],
+        [(0, 0, 3, 6, 0, 18, 4, 1), (-2, 0, -3, -6, 0, 4, 18, 4),
+         (0, 0, 3, 6, 0, 22, 6, 1), (-2, 0, -3, -6, 0, 6, 22, 4)],
+        [(1, 2, 0, 0, 5, 24, 12, 2), (-3, -2, 0, 0, 0, 4, 4, 1),
+         (1, 2, 0, 0, -5, 12, 24, 0), (3, 1, 0, 0, 0, 26, 26, None)],
+        [(1, 2, 0, 0, -5, 12, 24, 5), (-3, -2, 0, 0, 0, 4, 4, 4),
+         (1, 2, 0, 0, 5, 24, 12, 3), (3, 1, 0, 0, 0, 26, 26, None)],
+        [(0, 0, 2, 3, -5, 18, 18, 0), (-2, 1, -2, -3, 5, 6, 6, 3),
+         (0, 0, 2, 3, -5, 18, 18, 0), (2, 1, -2, -3, 5, 24, 24, 3)],
+        [(0, 0, 0, 0, 0, 16, 16, 1), (-4, -3, 0, 0, 0, -12, -12, 4),
+         (4, 3, 0, 0, 0, 28, 28, None), (2, 2, 0, 0, 0, 24, 24, None)],
+    ]
+    for beat, row in enumerate((r for phrase in phrases for r in phrase), 17):
+        for name, value in zip(("h", "pitch", "roll", "slide", "yaw", "l_up", "r_up"), row[:-1]):
+            sheet[name][beat] = value
+        for side in ("l_out", "r_out"):
+            sheet[side][beat] = -10 if beat in (33, 35, 38) else 2
+        if row[-1] is not None:
+            taps.append((beat, row[-1]))
+    clip = dance(beats=40, sheet=sheet, taps=taps)
+    clip["name"] = "joy"
+    clip["cues"].update(face=FACE + [(17, 25, "happy"), (25, 33, "open"), (33, 38, "heart"),
+                                    (38, 39, "squint"), (39, 41, "wink")],
+                        sparkles=SPARKLES + [20, 28, 32, 39], hearts=HEARTS + [33, 35, 37])
+    return clip
+
+
+def dance(beat_s=BEAT_S, beats=BEATS, sheet=SHEET, taps=TAPS):
+    """By default sixteen beats, soles planted. A spline through the beat sheet drives body and claws, and
     single legs tap one at a time so five feet are always down."""
     frames = round(beats * beat_s * RATE)
     D = math.radians
-    t = {k: sheet_track(k) for k in ("h", "pitch", "roll", "slide", "yaw", "l_out", "l_up")}
-    t.update({k: sheet_track(k, CLAW_DELAY) for k in ("r_out", "r_up")})
+    t = {k: sheet_track(k, 0, sheet, beats) for k in ("h", "pitch", "roll", "slide", "yaw", "l_out", "l_up")}
+    t.update({k: sheet_track(k, CLAW_DELAY, sheet, beats) for k in ("r_out", "r_up")})
     body, contacts, arms = [], [], []
     for f in range(frames):
         b = f / RATE / beat_s
         body.append(dict(pos=np.array([-t["slide"](b), 0.0, t["h"](b)]), yaw=D(t["yaw"](b)), pitch=-D(t["pitch"](b)), roll=-D(t["roll"](b))))
         feet = [r.neutral.copy() for r in RIG]
-        for beat, leg_i in TAPS:  # lifts at the beat, peaks on the "and", lands on the next beat
+        for beat, leg_i in taps:  # lifts at the beat, peaks on the "and", lands on the next beat
             u = b - (beat - 1)
             if 0 <= u < 1:
                 bump = math.sin(math.pi * u) ** 2

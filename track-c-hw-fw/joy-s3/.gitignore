@@ -1,0 +1,9 @@
+/build/
+/sdkconfig*
+/main/joy_data.h
+!/sdkconfig.defaults
+/main/walk_data.h
+/build-walk/
+/build-drive/
+/main/drive_geometry.h
+/main/drive_weights.h
