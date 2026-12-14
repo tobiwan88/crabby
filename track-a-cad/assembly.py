@@ -5,6 +5,7 @@ import math, json, csv
 from types import SimpleNamespace
 import cadquery as cq
 from functools import cache
+from keys import saddle_dims, text_segments, arrow_segments, transform, bars
 
 root = Path(__file__).resolve().parent
 out = root / "out"
@@ -202,12 +203,20 @@ with (ecad / "placement.csv").open() as report:
             dims[2],
             "b89b78" if key.startswith("C") else black,
         )
-place(
-    "PackSeat",
-    box(p.x, p.y, p.z - b.floor - b.wall, 1),
-    (0, p.dy, (b.floor + b.wall + p.z) / 2),
-    rim,
+# Poka-yoke: the seat has one clipped corner at the pack's lead end (-x, +y, beside the "+" mark
+# on the frame) so the pack goes in one way round, leads toward the XT30.
+seat_h = p.z - b.floor - b.wall
+clip = pr.pack_clip
+seat = box(p.x, p.y, seat_h, 1).cut(
+    cq.Workplane("XY", origin=(0, 0, -seat_h))
+    .polyline(
+        [(-p.x / 2 - 1, p.y / 2 - clip - 1), (-p.x / 2 + clip + 1, p.y / 2 + 1), (-p.x / 2 - 1, p.y / 2 + 1)]
+    )
+    .close()
+    .extrude(2 * seat_h)
+    .val()
 )
+place("PackSeat", seat, (0, p.dy, (b.floor + b.wall + p.z) / 2), rim)
 place("Pack_" + p.model, box(p.x, p.y, p.height, 1), (0, p.dy, p.z + p.height / 2), steel)
 place("Foam", box(p.x, p.y, p.pad), (0, p.dy, p.z + p.height + p.pad / 2), dark)
 # Packaging allowances only. Guard Z is its underside, tails include solder.
@@ -228,11 +237,12 @@ for sx in (-1, 1):
         gl = cylinder(hw.post_d / 2, height).translate(
             (sx * pr.guard_x, p.dy + sy * pr.guard_y, b.floor + b.tray + height / 2)
         )
-        peg = cylinder(pr.peg_d / 2, b.frame_t).translate(
+        keyed = [sx, sy] == pr.guard_key  # one fat peg: the guard fits one way round only
+        peg = cylinder((pr.guard_key_peg_d if keyed else pr.peg_d) / 2, b.frame_t).translate(
             (sx * pr.guard_x, p.dy + sy * pr.guard_y, b.floor + b.tray - b.frame_t / 2)
         )
         guard = guard.fuse(gl).fuse(peg)
-        guard_pegs.append((sx * pr.guard_x, p.dy + sy * pr.guard_y))
+        guard_pegs.append((sx * pr.guard_x, p.dy + sy * pr.guard_y, keyed))
         mount_y = d.dy + sy * (d.y / 2 - d.inset)
         reach = b.cap_y / 2 - abs(mount_y)
         width = pr.post_width
@@ -256,10 +266,13 @@ for sx in (-1, 1):
             )
         )
 place("PackGuard", guard, (0, 0, 0), shell)
+assert pr.guard_key_peg_d > pr.peg_hole + 0.3 and pr.guard_key_peg_d < hw.post_d - 0.8
 frame_cut = sc("Frame").cut(
     *[
-        cylinder(pr.peg_hole / 2, b.frame_t * 3).translate((gx_, gy_, b.frame_t / 2))
-        for gx_, gy_ in guard_pegs
+        cylinder((pr.guard_key_peg_hole if k_ else pr.peg_hole) / 2, b.frame_t * 3).translate(
+            (gx_, gy_, b.frame_t / 2)
+        )
+        for gx_, gy_, k_ in guard_pegs
     ]
 )
 place("Frame", frame_cut, (0, 0, b.floor + b.wall), rim)
@@ -328,7 +341,10 @@ for sign in (-1, 1):
             fz - 2.8,
         )
     ).cut(canopy_mold_early)
-    for px_ in (-1.8, 1.8):
+    # Unequal peg pitch (poka-yoke): each blush only fits its own side's holes.
+    pitch_ = pr.blush_peg_pitch[0 if sign < 0 else 1]
+    assert pitch_ / 2 + pr.blush_peg_hole / 2 < b.blush[0] / 2 - 0.4
+    for px_ in (-pitch_ / 2, pitch_ / 2):
         cheek = cheek.fuse(
             cylinder(pr.blush_peg_d / 2, pr.peg_len, (0, 1, 0)).translate(
                 (sign * b.blush_x + px_, -b.cap_y / 2 - 0.5 + pr.peg_len / 2, fz - 2.8)
@@ -377,7 +393,20 @@ for j in range(-5, 6):
 fb = SimpleNamespace(**cfg["face"])
 fbx, fby, fbz = fb.board
 fcz = fb.bottom_z + fbz / 2
-place("Faceboard", box(fbx, fby, fbz), (0, fb.face_y + fby / 2, fcz), "16684e")
+nx0, nx1, nz0, nz1 = fb.notch  # keying notch in the +x edge, poka-yoke with the canopy rib
+face_pcb = box(fbx, fby, fbz).cut(
+    box(nx1 - nx0 + 1, fby * 3, nz1 - nz0).translate(
+        ((nx0 + nx1) / 2 + 0.5, 0, nz0 + (nz1 - nz0) / 2 - fcz)
+    )
+)
+place("Faceboard", face_pcb, (0, fb.face_y + fby / 2, fcz), "16684e")
+rx0, rx1, rz0, rz1 = fb.rib
+rib_y0 = -b.cap_y / 2 + b.wall - fb.post_embed
+canopy_add.append(
+    box(rx1 - rx0, fb.rib_back - rib_y0, rz1 - rz0).translate(
+        ((rx0 + rx1) / 2, (rib_y0 + fb.rib_back) / 2, (rz0 + rz1) / 2)
+    )
+)
 place(
     "ToFSensor",
     box(*fb.ic),
@@ -387,18 +416,19 @@ place(
 place(
     "FaceJ1",
     box(*fb.j1),
-    (fb.j1_x, fb.face_y + fby + fb.j1[1] / 2, fb.bottom_z + fb.j1_z - 56),
+    (fb.j1_x, fb.face_y + fby + fb.j1[1] / 2, fb.j1_z),
     "b89b78",
 )
-for sx_ in (-1, 1):
-    for pz_ in fb.post_z:
+# The hole pattern is deliberately not mirror-symmetric (poka-yoke): the board only fits one way round.
+for px_, pz_ in fb.posts:
+    if True:
         y0 = -b.cap_y / 2 + b.wall - fb.post_embed
         post = cylinder(fb.post_d / 2, fb.face_y - y0, (0, 1, 0)).translate(
-            (sx_ * fb.post_x, (y0 + fb.face_y) / 2, pz_)
+            (px_, (y0 + fb.face_y) / 2, pz_)
         )
         post = post.cut(
             cylinder(pr.shin_pilot / 2, 2 * fb.pilot_depth, (0, 1, 0)).translate(
-                (sx_ * fb.post_x, fb.face_y, pz_)
+                (px_, fb.face_y, pz_)
             )
         )
         canopy_add.append(post)
@@ -470,35 +500,111 @@ arm_support_h = arm_floor_z - b.floor
 
 # Yaw saddles share the ear datum and sit against a full-width bottom.
 # The negative end has a transverse lead tunnel below the pilot.
-def saddle(sv, height):
-    # The 5 mm lead tunnel keeps 0.6 mm of plastic under the pilot tip.
-    # Tunnel top stays 0.6 mm or more below the pilot tip, so no screw breaks into it.
-    tunnel_h = pr.tunnel_h
-    lead_z = sv.seat_z - pr.tunnel_drop
-    assert lead_z + tunnel_h / 2 <= sv.seat_z - pr.pilot_depth - 0.6 + 1e-6
-    assert lead_z - tunnel_h / 2 > 0, "Lead tunnel would cut the saddle floor"
-    floor = box(sv.ear_span, sv.width, height, 1).translate((0, 0, -height / 2))
+def saddle(sv, height, side=1, station=None, kind=None):
+    """Keyed servo saddle (poka-yoke, docs/POKA-YOKE.md).
+
+    * Lead end (-x): a plug-sized tunnel with a 50 degree gabled roof (prints without support,
+      apex 0.6 mm under the pilot tips). The JR plug passes flat through it.
+    * Other end (+x): solid pillar 0.25 mm from the case, so a servo turned 180 degrees traps
+      its own lead against the pillar and cannot seat.
+    * Ear fences at ear_span/2 + ear_gap: they locate the ears over the pilots, and in the arm
+      saddle they stop the longer-eared BMS-101DMG knee servo from dropping in.
+    * Outboard pilot walls >= print.ear_wall. The inboard wall is fixed by ear pitch and body length.
+    * Label shelf beside the pocket (side +1: local +y): station ID and a lead arrow debossed,
+      servo type letter (H / A) raised, all print.label_depth on the upward floor face.
+    """
+    g = saddle_dims(sv, pr, hw.plug, hw.wire_radius)
+    assert g.apex <= sv.seat_z - pr.pilot_depth - 0.6 + 1e-6, "Tunnel breaks into a pilot"
+    assert g.tw >= hw.plug[0] + 2 * pr.plug_clear - 1e-6, "Plug cannot pass the lead tunnel"
+    assert g.roof - g.bottom >= hw.plug[1] + 2 * pr.plug_clear - 1e-6, "Plug cannot pass the lead tunnel"
+    assert g.side_wall >= pr.tunnel_wall - 1e-6, "Tunnel side wall too thin"
+    assert g.bottom > -height + 0.8, "Lead tunnel would cut through the saddle floor"
+    assert g.wire_ok, "Lead does not sit inside the tunnel"
+    assert g.outer_wall >= pr.ear_wall - 1e-6 and g.body_gap > 0
+    assert g.body_gap < hw.wire_radius, "Reversed servo lead must not fit at the plain end"
+    shelf = pr.label_h + 2.0 if station else 0
+    floor = box(g.outer + g.lead_outer, g.width + shelf, height).translate(
+        ((g.outer - g.lead_outer) / 2, side * shelf / 2, -height / 2)
+    )
     for sign in (-1, 1):
         cx = sign * sv.ear_pitch / 2
-        pillar = box(pr.ear_land, sv.width, sv.seat_z).translate(
-            (cx, 0, sv.seat_z / 2)
+        land = (g.outer if sign > 0 else g.lead_outer) - g.inner
+        pillar = box(land, g.width, sv.seat_z).translate(
+            (sign * (g.inner + land / 2), 0, sv.seat_z / 2)
         )
+        if sign > 0:  # ear fence on the plain end only
+            fence_w = g.outer - g.fence_in
+            pillar = pillar.fuse(
+                box(fence_w, g.width, pr.ear_fence_h).translate(
+                    (g.fence_in + fence_w / 2, 0, sv.seat_z + pr.ear_fence_h / 2)
+                )
+            )
         pillar = pillar.cut(
             cylinder(pr.pilot / 2, pr.pilot_depth).translate(
                 (cx, 0, sv.seat_z - pr.pilot_depth / 2)
             )
         )
-        if sign < 0:
-            tunnel = box(sv.width, pr.tab_depth, tunnel_h).translate(
-                (cx, 0, lead_z)
-            )
-            pillar = pillar.cut(tunnel)
         floor = floor.fuse(pillar)
+    x0, x1 = -(g.lead_outer + 1), -(g.inner - 1)
+    tunnel = (
+        cq.Workplane("YZ", origin=(x0, 0, 0))
+        .polyline(
+            [
+                (-g.tw / 2, g.bottom),
+                (g.tw / 2, g.bottom),
+                (g.tw / 2, g.roof),
+                (0, g.apex),
+                (-g.tw / 2, g.roof),
+            ]
+        )
+        .close()
+        .extrude(x1 - x0)
+        .val()
+    )
+    floor = floor.cut(tunnel)
+    if station:
+        # Reads from outside the pocket; the arrow points along the lead (local -x).
+        yc = side * (g.width + shelf) / 2
+        flip = 0 if side > 0 else 180
+        h, st, dep = pr.label_h, pr.label_stroke, pr.label_depth
+        text, tw_ = text_segments(station, h, st)
+        mark, mw = text_segments(kind, h, st)
+        arrow_len, gap = 1.4 * h, 1.0
+        total = arrow_len + gap + tw_ + 1.6 + mw
+        assert total + 2 * st <= 2 * g.inner, "Label longer than the pocket"
+        x = -total / 2
+        arrow = transform(arrow_segments(arrow_len, 0.45 * h), x + arrow_len / 2, yc, 180)
+        x += arrow_len + gap
+        text = transform(transform(text, 0, 0, flip), x + tw_ / 2, yc)
+        x += tw_ + 1.6
+        mark = transform(transform(mark, 0, 0, flip), x + mw / 2, yc)
+        before = floor.Volume()
+        floor = floor.cut(bars(arrow + text, st, -dep, 1.0))
+        cut = before - floor.Volume()
+        expect = bars(arrow + text, st, -dep, 0).Volume()
+        assert abs(cut - expect) < 0.01 * expect, "Station label not fully in the shelf"
+        floor = floor.fuse(bars(mark, st, -0.01, dep))
     return floor.clean()
 
 
-yaw_tray = saddle(s, support_h - b.tray)
-arm_yaw_tray = saddle(asv, arm_support_h - b.tray)
+
+
+@cache
+def station_tray(arm, side_sign, station):
+    """Per-station saddle with its label shelf; mirror-symmetric layout (shelf at local +y on L)."""
+    if arm:
+        return saddle(asv, arm_support_h - b.tray, side_sign, station, "A")
+    return saddle(s, support_h - b.tray, side_sign, station, "H")
+
+
+# Wrong-servo keys. The knee servo's ears are longer than the arm saddle's fence and its body
+# (18.6) cannot shift in the 18.75 pocket, so it cannot drop into an arm pocket. Knee and arm servos are smaller than a D1708MG in every axis, so the
+# yaw pocket cannot reject them by shape: their ear holes miss its pilots by more than the
+# screw clearance (checked here) and the type letter + go/no-go comb catch them.
+_ga = saddle_dims(asv, pr, hw.plug)
+assert ks.ear_span / 2 - (2 * _ga.inner - ks.length) > _ga.fence_in + 0.1  # 0.155 mm worst case
+for wrong in (ks, asv):
+    assert abs(wrong.ear_pitch - s.ear_pitch) / 2 > (wrong.ear_hole - pr.hardware["ear"][0]) / 2
 riser = box(hw.rail_w, hw.rail_w, b.tray, 1)
 
 
@@ -568,7 +674,10 @@ for side, sign in [("L", 1), ("R", -1)]:
         assert len(bracket.Solids()) == 1, "Bridge and UpperCleat must touch"
         local("Bridge", bracket, 0, 0, 0, dark)
         local("HornYaw", s_afrc.horn, 0, 0, floor_z + s_afrc.horn_center, gold)
-        local("Pedestal", yaw_tray, -s_afrc.off, 0, floor_z, shell)
+        station_id = side + str("FMR".index(label) + 1)  # L1..L3 / R1..R3, front to rear
+        # Shelf faces away from the deck posts: front and rear stations mirror each other.
+        shelf_side = sign * (-q if q else 1)
+        local("Pedestal", station_tray(False, shelf_side, station_id), -s_afrc.off, 0, floor_z, shell)
         if q:
             local("Riser", riser, 0, 0, b.floor + b.tray / 2, shell)
         lap = pr.rail_lap if q else 0
@@ -687,6 +796,13 @@ for side, sign in [("L", 1), ("R", -1)]:
         .clean()
     )
     assert len(bracket.Solids()) == 1, "Shoulder and ArmHanger must touch"
+    # Handed part: L / R debossed on the hidden underside, mid-way between the bores.
+    segs, _ = text_segments(side, pr.label_h, pr.label_stroke)
+    segs = transform(segs, x, a.y - a.reach / 2, 90 if sign > 0 else -90)
+    before = bracket.Volume()
+    bracket = bracket.cut(bars(segs, pr.label_stroke, bridge_z - 1, bridge_z + pr.label_depth))
+    expect = bars(segs, pr.label_stroke, 0, pr.label_depth).Volume()
+    assert abs(before - bracket.Volume() - expect) < 0.01 * expect, "Shoulder mark must sit in the plate"
     place(side + "Shoulder", bracket, (0, 0, 0), shell)
     ax = x + sign * (asv.overall / 2 + l.axial_clearance + l.web / 2)
     place(side + "HornYaw", s_arm.horn, (x, a.y, arm_floor_z + s_arm.horn_center), gold)
@@ -697,7 +813,13 @@ for side, sign in [("L", 1), ("R", -1)]:
         gold,
     )
     place(side + "Riser", riser, (x, a.y, b.floor + b.tray / 2), shell)
-    place(side + "Pedestal", arm_yaw_tray, (x, a.y + s_arm.off, arm_floor_z), shell, -90)
+    place(
+        side + "Pedestal",
+        station_tray(True, sign, "A" + side),
+        (x, a.y + s_arm.off, arm_floor_z),
+        shell,
+        -90,
+    )
     place(
         side + "Rail",
         box(hw.rail_w, asv.ear_span, hw.rail_t, 1),
@@ -778,6 +900,18 @@ if len(chassis.Solids()) != 1:
         bb = sol.BoundingBox()
         print("chassis fragment", round(sol.Volume()), [round(v, 1) for v in (bb.xmin, bb.xmax, bb.ymin, bb.ymax, bb.zmin, bb.zmax)])
     raise AssertionError("Chassis pieces must touch")
+# Pack polarity marks, debossed into the frame top beside the pouch: "+" at the clipped seat corner.
+frame_top = b.floor + b.wall + b.frame_t
+for (mx, my), sym in zip(pr.pack_marks, "+-"):
+    segs, _ = text_segments(sym, 1.5 * pr.label_h, pr.label_stroke + 0.2)
+    segs = transform(segs, mx, my)
+    above = bars(segs, pr.label_stroke + 0.2, frame_top + 0.01, frame_top + 30)
+    assert chassis.intersect(above).Volume() < 1e-6, "Pack mark is covered"
+    before = chassis.Volume()
+    chassis = chassis.cut(bars(segs, pr.label_stroke + 0.2, frame_top - pr.label_depth, frame_top + 1))
+    expect = bars(segs, pr.label_stroke + 0.2, 0, pr.label_depth).Volume()
+    assert abs(before - chassis.Volume() - expect) < 0.01 * expect, "Pack mark not on the frame"
+chassis = chassis.clean()
 for n in chassis_names:
     model.remove(n)
     del parts[n], local_shapes[n]

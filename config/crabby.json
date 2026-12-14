@@ -175,7 +175,6 @@
     "pilot_depth": 3.5,
     "m2_pilot_depth": 5.5,
     "tunnel_drop": 6.35,
-    "tunnel_h": 4.4,
     "relief": 0.25,
     "post_bore": 2.3,
     "post_width": 4.8,
@@ -227,6 +226,55 @@
       2.0,
       1.25,
       0.8
+    ],
+    "ear_wall": 1.5,
+    "ear_fence_w": 1.2,
+    "ear_fence_h": 1.5,
+    "plug_clear": 0.3,
+    "tunnel_wall": 1.2,
+    "tunnel_roof_deg": 50,
+    "label_depth": 0.4,
+    "label_h": 3.0,
+    "label_stroke": 0.6,
+    "labels": {
+      "F": [
+        -5.5,
+        0
+      ],
+      "M": [
+        6.5,
+        9.5
+      ],
+      "R": [
+        -5.5,
+        0
+      ],
+      "A": [
+        6.0,
+        9.0
+      ]
+    },
+    "guard_key": [
+      1,
+      1
+    ],
+    "guard_key_peg_d": 3.0,
+    "guard_key_peg_hole": 3.1,
+    "tenon_key_r": 2.0,
+    "blush_peg_pitch": [
+      3.2,
+      4.0
+    ],
+    "pack_clip": 5.0,
+    "pack_marks": [
+      [
+        -22,
+        26.5
+      ],
+      [
+        -22,
+        -16.5
+      ]
     ]
   },
   "arm": {
@@ -484,7 +532,7 @@
   "face": {
     "board": [
       36,
-      1.0,
+      1.6,
       24
     ],
     "bottom_z": 56,
@@ -494,24 +542,50 @@
       1.75,
       3.0
     ],
-    "ic_z": 78.0,
+    "ic_z": 77.5,
     "j1": [
-      7.8,
+      8.0,
       3.0,
-      4.2
+      4.3
     ],
-    "j1_x": -12,
-    "j1_z": 62,
+    "j1_x": -11.4,
+    "j1_z": 69.55,
     "post_d": 4.4,
-    "post_x": 16,
-    "post_z": [
-      58,
-      77.5
-    ],
     "post_embed": 0.6,
     "hole": 1.7,
-    "pilot_depth": 2.4,
+    "pilot_depth": 3.0,
     "screw_clear": 1.8,
-    "mass_g": 3.5
+    "mass_g": 4.5,
+    "posts": [
+      [
+        -16,
+        58
+      ],
+      [
+        16,
+        58
+      ],
+      [
+        -16,
+        77.5
+      ],
+      [
+        12,
+        77.5
+      ]
+    ],
+    "notch": [
+      16.4,
+      18.0,
+      71.0,
+      73.0
+    ],
+    "rib": [
+      16.8,
+      18.0,
+      71.3,
+      72.7
+    ],
+    "rib_back": -32.4
   }
 }

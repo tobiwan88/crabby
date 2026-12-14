@@ -21,7 +21,7 @@ Printed parts: **45** (was about 129). Glue joints: **3** (was about 89). Estima
 1. **Wrist:** each mitten is still bonded to its forearm (2 joints). The strap is only 1.5 mm thick, so a screw needs a redesign: extend the arm 5 mm into a slot in the mitten and cross-pin it with one M1.6 × 6 screw.
 2. **ToF hood:** one bond. Planned: two M1.6 × 4 screws from inside the canopy into thickened side flanges.
 3. **Print support:** the canopy needs supports (tab undersides and dome), feelers print ball-down on a flat spot, the Foot needs a brim for the cleat web.
-4. **Chassis stiffness is unproven.** The chassis is solid from the bed to the servo seat: about 5 mm under the leg servos and about 9.6 mm under the arm servos, so it is stiff but heavy (about 45 g printed solid). Print one yaw station and check the ear pilots before printing the whole part. Ear pilot walls are about 0.95 mm, so use thread-forming screws and do not over-tighten.
+4. **Chassis stiffness is unproven.** The chassis is solid from the bed to the servo seat: about 5 mm under the leg servos and about 9.6 mm under the arm servos, so it is stiff but heavy (about 45 g printed solid). Print one yaw station and check the ear pilots before printing the whole part. Outer ear pilot walls are now 1.5 mm (lead end) and 2.6 mm (plain end). The inner wall (toward the servo case) stays 0.93 mm because the datasheet ear pitch leaves no more room, so use thread-forming screws and do not over-tighten.
 
 ## Hardware (estimated, verify against the model before ordering)
 
@@ -35,7 +35,7 @@ Printed parts: **45** (was about 129). Glue joints: **3** (was about 89). Estima
 | M2 × 6 screw | 8 | Bridge and shoulder ends to horns |
 | Servo horn screws | 22 | As supplied |
 
-Ear pilots in the chassis are 3.5 mm deep, kept 0.6 mm clear of the lead tunnels. Thread-forming pilots: 1.35 mm for M1.6, 1.65 mm for M2 (`print.pilot`, `print.m2_pilot`). Insert hole 3.2 mm by 5.0 mm deep (`print.insert_m2_hole`, `print.insert_m2_depth`). Heat inserts at about 200 to 220 °C with a flat tip, press until flush.
+Ear pilots in the chassis are 3.5 mm deep, kept 0.6 mm clear of the lead tunnels. Each lead tunnel is 8.1 mm wide and 3.05 mm high with a 50° gabled roof, so the servo plug (about 7.5 × 2.45 mm) passes flat. Thread-forming pilots: 1.35 mm for M1.6, 1.65 mm for M2 (`print.pilot`, `print.m2_pilot`). Insert hole 3.2 mm by 5.0 mm deep (`print.insert_m2_hole`, `print.insert_m2_depth`). Heat inserts at about 200 to 220 °C with a flat tip, press until flush.
 
 ## Build order with early wins
 
@@ -50,16 +50,19 @@ Colours: mint for legs and arms, cream for chassis and canopy, peach for face, c
 
 ## Assembly
 
+0. **Prepare all 22 servos first** (see [POKA-YOKE](POKA-YOKE.md)): centre each servo to 90° with the tester, put the station flag on its lead, then bag by type. Horns go on only after this, at the index angle.
 1. **Cheek:** press an M2 × 4 insert into the tie column end with a flat soldering tip (200 to 220 °C), flush with the end. Test-fit the Drive plate on the tenon.
 2. **Shin:** drop the knee servo sideways between the blades, fix the ear screw to the cleat, then screw on Blade1 with two M1.6 screws.
 3. **Bracket:** screw the horn to the bridge end, hip servo ears to the cleat.
 4. **Leg:** Cheek plate, bearings, Drive plate, tie screw, M2 × 40 pivot bolts.
-5. **Chassis:** servos into the saddles, ear screws, then the legs.
+5. **Chassis:** match the servo to the saddle label (L1–L3 and R1–R3 front to rear, AL and AR; raised H = D1708MG, A = ES9251). Thread the plug flat through the tunnel at the arrow end, then drop the servo in with its lead at that end. Turned 180°, the lead hits the plain pillar and the servo will not seat. The ears sit between the two fences. If the second ear screw will not start, it is the wrong servo type. Then fit the legs.
+   * Pack: the clipped seat corner and "+" mark the lead end. Check polarity with a meter first. The pack guard has one fat peg, so it fits one way only.
+   * Leg: the Cheek tie column has one rounded corner, and the Drive plate only seats with its filled pocket corner over it. Blush pads have different peg spacings left and right. Shoulders are marked L / R underneath.
 6. **Cover:** bolt the canopy tabs, push in the feelers and blush pads, put the bezel on from the front and secure it from inside.
 
 ## Bring-up and play
 
-1. Centre every servo at 90° before fitting horns.
+1. Servos are already centred (assembly step 0). Re-check one leg at 90° before running the others.
 2. Board alone: face, IMU, distance sensor.
 3. One leg on USB power.
 4. All legs with the body on a stand, no weight.
@@ -69,6 +72,7 @@ Colours: mint for legs and arms, cream for chassis and canopy, peach for face, c
 ## Checks run
 
 - SolidCraft build, STL watertight check, assembly with 0 colliding pairs, 396-pose animation sweep with 0 colliding pairs.
+- Poka-yoke update (2026-12-13): sc_build PASS 8 / FAIL 0 (adds "Insert wall at key" 2.1 mm and "Tenon key bite" 0.63 mm), assembly with 0 intersections and 0 route conflicts, 208-pose sweep and 396-pose animations_cad run with 0 colliding pairs, 87 print meshes watertight. Ledger 353.5 g.
 - Insert wall (1.6 mm, min 1.5), tenon wall (3.2 mm, min 3), drive plate web (0.8 mm, min 0.7).
 - Not yet done: physical print and fit test of any of these parts.
 
@@ -80,12 +84,14 @@ Each feeler carries one warm-amber 0805 LED in its bud. The LED drops into a Ø3
 * **Fit steps:** thread the wires down the bore from the top, solder them to the LED, pull the slack down and seat the LED. Press the peg into the canopy and dress both pairs along the canopy wall to the mainboard.
 * **Not verified:** wall around the bore is 1.1 mm in the stem and 0.8 mm around the peg. Print one feeler first and check that the wires pass.
 
-## Faceboard (two-board design)
+## Faceboard (two-board design, as-built PCB)
 
-The display and the VL53L8CX now sit on one 36 × 24 × 1 mm Faceboard ([design](../track-c-hw-fw/ecad-face/README.md), schematic only, no PCB layout yet). It replaces the slide-in OLED wiring, the Pololu ToF breakout and the glued ToF hood.
+The display and the VL53L8CX sit on one 36 × 24 × 1.6 mm Faceboard ([design and CAD handoff table](../track-c-hw-fw/ecad-face/README.md), JLCPCB package in `manufacturing/JLCPCB-FACE`). It replaces the Pololu ToF breakout and the glued ToF hood. The CAD uses the as-built numbers: board Z 56 to 80, front face y −33.5, back face y −31.9, VL53L8CX centre Z 77.5 (tip y −35.25, 1.55 mm from the inner wall), J1 on the back at x −11.4, Z 69.55 with the cable exiting downward.
 
-* **Crown reshaped:** the canopy crown radius dropped from 24 to 12 mm. The front wall now stays near-vertical to about Z 80, so an upright board fits. The original 28 mm tall proposal hit the dome above Z 70. The canopy is a little squarer and about 3 g heavier overall (total ledger 339.7 g).
-* **Mounting:** four printed posts (Ø4.4, pilot 1.35 × 2.4) on the inside of the front wall take four M1.6×4 screws through the board at x ±16, Z 58 and 77.5. Fit the bezel screws first, then the Faceboard.
-* **ToF window:** 12 × 4.6 mm slot in the canopy at Z 78, just above the bezel (top Z 75). Sensor 0.3 mm or more from the wall. No hood, no glue. This is tighter than ST's keep-out guidance suggests for a 1.2 mm wall, so check the field of view with the real sensor and chamfer the slot inside if the corners clip.
-* **Cable:** one 6-pin JST-SH from J1 (back of the board, mouth toward −X) to mainboard J5. The mainboard still needs J5 changed from 4 to 6 pins, with TOF_INT and TOF_LPN on two GPIOs.
-* **Still open:** OLED FPC tail routing, pad-row height, and a physical fit test of the PCB once laid out. Board height is 24 mm here, so layout has to fit the parts in that.
+* **Crown reshaped:** the canopy crown radius dropped from 24 to 12 mm so the front wall stays near-vertical to about Z 80. The canopy is a little squarer and heavier.
+* **Mounting:** four printed posts (Ø4.4, pilot Ø1.35 × 3.0 deep) take four M1.6×4 screws through the 1.6 mm board (2.4 mm thread engagement). Holes at x −16 / +16 at Z 58 and x −16 / **+12** at Z 77.5. The pattern is not mirror-symmetric, so the board fits one way only.
+* **Second key:** the board has a notch in its +x edge (x 16.4 to 18, Z 71 to 73) and the canopy has a 1.2 × 1.4 mm rib at x 16.8 to 18, Z 72 that enters it. A board held the wrong way round does not seat.
+* **Order:** fit the bezel screws first, then the Faceboard, then the OLED flex.
+* **ToF window:** 12 × 4.6 mm slot in the canopy at Z 78, just above the bezel (top Z 75). Check the field of view with the real sensor and chamfer the slot inside if the corners clip.
+* **OLED flex:** the 22 mm tail wraps around the bottom board edge to pads on the back. Keep x −11 to 11 and Z ≤ 56 free in the canopy and bezel. The tail budget is unverified with a physical panel.
+* **Cable:** one 6-pin JST-SH from J1 to mainboard J5. The mainboard still needs J5 changed from 4 to 6 pins, with TOF_INT and TOF_LPN on IO7 and IO15.

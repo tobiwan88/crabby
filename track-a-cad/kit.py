@@ -3,6 +3,7 @@
 import json, math, zipfile
 from pathlib import Path
 from types import SimpleNamespace
+from keys import saddle_dims
 
 cad = Path(__file__).resolve().parent
 kit = cad / "out/P1S"
@@ -63,6 +64,8 @@ for face, y in [(-1, 89), (1, 217)]:
             )
             if face > 0:
                 circle(sx * p.guard_x, cfg["pack"]["dy"] + sy * p.guard_y, h.post_d / 2)
+                if [sx, sy] == p.guard_key:  # keyed (fat) guard peg
+                    circle(sx * p.guard_x, cfg["pack"]["dy"] + sy * p.guard_y, p.guard_key_peg_hole / 2)
         stations = [
             (
                 sx * (l.front_x if q else l.mid),
@@ -81,7 +84,10 @@ for face, y in [(-1, 89), (1, 217)]:
             if face < 0:
                 rect(-sv_off - lap / 2, 0, sv.ear_span + lap, h.rail_w, 1, "#eab08d")
             else:
-                rect(-sv_off, 0, sv.ear_span, sv.width, 1, "#aedbd0")
+                g = saddle_dims(sv, p, h.plug, h.wire_radius)
+                q_ = 0 if raised is False or sv is asv else (1 if cy > 0 else -1)
+                shelf = (p.label_h + 2.0) * (1 if x > 0 else -1) * (-q_ if q_ else 1)
+                rect(-sv_off + (g.outer - g.lead_outer) / 2, shelf / 2, g.outer + g.lead_outer, g.width + abs(shelf), 0, "#aedbd0")
                 if raised:
                     rect(0, 0, h.rail_w, h.rail_w, 1)
                 for t in (-1, 1):

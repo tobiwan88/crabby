@@ -1,6 +1,7 @@
 """Generate neutral cable paths on a millimetre occupancy grid."""
 
 import numpy as np
+from keys import saddle_dims
 from scipy.ndimage import distance_transform_edt
 from skimage.graph import MCP_Geometric
 import vtk
@@ -137,7 +138,7 @@ def endpoints(cfg):
     yield (
         "FaceJ1",
         "J5",
-        [f.j1_x - f.j1[0] / 2, f.face_y + f.board[1] + f.j1[1] / 2, f.bottom_z + f.j1_z - 56],
+        [f.j1_x, f.face_y + f.board[1] + f.j1[1] / 2, f.j1_z - f.j1[2] / 2 - 0.3],
         [-8.5, -26.2, top + cfg["envelopes"]["J5"][2]],
         h.wire_radius,
     )
@@ -396,7 +397,9 @@ def refine(paths, parts, cfg):
                 )
             )
             sv = cfg["arm_servo"] if arm else cfg["afrc"]
-            travel = (sv["ear_span"] - sv["length"]) / 2 + radius * 1.35
+            # Run straight out through the keyed saddle's lead tunnel (keys.saddle_dims).
+            g = saddle_dims(sv, cfg["print"], cfg["hardware"]["plug"], radius)
+            travel = g.lead_outer - sv["length"] / 2 + radius * 1.35
             points[1] = points[0] + direction * travel
         c = np.asarray(centers)
         r = np.asarray(radii)

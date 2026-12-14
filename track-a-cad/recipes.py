@@ -228,14 +228,18 @@ for sign, name in [("-", "Inner"), ("", "Outer")]:
        height="leg_cheek+2 mm", operation="cut")
 op("box", "Tie", length="print_tie_width", width="print_tie_height", height=_col,
    center=[0, 0, "-(" + _col + ")/2"], operation="join")
+# Poka-yoke: one rounded (keyed) corner on the column; the Drive pocket has the matching fill.
+op("fillet", "TenonKey", edges=[["print_tie_width/2", "print_tie_height/2", "-(" + _col + ")/2"]],
+   radius="print_tenon_key_r")
 op("cylinder", "InsertHole", diameter="print_insert_m2_hole", base=[0, 0, "-(" + _col + ")-1 mm"],
    height="print_insert_m2_depth+1 mm", operation="cut")
 save(
     "FemurCheek",
-    "leg.femur leg.width leg.cheek leg.seat leg.gap print.tie_width print.tie_height print.tenon print.insert_m2_hole print.insert_m2_depth",
+    "leg.femur leg.width leg.cheek leg.seat leg.gap print.tie_width print.tie_height print.tenon print.insert_m2_hole print.insert_m2_depth print.tenon_key_r",
     [["span", "leg_femur+leg_width"]],
     gaps=[
-        dict(name="Insert wall", value="(print_tie_width-print_insert_m2_hole)/2", min="1.5 mm"),
+        dict(name="Insert wall", value="(print_tie_height-print_insert_m2_hole)/2", min="1.5 mm"),
+        dict(name="Insert wall at key", value="sqrt(2)*(print_tie_width/2-print_tenon_key_r)+print_tenon_key_r-print_insert_m2_hole/2", min="1.5 mm"),
     ],
 )
 # Drive plate: pocket for the column tenon on the gap side, screw clearance and head counterbore.
@@ -246,13 +250,19 @@ for sign, name in [("-", "Inner"), ("", "Outer")]:
        height="leg_cheek+2 mm", operation="cut")
 op("box", "TenonPocket", length="print_tie_width+2*print_tenon_gap", width="print_tie_height+2*print_tenon_gap",
    height="print_tenon+1 mm", center=[0, 0, "leg_cheek-print_tenon/2+0.5 mm"], operation="cut")
+op("fillet", "PocketKey", edges=[["print_tie_width/2+print_tenon_gap", "print_tie_height/2+print_tenon_gap",
+   "leg_cheek-print_tenon/2"]], radius="print_tenon_key_r+print_tenon_gap")
 op("cylinder", "ScrewClear", diameter="print_post_bore", base=[0, 0, -1], height="leg_cheek+2 mm", operation="cut")
 op("cylinder", "HeadSeat", diameter="print_cbore_d", base=[0, 0, -1], height="print_cbore_h+1 mm", operation="cut")
 save(
     "FemurDrive",
-    "leg.femur leg.width leg.cheek leg.seat print.tie_width print.tie_height print.tenon print.tenon_gap print.post_bore print.cbore_d print.cbore_h",
+    "leg.femur leg.width leg.cheek leg.seat print.tie_width print.tie_height print.tenon print.tenon_gap print.post_bore print.cbore_d print.cbore_h print.tenon_key_r",
     [["span", "leg_femur+leg_width"]],
-    gaps=[dict(name="Drive web", value="leg_cheek-print_tenon-print_cbore_h", min="0.7 mm")],
+    gaps=[
+        dict(name="Drive web", value="leg_cheek-print_tenon-print_cbore_h", min="0.7 mm"),
+        # A square tenon corner turned onto the filled pocket corner overlaps it by this much.
+        dict(name="Tenon key bite", value="sqrt(2)*print_tenon_key_r-print_tenon_key_r-print_tenon_gap", min="0.4 mm"),
+    ],
 )
 # Tibia side blades, aligned from knee towards the floor along local +X. The blade end drops to
 # the pad so it overlaps the full pad side. TibiaFixed is printed with the sole, Tibia is the
