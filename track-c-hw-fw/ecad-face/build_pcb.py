@@ -1,4 +1,4 @@
-"""Generate crabby-face.kicad_pcb (Crabby Faceboard Rev A) from the schematic netlist.
+"""Generate crabby-face.kicad_pcb (Crabby Faceboard Rev C) from the schematic netlist.
 
 Board frame used everywhere in this file and in the README hand-off table:
 origin at the lower-left corner of the board seen from the FRONT (ToF side),
@@ -8,7 +8,7 @@ front face at world y = -33.5 (see config/crabby.json "face").
 Run with KiCad's Python:
     PY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
     $PY build_pcb.py            # place, import the committed route (crabby-face.ses), pour, save
-    $PY build_pcb.py --route    # same, but re-run Freerouting first and rewrite crabby-face.ses
+    $PY build_pcb.py --route    # write a separate routing candidate for manual review
 
 --route needs Java and the Freerouting 2.5.0 JAR (FREEROUTING_JAR, JAVA env vars).
 """
@@ -44,7 +44,6 @@ HOLE_D = 1.7
 POST_KEEPOUT_D = 5.0       # front: 4.4 mm post + margin
 HEAD_KEEPOUT_D = 4.0       # back: M1.6 pan head 3.0 mm + margin
 U1_XY = (18.0, 21.5)       # ToF optical centre (package centre)
-U4_XY = (18.0, 1.6)        # FPC pad row centre; pads Y 0.6..2.6, fold edge Y = 0
 J1_XY = (6.6, 14.0)        # JST-SH footprint origin; mouth faces -Y (down, toward mainboard)
 # In2 split: 1V8 island (sensor, translator A side + EN, LDO output, pull-ups) and 3V3 around it, 0.3 mm gap
 ISLAND_1V8 = [(14.0, 24.0), (29.0, 24.0), (29.0, 12.8), (21.6, 12.8), (21.6, 8.6), (17.6, 8.6), (17.6, 16.5),
@@ -71,8 +70,8 @@ PLACE = {
     'FB1': (9.7, 21.5, 90, 'F'),     # 3V3 -> AVDD
     'C6': (14.6, 17.4, 270, 'F'),     # CORE_1V8 100 nF
     'C7': (18.75, 16.8, 270, 'F'),    # IOVDD 100 nF
+    'J2': (18.0, 4.05, 0, 'F'),  # contacts at Y=5.00, latch opens down
     # back
-    'U4': (*U4_XY, 180, 'B'),
     'J1': (*J1_XY, 180, 'B'),
     'U3': (17.5, 11.5, 180, 'B'),
     'U2': (26.5, 11.5, 180, 'B'),
@@ -96,9 +95,19 @@ PLACE = {
     'C13': (15.8, 5.85, 270, 'B'),
     'R11': (17.3, 5.85, 270, 'B'),
     'C16': (18.8, 5.85, 90, 'B'),
-    'R10': (24.2, 5.85, 90, 'B'),
     'C14': (26.05, 5.85, 90, 'B'),
     'C15': (27.8, 5.85, 90, 'B'),
+    'U5': (31.7, 8.6, 180, 'B'),
+    'C17': (33.0, 11.25, 180, 'B'),
+    'C18': (30.225, 6.05, 0, 'B'),
+    'U6': (12.2, 20.75, 180, 'B'),
+    'L1': (8.75, 21.73, 180, 'B'),
+    'C19': (12.2, 23.2, 0, 'B'),
+    'C20': (14.7, 21.975, 90, 'B'),
+    'C21': (17.55, 21.975, 90, 'B'),
+    'Q1': (21.5, 5.95, 180, 'B'),
+    'R12': (32.0, 13.05, 0, 'B'),
+    'R13': (32.0, 14.65, 0, 'B'),
     # test points: bare 1.0 mm pads in one labelled row on the open front face
     'TP1': (10.0, 9.8, 0, 'F'),     # 3V3
     'TP2': (19.6, 9.8, 0, 'F'),     # 1V8 (over the In2 1V8 island)
@@ -186,7 +195,7 @@ class Builder:
         self.b.Add(t)
         return t
 
-    def text_above(self, layer, s, x, ybottom, size=0.8, rot=90):
+    def text_above(self, layer, s, x, ybottom, size=1.0, rot=90):
         """Text whose bounding box starts at ybottom and grows upward, whatever the mirroring."""
         t = self.text(layer, s, x, ybottom + 5, size, rot=rot)
         bb = t.GetBoundingBox()
@@ -251,11 +260,6 @@ def circ(cx, cy, r, n=24):
     return [(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
 
 
-def fpc_x(pin):
-    """Board X of FPC pin `pin` (pin 1 at -X, i.e. left seen from the front)."""
-    return U4_XY[0] - 10.15 + 0.7 * (pin - 1)
-
-
 # ------------------------------------------------------------------ board
 def setup_board(bd):
     b = bd.b
@@ -274,8 +278,8 @@ def setup_board(bd):
     ds.SetGridOrigin(K(0, 0))
     tb = b.GetTitleBlock()
     tb.SetTitle('Crabby Faceboard')
-    tb.SetRevision('A')
-    tb.SetDate('2026-12-13')
+    tb.SetRevision('C')
+    tb.SetDate('2026-12-16')
     tb.SetCompany('Crabby')
     tb.SetComment(0, '4-layer 1.6 mm FR-4 ENIG, JLCPCB Standard; board frame = lower-left origin, front view')
 
@@ -358,7 +362,7 @@ def pad_xy(bd, ref, num, layer=None):
 # ------------------------------------------------------------------ fixed routing
 def prerouted(bd):
     """Hand-placed copper that the autorouter must not touch: the VL53L8CX fan-out and
-    decoupling, the AVDD filter, and the FPC front/back link vias."""
+    decoupling, and the AVDD filter."""
     F = P.F_Cu
     p = lambda num: pad_xy(bd, 'U1', num)   # noqa: E731
     ux, uy = U1_XY
@@ -382,8 +386,8 @@ def prerouted(bd):
     bd.via('3V3', fb1[0], fb1[1] - 1.0)
     for ref in ('C4', 'C5'):
         g = pad_xy(bd, ref, '2')
-        bd.track('GND', F, [g, (g[0], g[1] - 1.0)], 0.3)
-        bd.via('GND', g[0], g[1] - 1.0)
+        bd.track('GND', F, [g, (g[0], g[1] - 1.4)], 0.3)
+        bd.via('GND', g[0], g[1] - 1.4)
     # CORE_1V8: B7 -> C6 (left), via to the In2 1V8 island on the way
     c6 = pad_xy(bd, 'C6', '1')
     bd.track('1V8', F, [p('B7'), (c6[0], uy), (c6[0], uy - 1.9), c6], 0.3)
@@ -419,16 +423,20 @@ def prerouted(bd):
     # U3 EN (pin 8, 1V8) under the package body to Vref_A (pin 1), which sits over the 1V8 island
     e = pad_xy(bd, 'U3', '8'); a = pad_xy(bd, 'U3', '1')
     bd.track('1V8', P.B_Cu, [e, (16.3, e[1]), (16.3, e[1] + 0.65), (19.0, a[1] - 0.55), (19.0, a[1]), a], 0.25)
-    # FPC: every connected pin gets a via joining its back (primary) and front (alternate) pad
-    for pin in range(1, 31):
-        name = pins_of(bd, 'U4', str(pin))
-        if not name:
-            continue
-        x = fpc_x(pin)
-        vy = 3.25 if pin % 2 else 4.05
-        for layer in (P.B_Cu, P.F_Cu):
-            bd.track(name, layer, [(x, U4_XY[1]), (x, vy)], 0.25)
-        bd.via(name, x, vy)
+    # Keep the switch node, bypass and output loop on the component side.
+    B = P.B_Cu
+    def link(net, *ends, width=0.35):
+        bd.track(net, B, [pad_xy(bd, *pt) if isinstance(pt[0], str) else pt for pt in ends], width)
+    link('SW_O', ('U6', '5'), (9.9, 20.75), ('L1', '1'), width=0.30)
+    link('3V3', ('L1', '2'), (7.6, 22.78), (8.33, 23.51), (11.115, 23.51), ('C19', '1'), width=0.30)
+    link('3V3', ('U6', '6'), (11.225, 23.0), ('C19', '1'), width=0.30)
+    link('GND', ('U6', '1'), (12.975, 21.4), ('C19', '2'), width=0.30)
+    link('GND', ('U6', '1'), (12.2, 21.4), ('U6', '7'), width=0.30)
+    link('GND', ('U6', '3'), (12.2, 20.1), ('U6', '7'), width=0.30)
+    link('3V6', ('U6', '2'), (14.25, 20.75), ('C20', '1'), (15.35, 20.55), (16.9, 20.55), ('C21', '1'), width=0.30)
+    link('GND', ('U6', '1'), (13.425, 21.4), (13.425, 22.75), width=0.30)
+    link('GND', ('C19', '2'), (13.425, 22.75), ('C20', '2'), ('C21', '2'))
+    link('3V0', ('U5', '5'), (29.45, 9.55), ('C18', '1'), width=0.3)
 
 
 def pins_of(bd, ref, num):
@@ -532,8 +540,13 @@ def on_plane(bd, net, pad):
 def fanout(bd, net, region, w=0.3):
     """Give every SMD pad of `net` that has no copper yet a via into its plane (shortest legal spot)."""
     for fp in bd.b.GetFootprints():
+        if fp.GetReference() == 'J2':  # grouped plane returns in the reviewed session
+            continue
         for pad in fp.Pads():
             if pad.GetNetname() != net or pad.GetAttribute() == P.PAD_ATTRIB_NPTH or on_plane(bd, net, pad):
+                continue
+            # FB is already tied directly to the grounded EP and its dedicated via.
+            if fp.GetReference() == 'U6' and pad.GetNumber() in ('3', '7'):
                 continue
             layer = P.B_Cu if pad.IsOnLayer(P.B_Cu) and not pad.IsOnLayer(P.F_Cu) else P.F_Cu
             cx, cy = L(pad.GetPosition())
@@ -589,7 +602,6 @@ def placement_keepouts(bd):
     ring = rect(ux - 4.2, uy - 2.5, ux + 4.2, min(H, uy + 2.5))
     hole = rect(ux - 3.65, uy - 1.95, ux + 3.65, uy + 1.95)
     bd.zone(P.F_Cu, None, ring, rule={'footprints'}, holes=[hole], name='U1 optical keep-out')
-    # FPC tail wrap zone on the back (X 6.8..29.2, Y 0..2.85) is the U4 courtyard itself.
     # J1 cable plug zone below the mouth
     bd.zone(P.B_Cu, None, rect(J1_XY[0] - 3.6, J1_XY[1] - 6.6, J1_XY[0] + 3.6, J1_XY[1] - 3.35),
             rule={'footprints'}, name='J1 plug keep-out')
@@ -611,28 +623,26 @@ def silk(bd):
     F, B = P.F_SilkS, P.B_SilkS
     # front
     bd.text(F, 'FRONT (ToF)', 18.0, 14.0, 1.0)
-    bd.text(F, 'CRABBY FACE A', 18.0, 12.4, 0.8)
+    bd.text(F, 'CRABBY FACE C', 18.0, 12.0, 1.0)
     for ref, label in (('TP1', '3V3'), ('TP2', '1V8'), ('TP3', 'GND'), ('TP4', 'SDA'), ('TP5', 'SCL')):
         x, y = PLACE[ref][:2]
-        bd.text(F, label, x, y - 1.45, 0.8)
+        bd.text(F, label, x + {"TP2": -0.5, "TP5": 0.5}.get(ref, 0), y - 1.7, 1.0)
     arrow(bd, F, 30.6, 12.0)
-    bd.text(F, 'UP', 30.6, 9.6, 0.8)
-    bd.text(F, 'KEY', 32.6, 16.0, 0.8, rot=90)
-    bd.text(F, 'ALT FPC', 18.0, 5.6, 0.8)
+    bd.text(F, 'UP', 30.6, 9.6, 1.0)
+    bd.text(F, 'KEY', 32.6, 16.0, 1.0, rot=90)
+    bd.text(F, 'ZIF', 5.4, 5.6, 1.0)
     # back (texts are mirrored by KiCad, coordinates stay in the front-view frame)
-    bd.text(B, 'BACK: OLED FPC + J1', 14.2, 23.2, 0.8)
-    arrow(bd, B, 33.4, 11.0)
-    bd.text(B, 'UP', 33.4, 8.6, 0.8)
-    bd.text(B, 'KEY', 33.4, 16.0, 0.8, rot=90)
-    bd.text(B, 'FOLD', 4.6, 1.4, 0.8)
-    bd.text(B, 'FOLD', 31.4, 4.6, 0.8)
+    bd.text(B, 'B', 21.0, 22.9, 1.0)
+    arrow(bd, B, 33.6, 21.7)
+    bd.text(B, 'UP', 33.6, 19.3, 1.0)
+    bd.text(B, 'KEY', 31.7, 17.0, 1.0, rot=90)
     # J1 pin labels (pin positions are read back after the flip)
     p1 = pad_xy(bd, 'J1', '1'); p2 = pad_xy(bd, 'J1', '2')
     y0 = p1[1] + 1.25
-    bd.text_above(B, 'GND', p1[0], y0)
-    bd.text_above(B, '3V3', p2[0], y0)
-    bd.text(B, 'PIN 1', p1[0] + 0.8, p1[1] + 1.65, 0.8, just='right')
-    bd.text(B, 'CABLE', J1_XY[0], J1_XY[1] - 7.0, 0.8)
+    bd.text(B, '1 GND', 9.8, 17.55)
+    bd.text(B, '2 3V3', 9.8, 19.0)
+
+    bd.text(B, 'CABLE', J1_XY[0], J1_XY[1] - 7.0, 1.0)
 
 
 # ------------------------------------------------------------------ stackup
@@ -668,9 +678,14 @@ def route(bd):
     dsn = HERE / 'crabby-face.dsn'
     if not P.ExportSpecctraDSN(bd.b, str(dsn)):
         raise SystemExit('DSN export failed')
+    # The reviewed SES also contains manually completed OLED connections.
+    # An autorouter can exit successfully with open nets.
+    candidate = HERE.parents[1] / '.artifacts/ecad/crabby-face-candidate.ses'
+    candidate.parent.mkdir(parents=True, exist_ok=True)
     cmd = [JAVA, '-Djava.awt.headless=true', '-jar', JAR, '--gui.enabled=false',
            '--usage_and_diagnostic_data.disable_analytics=true', '--router.automatic_neckdown=false',
-           '-de', str(dsn), '-do', str(SES), '-mp', '40', '-inc', 'Supply']
+           '--router.fanout.enabled=false',
+           '-de', str(dsn), '-do', str(candidate), '-mp', '40', '-inc', 'Supply']
     print(' '.join(cmd))
     subprocess.run(cmd, check=True, timeout=1800)
     dsn.unlink()
@@ -756,11 +771,14 @@ def main():
     fanout(bd, '/3V3', lambda x, y: inside(V3_PLANE, x, y, 0.6))
     fanout(bd, '/1V8', lambda x, y: inside(ISLAND_1V8, x, y, 0.6))
     fanout(bd, '/GND', lambda x, y: True)
+    # Give the boost EP its own connection to In1 outside the stencil opening.
+    bd.track('GND', P.B_Cu, [(12.2, 20.1), (12.2, 18.85)], 0.4)
+    bd.via('GND', 12.2, 18.85)
     if '--route' in sys.argv:
         route(bd)
-    if SES.exists():
-        if not P.ImportSpecctraSES(bd.b, str(SES)):
-            raise SystemExit('SES import failed')
+        return
+    if not SES.is_file() or not P.ImportSpecctraSES(bd.b, str(SES)):
+        raise SystemExit('Missing or invalid reviewed SES')
     drop_single_layer_vias(bd)
     outer_pours(bd)
     placement_keepouts(bd)

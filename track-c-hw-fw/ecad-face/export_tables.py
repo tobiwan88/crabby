@@ -14,7 +14,7 @@ here = Path(__file__).resolve().parent
 KICAD = shutil.which('kicad-cli') or '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli'
 SCH = here / 'crabby-face.kicad_sch'
 NO_BOM = ('FLG', 'TP')
-PINOUT_REFS = ['J1', 'U1', 'U2', 'U3', 'U4']
+PINOUT_REFS = ['J1', 'U1', 'U2', 'U3', 'J2', 'U5', 'U6', 'Q1', 'L1']
 
 
 def refkey(ref):

@@ -1,5 +1,7 @@
 # Crabby assembly: glue-free design (v2)
 
+**FACE D** uses a soldered 0.70 mm flex and revised printed parts. Follow the [FACE D instructions](../track-c-hw-fw/ecad-face-d/README.md) instead of any ZIF steps for this variant.
+
 Design rule: **screws and heat-set inserts, not glue.** Merge parts that never move relative to each other into one print. Small M1.6 and M2 hardware only. This page describes the powered robot. `track-a-cad/BUILD.md` still describes the older A0 static rig and uses the old part names.
 
 ## What changed
@@ -86,12 +88,12 @@ Each feeler carries one warm-amber 0805 LED in its bud. The LED drops into a Ø3
 
 ## Faceboard (two-board design, as-built PCB)
 
-The display and the VL53L8CX sit on one 36 × 24 × 1.6 mm Faceboard ([design and CAD handoff table](../track-c-hw-fw/ecad-face/README.md), JLCPCB package in `manufacturing/JLCPCB-FACE`). It replaces the Pololu ToF breakout and the glued ToF hood. The CAD uses the as-built numbers: board Z 56 to 80, front face y −33.5, back face y −31.9, VL53L8CX centre Z 77.5 (tip y −35.25, 1.55 mm from the inner wall), J1 on the back at x −11.4, Z 69.55 with the cable exiting downward.
+The display and the VL53L8CX sit on one 36 × 24 × 1.6 mm Faceboard Rev C ([design and CAD handoff table](../track-c-hw-fw/ecad-face/README.md), JLCPCB package in `manufacturing/JLCPCB-FACE`). It replaces the Pololu ToF breakout and the glued ToF hood. The CAD uses the as-built numbers: board Z 56 to 80, front face y −33.5, back face y −31.9, VL53L8CX centre Z 77.5 (tip y −35.25, 1.55 mm from the inner wall), J1 on the back at x −11.4, Z 69.55 with the cable exiting downward.
 
 * **Crown reshaped:** the canopy crown radius dropped from 24 to 12 mm so the front wall stays near-vertical to about Z 80. The canopy is a little squarer and heavier.
 * **Mounting:** four printed posts (Ø4.4, pilot Ø1.35 × 3.0 deep) take four M1.6×4 screws through the 1.6 mm board (2.4 mm thread engagement). Holes at x −16 / +16 at Z 58 and x −16 / **+12** at Z 77.5. The pattern is not mirror-symmetric, so the board fits one way only.
 * **Second key:** the board has a notch in its +x edge (x 16.4 to 18, Z 71 to 73) and the canopy has a 1.2 × 1.4 mm rib at x 16.8 to 18, Z 72 that enters it. A board held the wrong way round does not seat.
-* **Order:** fit the bezel screws first, then the Faceboard, then the OLED flex.
+* **Order** — Secure the bezel and insert the Winstar WEO012864DWPP3N00F00. With power off and the PCB loose, connect the flex before mounting the Faceboard.
 * **ToF window:** 12 × 4.6 mm slot in the canopy at Z 78, just above the bezel (top Z 75). Check the field of view with the real sensor and chamfer the slot inside if the corners clip.
-* **OLED flex:** the 22 mm tail wraps around the bottom board edge to pads on the back. Keep x −11 to 11 and Z ≤ 56 free in the canopy and bezel. The tail budget is unverified with a physical panel.
-* **Cable:** one 6-pin JST-SH from J1 to mainboard J5. The mainboard still needs J5 changed from 4 to 6 pins, with TOF_INT and TOF_LPN on IO7 and IO15.
+* **OLED flex** — Use factory-fitted J2 on the front. Make a smooth untwisted U below the bezel. Slide the lock open evenly, insert the 15.5 mm tail from below, contacts away from the board and pin 1 left, then close it. Keep the loop clear of the arms. Verify [fit and retention](../track-c-hw-fw/ecad-face/JLCPCB.md) before power.
+* **Cable** — Fit a pre-crimped 6-pin JST-SH harness from FACE J1 to A3 J7. Check continuity by number 1→1 through 6→6. J5 has four positions. Neither display cable requires hand soldering.

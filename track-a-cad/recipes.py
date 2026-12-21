@@ -65,7 +65,7 @@ for i in range(-1, 2):
         operation="cut",
     )
 for name, side, w, h, z in [
-    ("Display", "-", "body_window_x", "body_window_z", "body_eye_z"),
+    ("Display", "-", "body_window_x", "body_window_z", "body_eye_z+body_active_dz"),
     ("USB", "", "body_port_x", "body_port_z", "body_port_z/2-1 mm"),
 ]:
     op(
@@ -83,12 +83,15 @@ op(
     length="tof_window_x",
     width="body_wall*4",
     height="tof_window_z",
-    center=[0, "-body_cap_y/2", "tof_z-53 mm"],
+    center=[0, "-body_cap_y/2", "tof_z-body_floor-body_height+body_lid"],
     operation="cut",
 )
 save(
     "Canopy",
-    "body.cap_x body.cap_y body.lid body.cap_r body.scallop_r body.scallop_h body.scallop_pitch body.crown body.wall body.window_x body.window_z body.eye_z body.port_x body.port_z board.usb_x board.x tof.window_x tof.window_z tof.z",
+    "body.cap_x body.cap_y body.lid body.cap_r body.scallop_r body.scallop_h body.scallop_pitch body.crown body.wall body.window_x body.window_z body.eye_z body.active_dz body.port_x body.port_z board.usb_x board.x tof.window_x tof.window_z tof.z body.floor body.height",
+    gaps=[
+        dict(name="Display to ToF web", value="tof_z-body_floor-body_height+body_lid-tof_window_z/2-body_eye_z-body_active_dz-body_window_z/2", min="body_wall"),
+    ],
 )
 # Asymmetric plump crab pincer: wider crusher outer lobe, smaller inner thumb, flat wrist face.
 blank("arm_claw_width", "arm_claw", "arm_depth", [0, 0, "arm_depth/2"])

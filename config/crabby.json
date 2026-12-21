@@ -87,7 +87,12 @@
       1.26,
       19.26
     ],
-    "panel_clearance": 0.3
+    "panel_clearance": 0.3,
+    "active_dz": 1.76,
+    "flex_width": 15.5,
+    "flex_length": 40,
+    "flex_thickness": 0.13,
+    "flex_straight": 2
   },
   "board": {
     "x": 65,
@@ -461,8 +466,8 @@
       12
     ],
     "U3": [
-      2.5,
       3,
+      2.5,
       0.9
     ],
     "U7": [
@@ -550,6 +555,10 @@
     ],
     "j1_x": -11.4,
     "j1_z": 69.55,
+    "j2": [20.6, 2, 5.2],
+    "j2_mouth": 0.26,
+    "j2_contact_height": 1.05,
+    "j2_insertion": 3.9,
     "post_d": 4.4,
     "post_embed": 0.6,
     "hole": 1.7,

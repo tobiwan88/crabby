@@ -1,7 +1,7 @@
 """Generate the Crabby Faceboard KiCad project sources.
 
 Writes CRABBYFACE.kicad_sym, CRABBYFACE.pretty (stock footprints copied plus the
-custom VL53L8CX LGA and Winstar FPC land patterns), the library tables and
+custom VL53L8CX LGA and HC ZIF land patterns), the library tables and
 crabby-face.kicad_sch.  bom.csv and pinout.csv are produced afterwards from the
 KiCad netlist by export_tables.py so they always match the schematic.
 
@@ -140,6 +140,18 @@ SYMS['LSF0204'] = Sym('LSF0204', 'U', side_pins([
     ('R', '11', 'B3', 'bidirectional'), ('R', '10', 'B4', 'bidirectional'), ('R', '9', 'NC', 'no_connect')]),
     hw=6.35, desc='TI LSF0204 4-ch auto-direction level translator, TSSOP-14')
 
+SYMS['TLV75530'] = Sym('TLV75530', 'U', SYMS['AP2112K-1.8'].pins,
+                       hw=6.35, desc='TI TLV75530PDBVR 3.0 V OLED logic supply')
+SYMS['TPS610995'] = Sym('TPS610995', 'U', side_pins([
+    ('L', '6', 'VIN', 'power_in'), ('L', '4', 'EN', 'input'), ('L', '1', 'GND', 'power_in'),
+    ('L', '7', 'EP', 'power_in'), ('R', '5', 'SW', 'passive'), ('R', '2', 'VOUT', 'power_out'),
+    ('R', '3', 'FB', 'input')]), desc='TI TPS610995DRVR fixed 3.6 V synchronous boost')
+SYMS['L'] = two('L', 'L', 'Shielded power inductor')
+SYMS['BSS138DW'] = Sym('BSS138DW', 'Q', side_pins([
+    ('L', '6', 'D2', 'passive'), ('L', '2', 'G2', 'input'), ('L', '3', 'D1', 'passive'),
+    ('R', '1', 'S2', 'passive'), ('R', '5', 'G1', 'input'), ('R', '4', 'S1', 'passive')]),
+    desc='Diodes BSS138DW dual NMOS, DS30203 top view')
+
 OLED_PINS = [
     ('1', 'NC(GND)', 'passive'), ('2', 'C2N', 'passive'), ('3', 'C2P', 'passive'), ('4', 'C1P', 'passive'),
     ('5', 'C1N', 'passive'), ('6', 'VBAT', 'power_in'), ('7', 'NC', 'no_connect'), ('8', 'VSS', 'power_in'),
@@ -148,11 +160,12 @@ OLED_PINS = [
     ('16', 'R/W#', 'input'), ('17', 'E/RD#', 'input'), ('18', 'D0 (SCL)', 'input'),
     ('19', 'D1 (SDA in)', 'bidirectional'), ('20', 'D2 (SDA out)', 'bidirectional'),
     ('21', 'D3', 'input'), ('22', 'D4', 'input'), ('23', 'D5', 'input'), ('24', 'D6', 'input'),
-    ('25', 'D7', 'input'), ('26', 'IREF', 'passive'), ('27', 'VCOMH', 'passive'),
+    ('25', 'D7', 'input'), ('26', 'IREF', 'no_connect'), ('27', 'VCOMH', 'passive'),
     ('28', 'VCC', 'passive'), ('29', 'VLSS', 'power_in'), ('30', 'NC(GND)', 'passive')]
-SYMS['WEO012864D'] = Sym('WEO012864D', 'U', side_pins(
-    [('L', *p) for p in OLED_PINS[:15]] + [('R', *p) for p in OLED_PINS[15:]]),
-    hw=12.7, desc='Winstar WEO012864D 0.96in 128x64 SSD1306 OLED glass, 30-pin 0.7 mm FPC')
+SYMS['OLED_ZIF_30'] = Sym('OLED_ZIF_30', 'J', side_pins(
+    [('L', *p) for p in OLED_PINS[:15]] + [('R', *p) for p in OLED_PINS[15:]] +
+    [('L', '31', 'TAB1', 'passive'), ('R', '32', 'TAB2', 'passive')]),
+    hw=12.7, desc='HC-FPC-0.5-30P-CSH20 upper contact ZIF for WEO012864DWPP3N00F00')
 
 
 def write_symlib():
@@ -211,36 +224,24 @@ def vl53_footprint():
     return s
 
 
-def fpc_footprint():
-    """30 gold fingers, 0.7 mm pitch, tail 22 mm wide (Winstar WEO012864D).
-
-    Drawn from the component side as KiCad expects for a part that is placed on B.Cu
-    (pin 1 at +x here, so pin 1 lands at board -X seen from the front).  The F.Cu pads
-    are the primary landing (they become B.Cu when the footprint is flipped); the B.Cu
-    pads are the same pins on the other face, so the tail can be soldered whichever
-    side carries the contacts.  +y is the fold edge: the pad row is meant to sit
-    1.6 mm from the board edge that the tail wraps around.  Hot bar / hand solder,
-    so there is no paste layer.
+def zif_footprint():
+    """HC-FPC-0.5-30P-CSH20 land drawing, entry towards +Y, pin 1 left.
+    Signal numbers follow the glass (left to right). EasyEDA numbers them
+    right to left, so its anchors use 31 - i for contacts only. HC specifies
+    0.35 +/- 0.05 lands. Use the catalog 0.30 width and HC tab dimensions.
     """
-    s = fp_header('WEO012864D_FPC_30P_0.7mm', 'Winstar WEO012864D FPC fingers, 30 x 0.4 mm at 0.7 mm pitch, tail 22 mm wide, wrap-around tail, pads on both faces; manual hot-bar or hand solder',
-                  'FPC OLED SSD1306 0.7mm pitch')
+    s = fp_header('HC-FPC-0.5-30P-CSH20', '30-way 0.5 mm upper contact slide ZIF, H=2 mm', 'OLED ZIF FPC')
+    layers = '"F.Cu" "F.Paste" "F.Mask"'
     for i in range(30):
-        x = 10.15 - 0.7 * i
-        s += pad(str(i + 1), x, 0, 0.45, 2.0, '"F.Cu" "F.Mask"', 'rect')
-        s += pad(str(i + 1), x, 0, 0.45, 2.0, '"B.Cu" "B.Mask"', 'rect')
-    s += rect('Dwgs.User', -11, -1.0, 11, 1.6, 0.1)
-    s += line('Dwgs.User', -11.5, 1.6, 11.5, 1.6, 0.2)
-    s += '\t(fp_text user "FOLD EDGE: 22 mm tail wraps here" (at 0 2.4 0) (layer "Dwgs.User") (effects (font (size 0.6 0.6) (thickness 0.1))))\n'
-    s += rect('F.CrtYd', -11.2, -1.25, 11.2, 1.55, 0.05)
-    s += rect('B.CrtYd', -11.2, -1.25, 11.2, 1.55, 0.05)
-    s += rect('F.Fab', -11, -1.0, 11, 1.0, 0.1)
-    s += rect('B.Fab', -11, -1.0, 11, 1.0, 0.1)
-    s += '\t(fp_text user "1" (at 10.15 -1.9 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))\n'
-    s += '\t(fp_text user "30" (at -10.15 -1.9 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))\n'
-    s += '\t(fp_text user "1" (at 10.15 -1.9 0) (layer "B.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15)) (justify mirror)))\n'
-    s += '\t(fp_text user "30" (at -10.15 -1.9 0) (layer "B.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15)) (justify mirror)))\n'
-    s += ')\n'
-    return s
+        s += pad(i + 1, -7.25 + 0.5*i, -0.95, 0.30, 1.80, layers)
+    for num, x in [(31, -9.20), (32, 9.20)]:
+        s += pad(num, x, 1.09, 2.50, 2.80, layers)
+    s += rect('F.Fab', -10.30, -1.41, 10.30, 3.79)
+    s += rect('F.CrtYd', -10.70, -2.10, 10.70, 4.04, 0.05)
+    s += line('F.SilkS', -7.95, -1.75, -7.95, -1.15, 0.16)
+    s += line('F.SilkS', -8.55, -1.45, -7.95, -1.45, 0.16)
+    s += '\t(model "${KIPRJMOD}/CRABBYFACE.3dshapes/J2_envelope.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n'
+    return s + ')\n'
 
 
 def hole_footprint():
@@ -256,7 +257,27 @@ def hole_footprint():
     return s
 
 
+def drv0006a():
+    # TI DRV0006A, 4222173/D. Route EP to adjacent ground without open via barrels.
+    s = fp_header('DRV0006A', 'TI WSON-6 2x2 mm, 0.65 pitch, EP 1x1.6', 'TPS610995')
+    s += rect('F.Fab', -1, -1, 1, 1) + rect('F.CrtYd', -1.45, -1.25, 1.45, 1.25, 0.05)
+    s += line('F.SilkS', -1.16, -1.13, -0.75, -1.13, 0.15)
+    for i, y in enumerate((-0.65, 0, 0.65)):
+        for pin, x in ((i + 1, -0.975), (6 - i, 0.975)):
+            s += pad(str(pin), x, y, 0.45, 0.30, '"F.Cu" "F.Mask" "F.Paste"',
+                     'roundrect', extra=' (roundrect_rratio 0.166667)')
+    s += pad('7', 0, 0, 1, 1.6, '"F.Cu" "F.Mask"')
+    for y in (-0.45, 0.45):
+        s += pad('', 0, y, 1, 0.7, '"F.Paste"', 'roundrect', extra=' (roundrect_rratio 0.071429)')
+    s += ('\t(model "${KICAD10_3DMODEL_DIR}/Package_SON.3dshapes/'
+          'WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm.step" (offset (xyz 0 0 0)) '
+          '(scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n')
+    return s + ')\n'
+
+
 STOCK_FP = {
+    'SOT-363_SC-70-6': 'Package_TO_SOT_SMD',
+    'L_Sunlord_SWPA3015S': 'Inductor_SMD',
     'R_0603_1608Metric': 'Resistor_SMD',
     'C_0603_1608Metric': 'Capacitor_SMD',
     'L_0603_1608Metric': 'Inductor_SMD',
@@ -270,10 +291,11 @@ STOCK_FP = {
 def write_footprints():
     d = HERE / f'{LIB}.pretty'
     d.mkdir(exist_ok=True)
+    (d / 'DRV0006A.kicad_mod').write_text(drv0006a())
     for name, lib in STOCK_FP.items():
         shutil.copy(STOCK / f'{lib}.pretty' / f'{name}.kicad_mod', d / f'{name}.kicad_mod')
     (d / 'VL53L8CX_LGA16.kicad_mod').write_text(vl53_footprint())
-    (d / 'WEO012864D_FPC_30P_0.7mm.kicad_mod').write_text(fpc_footprint())
+    (d / 'HC-FPC-0.5-30P-CSH20.kicad_mod').write_text(zif_footprint())
     (d / 'MountingHole_1.7mm_Post4.4.kicad_mod').write_text(hole_footprint())
     (HERE / 'sym-lib-table').write_text(
         f'(sym_lib_table (version 7) (lib (name "{LIB}")(type "KiCad")(uri "${{KIPRJMOD}}/{LIB}.kicad_sym")(options "")(descr "Crabby Faceboard")))\n')
@@ -319,7 +341,7 @@ def sch_text():
         props.update(p['props'])
         top = 5.08 if s.two_term else s.half_h + 1.27
         if s.two_term:
-            ref_at, val_at, rot = (x + 2.54, y), (x - 2.54, y), ' 90'
+            ref_at, val_at, rot = (x + 3.4, y), (x - 3.4, y), ' 90'
         else:
             ref_at, val_at, rot = (x, y - top), (x, y + top), ' 0'
         hid = ' (hide yes)' if s.flag else ''
@@ -363,10 +385,9 @@ def build_schematic():
     r2k2 = r('2.2k', 'C4190', '0603WAF2201T5E')
     r47k = r('47k', 'C25819', '0603WAF4702T5E')
     r10k = r('10k', 'C25804', '0603WAF1002T5E')
-    r150k = r('150k', 'C22807', '0603WAF1503T5E')
 
     text(10, 8, 'Crabby Faceboard - Winstar WEO012864D bare OLED + ST VL53L8CX 8x8 ToF', 3.2, True)
-    text(10, 14, 'One JST-SH 6-pin cable to the Crabby mainboard: GND, 3V3, SCL, SDA, TOF_INT, TOF_LPN (all 3.3 V logic). Pin order 1-4 matches mainboard J5 (GND,3V3,SCL,SDA).', 1.6)
+    text(10, 14, 'J1 to A3 J7, JST-SH 6-pin, 1:1: GND, 3V3, SCL (IO18), SDA (IO17), INT (IO15), LPn (IO16). 3.3 V logic.', 1.6)
     text(10, 18, 'The VL53L8CX needs AVDD 3.3 V, CORE_1V8 1.8 V and IOVDD 1.8 V (abs max 1.98 V). U2 makes 1.8 V, U3 translates SDA, SCL, INT and LPn between the 1.8 V sensor bus and the 3.3 V host.', 1.6)
 
     # ---- connector and input power (left)
@@ -379,9 +400,9 @@ def build_schematic():
           dict(LCSC='C1002', MPN='GZ1608D601TF', Process='Front SMT'))
     place('C', 'C4', '10uF', FP_C, 50.8, 73.66, {'1': 'AVDD', '2': 'GND'}, dict(c10u, Process='Front SMT'))
     place('C', 'C5', '100nF', FP_C, 66.04, 73.66, {'1': 'AVDD', '2': 'GND'}, dict(c100n, Process='Front SMT'))
-    place('PWR_FLAG', 'FLG1', 'PWR_FLAG', '', 20.32, 91.44, {'1': '3V3'})
-    place('PWR_FLAG', 'FLG2', 'PWR_FLAG', '', 30.48, 91.44, {'1': 'GND'})
-    place('PWR_FLAG', 'FLG3', 'PWR_FLAG', '', 40.64, 91.44, {'1': 'AVDD'})
+    place('PWR_FLAG', '#FLG1', 'PWR_FLAG', '', 20.32, 91.44, {'1': '3V3'})
+    place('PWR_FLAG', '#FLG2', 'PWR_FLAG', '', 30.48, 91.44, {'1': 'GND'})
+    place('PWR_FLAG', '#FLG3', 'PWR_FLAG', '', 40.64, 91.44, {'1': 'AVDD'})
     text(10, 100, 'FB1 + C4/C5 keep OLED charge-pump ripple out of AVDD and VCSEL pulses out of 3V3.', 1.4)
 
     # ---- 1.8 V LDO
@@ -405,7 +426,7 @@ def build_schematic():
     place('R', 'R8', '10k', FP_R, 195.58, 99.06, {'1': '3V3', '2': 'TOF_INT'}, r10k)
     place('R', 'R9', '10k', FP_R, 205.74, 99.06, {'1': '3V3', '2': 'TOF_LPN'}, r10k)
     text(135, 128, 'LSF0204 is a pass-gate translator: EN is tied to Vref_A (always on), Vref_A = 1.8 V <= Vref_B - 0.8 V.', 1.4)
-    text(135, 132, 'SDA/SCL host pull-ups (4k7) live on the mainboard (R29/R30); only INT and LPn get 10k here.', 1.4)
+    text(135, 132, 'SDA/SCL host pull-ups (4k7) live on the mainboard (R51/R52); only INT and LPn get 10k here.', 1.4)
 
     # ---- ToF (right top)
     text(240, 30, '4. ST VL53L8CX (I2C mode, address 0x29)', 2.2, True)
@@ -429,31 +450,50 @@ def build_schematic():
     text(240, 164, 'Pull-ups per ST DS14161 fig. 5: 2.2k on SDA/SCL, 47k on GPIO1 (INT), GPIO2 (SYNC) and LPn. AVDD bulk 10uF >= ST 4.7uF.', 1.4)
 
     # ---- OLED (bottom)
-    text(10, 170, '5. Winstar WEO012864D (SSD1306, internal charge pump, I2C 0x3C): VDD 3.0-3.3 V, VBAT 3.3-4.2 V, VCC 7.5 V generated on-glass', 2.2, True)
-    place('WEO012864D', 'U4', 'WEO012864DWPP3N00006', f'{LIB}:WEO012864D_FPC_30P_0.7mm', 100.0, 225.0,
-          {'1': 'GND', '2': 'C2N', '3': 'C2P', '4': 'C1P', '5': 'C1N', '6': '3V3', '8': 'GND', '9': '3V3',
-           '10': 'GND', '11': '3V3', '12': 'GND', '13': 'GND', '14': 'OLED_RES', '15': 'GND', '16': 'GND', '17': 'GND',
-           '18': 'SCL', '19': 'SDA', '20': 'SDA', '21': 'GND', '22': 'GND', '23': 'GND', '24': 'GND', '25': 'GND',
-           '26': 'IREF', '27': 'VCOMH', '28': 'VCC_OLED', '29': 'GND', '30': 'GND'},
-          dict(LCSC='', MPN='WEO012864DWPP3N00006', Process='Manual FPC hot-bar/hand solder'))
+    text(10, 170, '5. Winstar WEO012864DWPP3N00F00 via J2 (SSD1306, internal charge pump, I2C 0x3C): VDD 2.8-3.3 V, VBAT 3.3-4.2 V, VCC 7.5 V generated on-glass', 2.2, True)
+    place('OLED_ZIF_30', 'J2', 'HC-FPC-0.5-30P-CSH20', f'{LIB}:HC-FPC-0.5-30P-CSH20', 100.0, 225.0,
+          {'1': 'GND', '2': 'C2N', '3': 'C2P', '4': 'C1P', '5': 'C1N', '6': '3V6', '8': 'GND', '9': '3V0',
+           '10': 'GND', '11': '3V0', '12': 'GND', '13': 'GND', '14': 'OLED_RES', '15': 'GND', '16': 'GND', '17': 'GND',
+           '18': 'SCL_O', '19': 'SDA_O', '20': 'SDA_O', '21': 'GND', '22': 'GND', '23': 'GND', '24': 'GND', '25': 'GND',
+           '27': 'VCOMH', '28': 'VCC_OLED', '29': 'GND', '30': 'GND', '31': 'GND', '32': 'GND'},
+          dict(LCSC='C19273955', MPN='HC-FPC-0.5-30P-CSH20', Process='Front SMT'))
     place('C', 'C10', '2.2uF', FP_C, 180.0, 190.0, {'1': 'C1P', '2': 'C1N'}, c2u2)
     place('C', 'C11', '2.2uF', FP_C, 190.0, 190.0, {'1': 'C2P', '2': 'C2N'}, c2u2)
-    place('C', 'C12', '1uF', FP_C, 200.0, 190.0, {'1': '3V3', '2': 'GND'}, c1u)
-    place('C', 'C13', '1uF', FP_C, 210.0, 190.0, {'1': '3V3', '2': 'GND'}, c1u)
+    place('C', 'C12', '1uF', FP_C, 200.0, 190.0, {'1': '3V6', '2': 'GND'}, c1u)
+    place('C', 'C13', '1uF', FP_C, 210.0, 190.0, {'1': '3V0', '2': 'GND'}, c1u)
     place('C', 'C14', '1uF', FP_C, 220.0, 190.0, {'1': 'VCOMH', '2': 'GND'}, c1u)
     place('C', 'C15', '1uF', FP_C, 230.0, 190.0, {'1': 'VCC_OLED', '2': 'GND'}, c1u)
-    place('R', 'R10', '150k', FP_R, 180.0, 226.0, {'1': 'IREF', '2': 'GND'}, r150k)
-    place('R', 'R11', '10k', FP_R, 195.58, 226.0, {'1': '3V3', '2': 'OLED_RES'}, r10k)
+    place('R', 'R11', '10k', FP_R, 195.58, 226.0, {'1': '3V0', '2': 'OLED_RES'}, r10k)
     place('C', 'C16', '1uF', FP_C, 205.74, 226.0, {'1': 'OLED_RES', '2': 'GND'}, c1u)
-    text(175, 245, 'C10/C11 flying caps 2.2uF, C12 VBAT, C13 VDD, C14 VCOMH, C15 VCC (1uF, 50 V rated), R10 sets IREF = (7.5-3)/150k = 30 uA (Winstar fig. 3.1).', 1.4)
+    text(175, 245, 'C10/C11 flying caps 2.2uF, C12 VBAT, C13 VDD, C14 VCOMH, C15 VCC (1uF, 50 V rated), pin 26 open for internal IREF (AD 30).', 1.4)
     text(175, 249, 'I2C mode: BS0=0, BS1=1, BS2=0; D1 and D2 tied to SDA, D0 = SCL, D/C#=SA0=0 -> 0x3C, CS#, R/W#, E/RD# low. RES# = 10k/1uF power-on reset.', 1.4)
     text(175, 253, 'Pins 1 and 30 are mechanical support pins and must go to GND. Pin 7 is NC.', 1.4)
 
+    text(254, 178, '6. OLED rails and open-drain bus isolation', 2.2, True)
+    place('TLV75530', 'U5', 'TLV75530PDBVR', f'{LIB}:SOT-23-5', 286, 197,
+          {'1': '3V3', '2': 'GND', '3': '3V3', '5': '3V0'},
+          dict(LCSC='C507268', MPN='TLV75530PDBVR', Process='Back SMT'))
+    for i, net in enumerate(('3V3', '3V0')):
+        place('C', f'C{17+i}', '2.2uF', FP_C, 311 + 13*i, 197, {'1': net, '2': 'GND'}, c2u2)
+    place('TPS610995', 'U6', 'TPS610995DRVR', f'{LIB}:DRV0006A', 286, 226,
+          {'1': 'GND', '2': '3V6', '3': 'GND', '4': '3V0', '5': 'SW_O', '6': '3V3', '7': 'GND'},
+          dict(LCSC='C2071098', MPN='TPS610995DRVR', Process='Back SMT'))
+    place('L', 'L1', '2.2uH', f'{LIB}:L_Sunlord_SWPA3015S', 311, 226, {'1': 'SW_O', '2': '3V3'},
+          dict(LCSC='C43389', MPN='SWPA3015S2R2MT', Process='Back SMT'))
+    for i, net in enumerate(('3V3', '3V6', '3V6')):
+        place('C', f'C{19+i}', '10uF', FP_C, 324 + 12*i, 226, {'1': net, '2': 'GND'}, c10u)
+    place('BSS138DW', 'Q1', 'BSS138DW-7-F', f'{LIB}:SOT-363_SC-70-6', 359, 197,
+          {'1': 'SDA_O', '2': '3V0', '3': 'SCL', '4': 'SCL_O', '5': '3V0', '6': 'SDA'},
+          dict(LCSC='C154900', MPN='BSS138DW-7-F', Process='Back SMT'))
+    for i, net in enumerate(('SDA_O', 'SCL_O')):
+        place('R', f'R{12+i}', '4.7k', FP_R, 385 + 13*i, 197, {'1': '3V0', '2': net},
+              r('4.7k', 'C23162', '0603WAF4701T5E'))
+    text(175, 257, 'U5 supplies VDD, BS1, reset and Q1 gates. U6 supplies only VBAT. Check start-up and ripple at C12/C13.', 1.4)
     body = parts and sch_text()
     lib_syms = ''.join(s.lib_text().replace(f'(symbol "{s.name}"', f'(symbol "{LIB}:{s.name}"', 1) for s in SYMS.values())
     head = (f'(kicad_sch (version 20250114) (generator "build_face.py") (generator_version "1") (uuid "{ROOT}") (paper "A3") '
-            '(title_block (title "Crabby Faceboard") (date "2026-12-13") (rev "A") (company "Crabby") '
-            '(comment 1 "WEO012864D OLED + VL53L8CX ToF, single JST-SH 6-pin to mainboard")) ')
+            '(title_block (title "Crabby Faceboard") (date "2026-12-16") (rev "C") (company "Crabby") '
+            '(comment 1 "WEO012864D OLED + VL53L8CX ToF, single JST-SH 6-pin to mainboard"))')
     out = [head, f'(lib_symbols {lib_syms})']
     out += body + wires + labels + texts
     out.append('(sheet_instances (path "/" (page "1"))) (embedded_fonts no))')
@@ -461,7 +501,7 @@ def build_schematic():
 
 
 def write_project():
-    """Project file: JLCPCB 4-layer Standard rules (0.20 mm preferred track/space, 0.15 floor,
+    """Project file: JLCPCB 4-layer Standard rules (0.20 mm minimum track/space,
     0.30/0.60 mm vias, 0.5 mm hole to hole) and a Power net class."""
     import json
     cls = dict(bus_width=12, diff_pair_gap=0.25, diff_pair_via_gap=0.25, diff_pair_width=0.2, line_style=0,
@@ -472,11 +512,11 @@ def write_project():
         'board': {'design_settings': {
             'defaults': {'board_outline_line_width': 0.05, 'copper_line_width': 0.2, 'silk_line_width': 0.15,
                          'silk_text_size_h': 1.0, 'silk_text_size_v': 1.0, 'silk_text_thickness': 0.15},
-            'rules': {'max_error': 0.005, 'min_clearance': 0.15, 'min_connection': 0.0,
+            'rules': {'max_error': 0.005, 'min_clearance': 0.20, 'min_connection': 0.0,
                       'min_copper_edge_clearance': 0.3, 'min_groove_width': 0.0, 'min_hole_clearance': 0.25,
                       'min_hole_to_hole': 0.5, 'min_microvia_diameter': 0.2, 'min_microvia_drill': 0.1,
-                      'min_resolved_spokes': 2, 'min_silk_clearance': 0.0, 'min_text_height': 0.8,
-                      'min_text_thickness': 0.15, 'min_through_hole_diameter': 0.3, 'min_track_width': 0.15,
+                      'min_resolved_spokes': 2, 'min_silk_clearance': 0.15, 'min_text_height': 1.0,
+                      'min_text_thickness': 0.15, 'min_through_hole_diameter': 0.3, 'min_track_width': 0.20,
                       'min_via_annular_width': 0.13, 'min_via_diameter': 0.6,
                       'solder_mask_to_copper_clearance': 0.0, 'use_height_for_length_calcs': True},
             'track_widths': [0.0, 0.2, 0.25, 0.3, 0.5], 'via_dimensions': [{'diameter': 0.0, 'drill': 0.0},
@@ -490,7 +530,7 @@ def write_project():
                          # Supply = the plane nets (GND on In1, 3V3/1V8 split on In2).  build_pcb.py fans
                          # them out itself; Freerouting 2.5 only routes the signal nets.
                          'netclass_patterns': [{'netclass': 'Power', 'pattern': n}
-                                               for n in ('/AVDD', '/VCC_OLED', '/VCOMH')]
+                                               for n in ('/AVDD', '/VCC_OLED', '/VCOMH', '/3V6', '/SW_O')]
                          + [{'netclass': 'Supply', 'pattern': n} for n in ('/GND', '/3V3', '/1V8')]},
         'schematic': {'drawing': {'default_text_size': 1.27}, 'legacy_lib_dir': '', 'legacy_lib_list': []},
         'sheets': [[ROOT, 'Root']],

@@ -1,4 +1,4 @@
-"""Check Crabby Faceboard Rev A and write manufacturing/JLCPCB-FACE.
+"""Check Crabby Faceboard Rev C and write manufacturing/JLCPCB-FACE.
 
 Run with KiCad's Python (it needs pcbnew):
     $KICAD_PY export_jlc.py
@@ -22,7 +22,10 @@ preview still has to be checked before ordering.
 """
 import csv
 import hashlib
-from math import cos, radians, sin
+import re
+import xml.etree.ElementTree as ET
+from collections import Counter
+from math import cos, hypot, radians, sin
 from pathlib import Path
 import shutil
 import subprocess
@@ -76,7 +79,7 @@ def fitted_parts():
     parts = {}
     for g in rows(here / 'bom.csv'):
         if not g['LCSC']:
-            continue                      # U4 OLED FPC, hand soldered
+            continue
         refs = g['Ref'].split()
         assert len(refs) == int(g['Qty'])
         side = 'Top' if g['Process'].startswith('Front') else 'Bottom'
@@ -84,7 +87,40 @@ def fitted_parts():
         for r in refs:
             assert r not in parts
             parts[r] = (g['LCSC'], g['Value'], g['Footprint'], g['MPN'], side)
-    return parts
+    # Refuse stale purchasing tables even when the footprint and rotation still fit.
+    with tempfile.TemporaryDirectory() as tmp:
+        xml = Path(tmp) / 'net.xml'
+        run(CLI, 'sch', 'export', 'netlist', '--format', 'kicadxml', '-o', xml, SCH)
+        native = {}
+        root = ET.parse(xml)
+        nets = {(node.get('ref'), node.get('pin')): net.get('name')
+                for net in root.findall('nets/net') for node in net.findall('node')}
+        for comp in root.findall('./components/comp'):
+            ref = comp.get('ref')
+            if ref.startswith('TP'):
+                continue
+            fields = {f.get('name'): f.text for f in comp.findall('fields/field')}
+            process = fields['Process']
+            assert process.startswith(('Front SMT', 'Back SMT')), ref
+            native[ref] = (fields['LCSC'], comp.findtext('value'),
+                           comp.findtext('footprint').split(':')[-1], fields['MPN'],
+                           'Top' if process.startswith('Front') else 'Bottom')
+    assert native == parts, 'Regenerate bom.csv from the schematic'
+
+    # The same LCSC code can be used on both sides. Count combined demand.
+    demand = Counter(item[0] for item in parts.values())
+    checked = set()
+    for row in rows(here / 'availability.csv'):
+        code = row['LCSC']
+        refs = row['References'].split()
+        assert len(refs) == int(row['Qty_per_board'])
+        for ref in refs:
+            assert ref not in checked and (code, row['MPN']) == (parts[ref][0], parts[ref][3]), ref
+            checked.add(ref)
+        assert row['SMT_service'] in ('Standard Only', 'Economic and Standard'), code
+        assert row['Status'] == 'InStock' and int(row['JLC_stock_snapshot']) >= 2 * demand[code], code
+    assert checked == set(parts), 'Refresh availability.csv'
+    return parts, nets
 
 
 def lands(fp, origin, x, y, angle, side, anchors):
@@ -99,10 +135,30 @@ def lands(fp, origin, x, y, angle, side, anchors):
     return True
 
 
-def placements(parts):
+def placements(parts, nets):
     board = P.LoadBoard(str(here / BOARD))
     origin = board.GetDesignSettings().GetAuxOrigin()
     fps = {f.GetReference(): f for f in board.GetFootprints()}
+    seen = set()
+    for ref, fp in fps.items():
+        for pad in fp.Pads():
+            if pad.GetNumber():
+                key = ref, pad.GetNumber()
+                assert nets[key] == pad.GetNetname(), (key, nets[key], pad.GetNetname())
+                seen.add(key)
+    assert seen == set(nets), seen ^ set(nets)
+    # DRC permits same-net via-in-pad. FACE is quoted without filled vias.
+    # Screen both sides against conservative pad bounds, including the FPC.
+    lands_on_board = [p.GetBoundingBox() for f in fps.values() for p in f.Pads()
+                      if p.GetNumber() and p.GetAttribute() == P.PAD_ATTRIB_SMD]
+    vias = [v for v in board.GetTracks() if v.GetClass() == 'PCB_VIA']
+    def drill_gap(v, box):
+        x, y = v.GetPosition()
+        return hypot(max(0, box.GetLeft() - x, x - box.GetRight()),
+                     max(0, box.GetTop() - y, y - box.GetBottom())) - v.GetDrillValue() / 2
+    gap = min(drill_gap(v, box) for v in vias for box in lands_on_board) / 1e6
+    assert gap >= 0.25, f'Via drill near exposed land: {gap:.4f} mm'
+    print(f'{len(vias)} vias, minimum drill-to-SMD bounding box gap {gap:.3f} mm')
     anchors = {}
     for r in rows(here / 'jlc_anchors.csv'):
         anchors[r['LCSC']] = [(p, float(a), float(b)) for p, a, b in
@@ -111,7 +167,7 @@ def placements(parts):
     # The board and the BOM must list the same JLC-placed parts.
     placed = {r for r, f in fps.items()
               if not f.IsExcludedFromBOM() and not f.IsExcludedFromPosFiles()
-              and not r.startswith(('TP', 'H', 'U4'))}
+              and not (r.startswith(('TP', 'H')))}
     assert placed == set(parts), placed ^ set(parts)
     cpl, offsets, points = [], {}, 0
     for ref in sorted(parts, key=lambda r: (r.rstrip('0123456789'), int(r.lstrip('ABCDEFGHIJKLMNOPQRSTUVWXYZ')))):
@@ -138,7 +194,7 @@ def placements(parts):
     return cpl
 
 
-def gerbers(tmp):
+def gerbers(tmp, parts):
     fab = tmp / 'layers'
     fab.mkdir()
     run(CLI, 'pcb', 'export', 'gerbers', '--use-drill-file-origin', '--check-zones',
@@ -150,6 +206,11 @@ def gerbers(tmp):
         layer, = fab.glob('*.' + ext)
         text = layer.read_text()
         assert '%MOMM*%' in text and text.rstrip().endswith('M02*'), layer
+        if ext in ('gtp', 'gbp'):
+            side = 'Top' if ext == 'gtp' else 'Bottom'
+            expected = {ref for ref, part in parts.items() if part[-1] == side}
+            actual = set(re.findall(r'%TO\.C,([^*]+)', text))
+            assert actual == expected, (side, actual ^ expected)
         names.append(layer)
     drills = sorted(fab.glob('*.drl'))
     assert [d.name for d in drills] == ['crabby-face-NPTH.drl', 'crabby-face-PTH.drl']
@@ -159,7 +220,7 @@ def gerbers(tmp):
     zpath = out / 'Gerber.zip'
     with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_DEFLATED) as z:
         for f in names + drills:
-            info = zipfile.ZipInfo(f.name, date_time=(2026, 12, 13, 0, 0, 0))
+            info = zipfile.ZipInfo(f.name, date_time=(2026, 12, 16, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, f.read_bytes())
     with zipfile.ZipFile(zpath) as z:
@@ -168,11 +229,11 @@ def gerbers(tmp):
 
 def main():
     checks()
-    parts = fitted_parts()
-    cpl = placements(parts)
+    parts, nets = fitted_parts()
+    cpl = placements(parts, nets)
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as t:
-        gerbers(Path(t))
+        gerbers(Path(t), parts)
     groups = {}
     for ref, (code, value, footprint, mpn, side) in parts.items():
         groups.setdefault((code, value, footprint, mpn), []).append(ref)

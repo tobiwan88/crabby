@@ -669,7 +669,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "052bd469-7960-4f0b-bb2e-3cb8d5c5c8b4")
-		(at 126.8 93 -90)
+		(at 127.2 93 -90)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C18"
@@ -13255,7 +13255,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "90ba54dc-b200-4030-bd25-064d5ba9d886")
-		(at 120.25 83.25)
+		(at 120.35 83.25)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C12"
@@ -13747,11 +13747,11 @@
 			)
 		)
 	)
-	(footprint "Capacitor_Tantalum_SMD:CP_EIA-7343-20_Kemet-V"
+	(footprint "CRABBY:POSCAP_D3L_7343-28"
 		(layer "F.Cu")
 		(uuid "99444923-15bd-46c8-8599-036a622d614e")
 		(at 154 104)
-		(descr "Tantalum Capacitor SMD Kemet-V (7343-20 Metric), IPC-7352 nominal, (Body size from: http://www.kemet.com/Lists/ProductCatalog/Attachments/253/KEM_TC101_STD.pdf)")
+		(descr "Panasonic POSCAP D3L, 10TPE220ML, 7.3 x 4.3 x 2.8 mm. Panasonic ast-ind-176393 land pattern, 2.4 x 2.9 mm, gap 3.7 mm")
 		(tags "capacitor tantalum")
 		(property "Reference" "C25"
 			(at 0 -3.1 0)
@@ -13827,8 +13827,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -4.415 -2.26)
-			(end -4.415 2.26)
+			(start -4.65 -2.26)
+			(end -4.65 2.26)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -13837,7 +13837,7 @@
 			(uuid "f26849c2-4448-498b-b893-ae18e6995c7e")
 		)
 		(fp_line
-			(start -4.415 2.26)
+			(start -4.65 2.26)
 			(end 3.65 2.26)
 			(stroke
 				(width 0.12)
@@ -13848,7 +13848,7 @@
 		)
 		(fp_line
 			(start 3.65 -2.26)
-			(end -4.415 -2.26)
+			(end -4.65 -2.26)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -13857,8 +13857,8 @@
 			(uuid "16ce94df-5a44-40a5-ac8c-e663118782d8")
 		)
 		(fp_rect
-			(start -4.41 -2.4)
-			(end 4.41 2.4)
+			(start -4.6 -2.4)
+			(end 4.6 2.4)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -13928,24 +13928,22 @@
 				)
 			)
 		)
-		(pad "1" smd roundrect
-			(at -3.12 0)
-			(size 2.07 2.59)
+		(pad "1" smd rect
+			(at -3.05 0)
+			(size 2.4 2.9)
 			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.120773)
 			(net "/HOLD")
 			(uuid "1b0ca00d-d2fb-4e08-9a06-dbde540419f5")
 		)
-		(pad "2" smd roundrect
-			(at 3.12 0)
-			(size 2.07 2.59)
+		(pad "2" smd rect
+			(at 3.05 0)
+			(size 2.4 2.9)
 			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.120773)
 			(net "/GND")
 			(uuid "b535c292-4bc5-4b8a-b017-c2b8fd517da5")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Capacitor_Tantalum_SMD.3dshapes/CP_EIA-7343-20_Kemet-V.step"
+		(model "${KIPRJMOD}/CRABBY.3dshapes/POSCAP_D3L_envelope.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -18202,7 +18200,7 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "d480671f-b8b8-4fb0-9f90-ecc618fd4e2b")
-		(at 119.85 80.9 90)
+		(at 119.85 80.8 90)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor")
 		(property "Reference" "C8"
@@ -20558,7 +20556,7 @@
 	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "e5af099e-3efb-42f2-b0ab-0af32885e06a")
-		(at 128.7 93 -90)
+		(at 128.949999 93 -90)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor")
 		(property "Reference" "C19"
@@ -20877,11 +20875,11 @@
 			)
 		)
 	)
-	(footprint "Capacitor_Tantalum_SMD:CP_EIA-7343-20_Kemet-V"
+	(footprint "CRABBY:POSCAP_D3L_7343-28"
 		(layer "F.Cu")
 		(uuid "ee298183-f6ee-4adb-9430-f9cff118cd79")
 		(at 136.35 93 -90)
-		(descr "Tantalum Capacitor SMD Kemet-V (7343-20 Metric), IPC-7352 nominal, (Body size from: http://www.kemet.com/Lists/ProductCatalog/Attachments/253/KEM_TC101_STD.pdf)")
+		(descr "Panasonic POSCAP D3L, 10TPE220ML, 7.3 x 4.3 x 2.8 mm. Panasonic ast-ind-176393 land pattern, 2.4 x 2.9 mm, gap 3.7 mm")
 		(tags "capacitor tantalum")
 		(property "Reference" "C22"
 			(at 0 -3.1 270)
@@ -20957,7 +20955,7 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -4.415 2.26)
+			(start -4.65 2.26)
 			(end 3.65 2.26)
 			(stroke
 				(width 0.12)
@@ -20967,8 +20965,8 @@
 			(uuid "c883085c-0607-46e4-a007-b51ace878490")
 		)
 		(fp_line
-			(start -4.415 -2.26)
-			(end -4.415 2.26)
+			(start -4.65 -2.26)
+			(end -4.65 2.26)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -20978,7 +20976,7 @@
 		)
 		(fp_line
 			(start 3.65 -2.26)
-			(end -4.415 -2.26)
+			(end -4.65 -2.26)
 			(stroke
 				(width 0.12)
 				(type solid)
@@ -20987,8 +20985,8 @@
 			(uuid "e545fca7-eeca-4248-8c1d-6a38451283c4")
 		)
 		(fp_rect
-			(start -4.41 -2.4)
-			(end 4.41 2.4)
+			(start -4.6 -2.4)
+			(end 4.6 2.4)
 			(stroke
 				(width 0.05)
 				(type solid)
@@ -21058,24 +21056,22 @@
 				)
 			)
 		)
-		(pad "1" smd roundrect
-			(at -3.12 0 270)
-			(size 2.07 2.59)
+		(pad "1" smd rect
+			(at -3.05 0 270)
+			(size 2.4 2.9)
 			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.120773)
 			(net "/5V_SERVO")
 			(uuid "69113570-4878-4832-bc6c-77b9dbdcc20a")
 		)
-		(pad "2" smd roundrect
-			(at 3.12 0 270)
-			(size 2.07 2.59)
+		(pad "2" smd rect
+			(at 3.05 0 270)
+			(size 2.4 2.9)
 			(layers "F.Cu" "F.Mask" "F.Paste")
-			(roundrect_rratio 0.120773)
 			(net "/GND")
 			(uuid "f9d8a47b-3824-43e6-92e1-f9dde8445ee3")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Capacitor_Tantalum_SMD.3dshapes/CP_EIA-7343-20_Kemet-V.step"
+		(model "${KIPRJMOD}/CRABBY.3dshapes/POSCAP_D3L_envelope.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -21102,7 +21098,7 @@
 				)
 			)
 		)
-		(property "Value" "TPS22990DMLR"
+		(property "Value" "TPS22990DMLT"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -21135,7 +21131,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C962990"
+		(property "LCSC" "C2653782"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -38878,7 +38874,7 @@
 	)
 	(segment
 		(start 130.4 88.15)
-		(end 137.3 88.15)
+		(end 137.85 88.15)
 		(width 0.2)
 		(layer "F.Cu")
 		(net "/RF_C")
@@ -38893,7 +38889,7 @@
 		(uuid "b4688082-09f0-4487-8421-2c4feb9f4244")
 	)
 	(segment
-		(start 138.1 88.95)
+		(start 138.65 88.95)
 		(end 142.75 88.95)
 		(width 0.2)
 		(layer "F.Cu")
@@ -38901,8 +38897,8 @@
 		(uuid "d6fde717-3894-4ab6-b837-b2b4258b78d5")
 	)
 	(segment
-		(start 137.3 88.15)
-		(end 138.1 88.95)
+		(start 137.85 88.15)
+		(end 138.65 88.95)
 		(width 0.2)
 		(layer "F.Cu")
 		(net "/RF_C")

@@ -1,13 +1,17 @@
-# Crabby · Orderliste (Stand 2026-12-14)
+# Crabby · Orderliste (Stand 2026-12-16)
 
 Zusammengestellt aus `docs/system-bom.csv`, `docs/servos.md`, `docs/ASSEMBLY.md`, `docs/stock-packs.md`, den JLCPCB-Paketen und `track-c-hw-fw/ecad-1s/bench-bom.csv`. Preise und Lagerbestand sind Snapshots der Doku, vor dem Kauf prüfen. Mengen mit Reserve (+) sind Vorschläge, nicht aus der Doku.
 
+**Update 19.12.2026 · [FACE D](../track-c-hw-fw/ecad-face-d/README.md)** ersetzt beim Lötflex die unten aufgeführte Rev C. Für zwei Muster zwei OLEDs gemäß Zeichnung (24,74 × 16,90 mm, 30 Kontakte, 0,70 mm Raster, Flex 13,76 mm) einplanen. Winstar und ZIF entfallen. R14 bleibt bis zur Klärung von IREF offen. Nur [D-Daten](../manufacturing/JLCPCB-FACE-D-HOLD) zur Angebotsanfrage verwenden.
+
 ## 1. JLCPCB (PCBA, Standard PCBA)
+
+**[Fertigung gesperrt](../manufacturing/README.md)**. Nur DFM-Angebot einholen. Die getrennten OLED-Versorgungen der Rev C müssen am Erstmuster gemessen werden. Für A3-U7 (TPS22990DMLT, C2653782) waren am 16.12.2026 nur zwei Stück gelistet. Vor Bestellung Bedarf inklusive Bestückungsverlusten bestätigen lassen.
 
 | Paket | Inhalt | Menge | Hinweis |
 |---|---|---|---|
-| `manufacturing/JLCPCB-A3/` (Gerber.zip, BOM.csv, CPL.csv) | Hauptplatine Rev A3, 65 × 55 × 1.6 mm, 6 Lagen, nur Top | 2 bestückt (Mindestmenge PCB beachten) | 39 SMT-Codes, 105 Platzierungen je Board, alle laut Snapshot 2026-12-13 im Lager. ESP32-S3 und IMU: Standard PCBA mit X-ray. Lagerbestand beim Bestellen neu prüfen |
-| `manufacturing/JLCPCB-FACE/` (+ SHA256SUMS) | Faceboard Rev A, 36 × 24 × 1.6 mm, 4 Lagen | 2 bestückt (+ Reserve) | VL53L8CX vorne, Rest hinten. OLED (U4) wird manuell als FPC angelötet, nicht von JLC |
+| `manufacturing/JLCPCB-A3/` (Gerber.zip, BOM.csv, CPL.csv) | Hauptplatine Rev A3, 65 × 55 × 1.6 mm, 6 Lagen, nur Top | 2 bestückt (Mindestmenge PCB beachten) | 39 SMT-Codes, 105 Platzierungen je Board, alle laut Snapshot 2026-12-16 im Lager. ESP32-S3 und IMU: Standard PCBA mit X-ray. Lagerbestand beim Bestellen neu prüfen |
+| `manufacturing/JLCPCB-FACE/` (+ SHA256SUMS) | Faceboard Rev C, 36 × 24 × 1.6 mm, 4 Lagen | 2 bestückt (+ Reserve) | JLC bestückt vorne J2 (C19273955), U1, C4–C7 und FB1, hinten 36 Positionen. OLED separat einstecken |
 
 Von Hand nach der Bestückung auf der Hauptplatine (BOM-Status HOLD): J1/J2 Servo-Pfostenleisten, J3 USB-C Schirm-Stakes, J4 XT30 (für A3-Bench stattdessen Kabelpaar), J6 Schalter + NTC.
 
@@ -41,8 +45,8 @@ Hinweis: `docs/system-bom.csv` führt noch 22 × D1708MG als Plan. `docs/servos.
 
 | Teil | Menge | Hinweis |
 |---|---:|---|
-| Winstar WEO012864DWPP3N00006 (SSD1306 OLED, 26.7 × 19.26 mm, FPC 30p 0.7 mm) | 2 (+1) | Wird aufs Faceboard gelötet (U4, manuell/Heißbalken). Hersteller-Quelle noch nicht in der Doku, Händler wählen |
-| JST-SH 6p Kabel (Face J1 → Main J7), 1.0 mm Raster | 2 | Pinbelegung J7: GND / 3V3 / SCL / SDA / INT / LPN. Beidseitig gleiche Orientierung prüfen |
+| [Winstar WEO012864DWPP3N00F00](https://www.digikey.com/en/products/detail/winstar-display/WEO012864DWPP3N00F00/20533249) | 2 (+1) | Nur 30-polig, 0,50 mm Raster und 40 mm Flex. [Passprobe an J2](../track-c-hw-fw/ecad-face/JLCPCB.md) vor Freigabe. Kein Löten |
+| JST-SH 6p Kabel, beidseitig vorkonfektioniert (Face J1 → Main J7), 1.0 mm Raster | 2 | Pinbelegung J7: GND / 3V3 / SCL / SDA / INT / LPN. 1:1 nach Pinnummer durchmessen |
 
 Nicht mehr bestellen: Pololu #3419 VL53L8CX-Breakout, das Faceboard ersetzt ihn (`docs/ASSEMBLY.md`). Auch den 4p-SH-Kabelsatz fürs OLED nicht, der Flex steckt direkt am Faceboard.
 
@@ -67,6 +71,6 @@ Alle gedruckten Teile (Chassis, Canopy, Belly, Beine, Füße, Feeler, Mitten, Be
 ## Reihenfolge
 
 1. Zuerst die drei Servo-Muster (je 1 × D1708MG, BMS-101DMG, ES9251) und den Akku bestellen. Nach den Messungen (Ohrmaße, Wellenversatz, Kabel, Strom) entscheiden, ob die Serienmengen stimmen.
-2. Parallel JLCPCB-Auftrag für A3 und FACE. Beide Pakete sind fertig. Vorher Live-Stock im JLC-BOM-Tool prüfen.
+2. DFM-Angebote für A3 und FACE einholen, Musterpaar aus Display und Buchse prüfen und Bestand bestätigen. [Freigabepunkte](../manufacturing/README.md) vor Serienauftrag abarbeiten.
 3. Digi-Key (NTC, Schalter, Pfostenleisten), OLED und Kleinteile in einem Rutsch.
 4. Serienmengen Servos nach den Mustertests.

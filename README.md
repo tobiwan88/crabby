@@ -65,6 +65,10 @@ The viewer calls the same [C kinematics](track-c-hw-fw/motion/motion.c) used by 
 
 ## A3 board files
 
+**[FACE D solder-tail prototype](track-c-hw-fw/ecad-face-d/README.md)** uses the 30-way 0.70 mm OLED. Use its [separate DFM files](manufacturing/JLCPCB-FACE-D-HOLD) and D fit model. The earlier ZIF package below is for C only.
+
+**[Production HOLD for A3 and FACE](manufacturing/README.md)**. FACE C uses a factory-fitted [OLED ZIF socket](track-c-hw-fw/ecad-face/JLCPCB.md). Confirm flex tolerances, both supplies and assembly exceptions before release.
+
 For a **JLCPCB Standard PCBA quote**, upload the Gerber ZIP first. Add the two CSV files at the assembly step.
 
 | File | Contents |

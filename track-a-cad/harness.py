@@ -41,6 +41,11 @@ def grid(parts):
         b = np.array(poly.GetBounds()).reshape(3, 2)
         start = np.floor(b[:, 0]).astype(int)
         size = np.ceil(b[:, 1]).astype(int) - start + 1
+        if name == "OLEDFlex":
+            # The ribbon is thinner than a voxel. Reserve the entire loop so
+            # no servo lead can be threaded through the removable display.
+            mask[tuple(slice(i, i + n) for i, n in zip(start - low, size))] = True
+            continue
         stencil = vtk.vtkPolyDataToImageStencil()
         stencil.SetInputData(poly)
         stencil.SetOutputOrigin(*(start + 0.013))
@@ -135,11 +140,13 @@ def endpoints(cfg):
         h.power_r,
     )
     f = SimpleNamespace(**cfg["face"])
+    # Both sockets are side-entry. Terminate at the centre of each mouth.
+    _, depth, height = cfg["envelopes"]["J7"]
     yield (
         "FaceJ1",
-        "J5",
+        "J7",
         [f.j1_x, f.face_y + f.board[1] + f.j1[1] / 2, f.j1_z - f.j1[2] / 2 - 0.3],
-        [-8.5, -26.2, top + cfg["envelopes"]["J5"][2]],
+        [d.j7_x - d.x / 2, d.j7_y - d.y / 2 + d.dy - depth / 2, top + height / 2],
         h.wire_radius,
     )
     yield (

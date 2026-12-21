@@ -14,6 +14,22 @@ holes = set()
 actual = set()
 for fp in board.GetFootprints():
     ref = fp.GetReference()
+    if ref in ("C22", "C25"):
+        # Panasonic POSCAP D3L: pad length 2.4, width 2.9, inner gap 3.7.
+        assert fp.GetFPIDAsString() == "CRABBY:POSCAP_D3L_7343-28", ref
+        assert fp.GetFieldText("LCSC") == "C147767", ref
+        assert len(list(fp.Pads())) == 2, ref
+        pos = cfg["caps"][0 if ref == "C22" else 1]
+        assert pos[2:] == ([4.3, 7.3, 2.8] if ref == "C22" else [7.3, 4.3, 2.8])
+        for land in fp.Pads():
+            assert land.GetShape() == pcbnew.PAD_SHAPE_RECT
+            assert pcbnew.ToMM(land.GetSize()) == (2.4, 2.9)
+            assert all(land.IsOnLayer(layer) for layer in (pcbnew.F_Cu, pcbnew.F_Paste, pcbnew.F_Mask))
+            # Positive terminal faces up on C22 and left on C25, top view.
+            offset = 3.05 if land.GetNumber() == "1" else -3.05
+            dx, dy = (0, offset) if ref == "C22" else (-offset, 0)
+            px, py = pcbnew.ToMM(land.GetPosition())
+            assert abs(px - 100 - pos[0] - dx) < .001 and abs(110 - py - pos[1] - dy) < .001, ref
     for pad in fp.Pads():
         pin = pad.GetNumber()
         net = pad.GetNetname()

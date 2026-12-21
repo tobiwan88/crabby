@@ -1,6 +1,19 @@
 #include "face.h"
 #include <string.h>
 
+bool face_init(void *ctx, face_write_fn write_bus) {
+    // WEO012864DWPP3N00F00, built-in DC/DC circuit and section 6.2.
+    static const uint8_t commands[] = {
+        0x00, 0xae, 0xd5, 0x80, 0xa8, 0x3f, 0xd3, 0x00, 0x40,
+        0x8d, 0x14,  // Charge pump from J2.6
+        0xad, 0x30,  // Internal IREF, J2.26 open
+        0xa1, 0xc8, 0xda, 0x12, 0x81, 0x2f, 0xd9, 0x22, 0xdb, 0x30,
+        0xa4, 0xa6, 0xaf
+    };
+    _Static_assert(sizeof commands <= 32, "shared bus transfer budget");
+    return write_bus && write_bus(ctx, 0x3c, commands, sizeof commands);
+}
+
 static void light(uint8_t *frame, int x, int y) {
     if ((unsigned)x < 128 && (unsigned)y < 64)
         frame[x + 128 * (y / 8)] |= (uint8_t)(1u << (y % 8));

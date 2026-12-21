@@ -1,0 +1,206 @@
+(footprint "POSCAP_D3L_7343-28"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Panasonic POSCAP D3L, 10TPE220ML, 7.3 x 4.3 x 2.8 mm. Panasonic ast-ind-176393 land pattern, 2.4 x 2.9 mm, gap 3.7 mm")
+	(tags "capacitor tantalum")
+	(property "Reference" "REF**"
+		(at 0 -3.1 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "83e30b1f-2a85-4bb0-b10a-1afba00c2f87")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "POSCAP_D3L_7343-28"
+		(at 0 3.1 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "acab94d5-abde-4d81-a951-3debedb821d4")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "c7f04582-5b1f-4a10-a50b-4650a58428fd")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "10da980f-9610-4d83-ae7b-23ce182d639f")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "KiLib_Generator" "SMD_2terminal_chip_molded"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "d02afb08-8039-4374-b2da-f7edc762c22f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "LCSC" "C147767"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "8af9d461-ab46-456f-b517-11f9954bf612")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -4.65 -2.26)
+		(end -4.65 2.26)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "f26849c2-4448-498b-b893-ae18e6995c7e")
+	)
+	(fp_line
+		(start -4.65 2.26)
+		(end 3.65 2.26)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "fd14c034-5f21-4941-b7cf-8c1b1d297fe8")
+	)
+	(fp_line
+		(start 3.65 -2.26)
+		(end -4.65 -2.26)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "16ce94df-5a44-40a5-ac8c-e663118782d8")
+	)
+	(fp_rect
+		(start -4.6 -2.4)
+		(end 4.6 2.4)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "4a33b7ff-2b00-496b-81cb-ae6f676f5856")
+	)
+	(fp_line
+		(start -3.65 -1.15)
+		(end -3.65 2.15)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "23a7bbc3-b010-4f96-8ae6-2a94b50da329")
+	)
+	(fp_line
+		(start -3.65 2.15)
+		(end 3.65 2.15)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "5df67057-3b59-4d94-8d4a-cd665a21abf6")
+	)
+	(fp_line
+		(start -2.65 -2.15)
+		(end -3.65 -1.15)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "6306917f-d029-42dc-a97f-5e6f56486bff")
+	)
+	(fp_line
+		(start 3.65 -2.15)
+		(end -2.65 -2.15)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "50707dc3-6478-4e28-9795-20b8ffafbd15")
+	)
+	(fp_line
+		(start 3.65 2.15)
+		(end 3.65 -2.15)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "b5633245-bba5-4de1-a42c-8b7da9939e70")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "4b48cf07-87bc-4880-aec9-3c687211fabd")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at -3.05 0)
+		(size 2.4 2.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "1b0ca00d-d2fb-4e08-9a06-dbde540419f5")
+	)
+	(pad "2" smd rect
+		(at 3.05 0)
+		(size 2.4 2.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "b535c292-4bc5-4b8a-b017-c2b8fd517da5")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/CRABBY.3dshapes/POSCAP_D3L_envelope.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

@@ -29,11 +29,11 @@ Qty,Ref,Value,Footprint,LCSC,Process,Catalog
 9,C1 C4 C5 C6 C7 C8 C15 C18 C30,100n,Capacitor_SMD:C_0603_1608Metric,C14663,Top SMT,https://jlcpcb.com/partdetail/C14663
 6,C2 C26 C10 C11 C17 C28,10u,Capacitor_SMD:C_0805_2012Metric,C15850,Top SMT,https://jlcpcb.com/partdetail/C15850
 2,C3 C9,1u,Capacitor_SMD:C_0603_1608Metric,C15849,Top SMT,https://jlcpcb.com/partdetail/C15849
-2,C25 C22,220u 10V,Capacitor_Tantalum_SMD:CP_EIA-7343-20_Kemet-V,C147767,Top SMT,https://jlcpcb.com/partdetail/C147767
+2,C25 C22,220u 10V,CRABBY:POSCAP_D3L_7343-28,C147767,Top SMT,https://jlcpcb.com/partdetail/C147767
 6,C27 C13 C14 C19 C23 C24,22u,Capacitor_SMD:C_0805_2012Metric,C48986262,Top SMT,https://jlcpcb.com/partdetail/C48986262
 1,U4,BQ24074RGTR,Package_DFN_QFN:QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm,C54313,Top SMT,https://jlcpcb.com/partdetail/C54313
 1,U5,TPS61288RQQR,CRABBY:RQQ0011A,C5219223,Top SMT,https://jlcpcb.com/partdetail/C5219223
-1,U7,TPS22990DMLR,CRABBY:DML0010A,C962990,Top SMT,https://jlcpcb.com/partdetail/C962990
+1,U7,TPS22990DMLT,CRABBY:DML0010A,C2653782,Top SMT,https://jlcpcb.com/partdetail/C2653782
 1,U8,TLV803EA30DBZR,Package_TO_SOT_SMD:SOT-23,C5218924,Top SMT,https://jlcpcb.com/partdetail/C5218924
 3,R35 R36 R37,2k,Resistor_SMD:R_0603_1608Metric,C22975,Top SMT,https://jlcpcb.com/partdetail/C22975
 2,R38 R53,68k,Resistor_SMD:R_0603_1608Metric,C23231,Top SMT,https://jlcpcb.com/partdetail/C23231

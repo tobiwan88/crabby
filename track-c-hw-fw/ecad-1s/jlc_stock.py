@@ -45,7 +45,16 @@ def refresh():
             continue
         code = row['LCSC']
         mpn = catalog[code]
-        result = listing(code, mpn)
+        # A transient catalog response can omit the structured offer. Require
+        # a complete, internally consistent page even on the last attempt.
+        for attempt in range(3):
+            try:
+                result = listing(code, mpn)
+                break
+            except (ValueError, subprocess.CalledProcessError):
+                if attempt == 2:
+                    raise
+                time.sleep(2 ** attempt)
         data.append([date.today().isoformat(), code, mpn, row['Ref'], 2*int(row['Qty']), *result])
         print(code, mpn, *result[:2], result[3], flush=True)
         time.sleep(.5)

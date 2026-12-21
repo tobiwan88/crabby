@@ -1,7 +1,7 @@
 """Place SolidCraft parts and vendor envelopes. Millimetres, floor Z=0, nose -Y."""
 
 from pathlib import Path
-import math, json, csv
+import math, json, csv, sys
 from types import SimpleNamespace
 import cadquery as cq
 from functools import cache
@@ -287,13 +287,22 @@ canopy_mold_early = (
     .translate((0, 0, base))
 )
 fz = base + b.eye_z
-# Winstar WEO012864D glass envelope, with centered display assumed.
+# The optional D fit study writes separate outputs and leaves the C build intact.
+face_d = "--face-d" in sys.argv
+panel_lift = 1.15 if face_d else 0
+if face_d:
+    # Thickness is provisional. The supplier drawing specifies only the front view.
+    b.panel = [24.74, b.panel[1], 16.9]
+    b.active_dz = panel_lift + 16.9 / 2 - 1.5 - 10.86 / 2
+    b.screen = [21.74, b.screen[1], 10.86]
+    b.window_z = 12.0
+active_z = fz + b.active_dz
 px, py, pz = b.panel
 clear = b.panel_clearance
 back = -b.cap_y / 2
-place("Panel", box(*b.panel), (0, back - clear - py / 2, fz), palette.ink)
+place("Panel", box(*b.panel), (0, back - clear - py / 2, fz + panel_lift), palette.ink)
 bezel = box(*b.bezel, b.bezel[2] / 4, "Y")
-p_top = pz / 2 + clear
+p_top = pz / 2 + clear + panel_lift
 p_bot = -b.bezel[2] / 2 - clear
 pocket = box(px + 2 * clear, py + 3 * clear, p_top - p_bot)
 bezel = bezel.cut(
@@ -301,7 +310,7 @@ bezel = bezel.cut(
 )
 # The dark mask and lit pixels are visual proxies for the front surface.
 aperture = box(b.window_x, 2 * (b.bezel[1] + b.glass[1]), b.window_z, b.wall, "Y")
-bezel = bezel.cut(aperture)
+bezel = bezel.cut(aperture.translate((0, 0, b.active_dz)))
 bezel_pilots = [
     cylinder(pr.shin_pilot / 2, pr.bezel_pilot_depth * 2, (0, 1, 0)).translate(
         (sx_ * pr.bezel_screw_x, b.bezel[1] / 2, 0)
@@ -318,17 +327,17 @@ for sx_ in (-1, 1):
 place(
     "Glass",
     box(*b.glass, 8, "Y").cut(aperture),
-    (0, back - b.bezel[1] - b.glass[1] / 2, fz),
+    (0, back - b.bezel[1] - b.glass[1] / 2, active_z),
     palette.ink,
 )
 fy = back - b.bezel[1] - b.glass[1] - b.screen[1] / 2
-place("OLED", box(*b.screen, 2, "Y"), (0, fy, fz), palette.ink)
+place("OLED", box(*b.screen, 2, "Y"), (0, fy, active_z), palette.ink)
 for sign in (-1, 1):
     eye = box(2 * b.eye_r, 0.25, 2.52 * b.eye_r, b.eye_r - 0.05, "Y")
     for xx, zz, rr in [(-0.76, 1.29, 0.89), (0.94, -0.65, 0.45)]:
         eye = eye.cut(cylinder(rr, 1, (0, 1, 0)).translate((xx, 0, zz)))
     place(
-        "Eye" + str(sign), eye, (sign * b.eye_pitch / 2, fy - 0.375, fz + 0.5), bright
+        "Eye" + str(sign), eye, (sign * b.eye_pitch / 2, fy - 0.375, active_z + 0.5), bright
     )
     # The pad is cut back to the curved shell corner, then two friction pegs go through the wall.
     depth = b.blush[1] + 2.0
@@ -385,10 +394,10 @@ for j in range(-5, 6):
     place(
         "Smile" + str(j),
         box(0.37, 0.25, 0.7),
-        (j * 0.37, fy - 0.375, fz - 2 + j * j * 0.047),
+        (j * 0.37, fy - 0.375, active_z - 2 + j * j * 0.047),
         bright,
     )
-# Faceboard: one 36 x 24 x 1 PCB carries the OLED passives, the VL53L8CX and the 6-pin J1.
+# Faceboard: one 36 x 24 x 1.6 PCB carries the OLED passives, the VL53L8CX and the 6-pin J1.
 # It stands upright behind the flat front wall on four M1.6 posts, sensor looking out of the ToF window.
 fb = SimpleNamespace(**cfg["face"])
 fbx, fby, fbz = fb.board
@@ -419,6 +428,35 @@ place(
     (fb.j1_x, fb.face_y + fby + fb.j1[1] / 2, fb.j1_z),
     "b89b78",
 )
+if face_d:
+    # Front-view solder fingers face the PCB after a single transverse U fold.
+    # Bound the entire tapered tail by its widest section.
+    from face_d import folded_tail
+    flex = folded_tail(back - clear - py / 2, fz + panel_lift - pz / 2,
+                       fb.face_y, fb.bottom_z, b.flex_thickness)
+    canopy_cut.append(box(23.2, 5, 5).translate((0, back, base + 1.5)))
+else:
+    # Closed slide and the external run of the flex. The straight legs and
+    # semicircle conserve tail length. Verify insertion and bend limits on a sample.
+    mouth_z = fb.bottom_z + fb.j2_mouth
+    place("FaceJ2", box(*fb.j2),
+          (0, fb.face_y - fb.j2[1] / 2, mouth_z + fb.j2[2] / 2), "ece4ca")
+    start_y = back - clear - py / 2
+    end_y = fb.face_y - fb.j2_contact_height
+    start_z = fz - pz / 2
+    radius = (end_y - start_y) / 2
+    tangent_z = (start_z + mouth_z + fb.j2_insertion + math.pi * radius - b.flex_length) / 2
+    assert start_z - tangent_z >= b.flex_straight and tangent_z < base
+    mid_y = (end_y + start_y) / 2
+    t = b.flex_thickness / 2
+    flex = (cq.Workplane("YZ").moveTo(start_y - t, start_z)
+            .lineTo(start_y - t, tangent_z)
+            .threePointArc((mid_y, tangent_z - radius - t), (end_y + t, tangent_z))
+            .lineTo(end_y + t, mouth_z).lineTo(end_y - t, mouth_z)
+            .lineTo(end_y - t, tangent_z)
+            .threePointArc((mid_y, tangent_z - radius + t), (start_y + t, tangent_z))
+            .lineTo(start_y + t, start_z).close().extrude(b.flex_width / 2, both=True).val())
+place("OLEDFlex", flex, (0, 0, 0), "bf772c")
 # The hole pattern is deliberately not mirror-symmetric (poka-yoke): the board only fits one way round.
 for px_, pz_ in fb.posts:
     if True:
@@ -950,6 +988,28 @@ printed = {
         ("Arm", "Claw", "Shoulder", "Rail", "Pedestal", "Hanger", "Riser")
     )
 }
+if face_d:
+    out = out / "face-d"
+    out.mkdir(exist_ok=True)
+    bounds_d = {key: obj.BoundingBox() for key, obj in parts.items()}
+    for name in ("Panel", "OLEDFlex", "Bezel", "Canopy"):
+        shape = parts[name]
+        assert shape.isValid(), name
+        for other, obj in parts.items():
+            if name == other:
+                continue
+            if any(getattr(bounds_d[name], i+"max") <= getattr(bounds_d[other], i+"min")
+                   or getattr(bounds_d[other], i+"max") <= getattr(bounds_d[name], i+"min")
+                   for i in "xyz"):
+                continue
+            volume = shape.intersect(obj).Volume()
+            assert volume < .001, (name, other, volume)
+    for name in ("Bezel", "Canopy"):
+        cq.exporters.export(parts[name], str(out / (name + ".step")))
+    model.export(str(out / "Crabby-FACE-D.step"))
+    print("FACE D nominal solid fit passed")
+    sys.exit(0)
+
 (out / "polymer_cm3.json").write_text(json.dumps(printed, indent=2) + "\n")
 from plate_parts import export_parts
 from proof import proof_fixture

@@ -147,4 +147,5 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
                 shutil.copy(path,(upload if folder==files else dest)/path.name)
     (dest/'SHA256SUMS').write_text(''.join(
         f'{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n' for f in sorted(files.iterdir())))
+    shutil.copy(dest/'SHA256SUMS', upload/'SHA256SUMS')
 print(upload)

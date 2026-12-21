@@ -21,7 +21,7 @@ View from above with the face nearest you. **L is the robot’s left (+X, viewer
 | 7–9 rear | 4, 5, 18 | P4, P5, D2 GPIO6 | 10, 11, 21 | P10, P11, D5 GPIO14 |
 | 10–11 arm yaw, pitch | 12, 13 | P12, P13 | 14, 15 | P14, P15 |
 
-I²C0 SDA/SCL use GPIO8/9 (`4.7 kΩ` `R29/R30`). Proposed 7-bit addresses are PCA 0x40, IMU 0x6A and OLED 0x3C (`J5`, 4p JST-SH: `GND, 3V3, SCL, SDA`). A separate ToF bus on `J7` (6p JST-SH: `GND, 3V3, TOF_SCL, TOF_SDA, TOF_INT, TOF_LPN`) maps to `GPIO18, GPIO17, GPIO15, GPIO16` with `4.7 kΩ` pull-ups (`R51/R52`) for the VL53L8CX breakout (0x29 default 7-bit). Check both mating cables end to end. IMU INT1 uses GPIO10, battery ADC GPIO1, PCA active-low OE GPIO11 with external pull-up, boot GPIO0 and native USB D−/D+ GPIO19/20. Keep GPIO35–37 unused on N16R8.
+I²C0 on GPIO8/9 serves PCA (0x40), IMU (0x6A) and the auxiliary 4-pin J5. FACE C uses one pre-crimped 6-pin cable from J7 to FACE J1. Pins 1–6 carry GND, 3V3, SCL, SDA, INT and LPn. GPIO18/17/15/16 provide those four signals. R51/R52 pull SDA/SCL up to 3V3. Both the VL53L8CX (0x29) and OLED (0x3C) share this second bus. Call [face_init](motion/face.h) through the bus owner once the [Rev C supplies and reset](ecad-face/JLCPCB.md) have settled. The portable callback has host coverage only. IMU INT1 uses GPIO10, battery ADC GPIO1, PCA active-low OE GPIO11 with external pull-up, boot GPIO0 and native USB D−/D+ GPIO19/20. Keep GPIO35–37 unused on N16R8.
 
 ## Motion pipeline
 
