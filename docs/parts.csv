@@ -61,3 +61,5 @@ A3 1S power-path charger,C54313,BQ24074RGTR,QFN-16-EP(3x3),InStock,Extended,Econ
 A3 8A fast 1206 fuse,C183158,S1206-FA-8.0A,1206,InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C183158,https://www.lcsc.com/product-detail/C183158.html
 A3 6 contact JST SH ToF port,C160405,SM06B-SRSS-TB(LF)(SN),"SMD,P=1mm,Surface Mount,Right Angle",InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C160405,https://www.lcsc.com/product-detail/C160405.html
 ToF sensor ref (Pololu #3419 breakout),C7386355,VL53L8CXV0GC/1,LGA-16,InStock,Extended,Standard Only,,https://jlcpcb.com/partdetail/C7386355,https://www.lcsc.com/product-detail/C7386355.html
+3V3 divider upper 47k 1%,C25819,0603WAF4702T5E,0603,InStock,Basic,Economic and Standard,,https://jlcpcb.com/partdetail/C25819,https://www.lcsc.com/product-detail/C25819.html
+3V3 divider lower 15k 1%,C22809,0603WAF1502T5E,0603,InStock,Basic,Economic and Standard,,https://jlcpcb.com/partdetail/C22809,https://www.lcsc.com/product-detail/C22809.html

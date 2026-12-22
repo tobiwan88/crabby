@@ -47,7 +47,9 @@ def check(rev, folder, name, count, layers):
         board = name + '.kicad_pcb'
         fab = Path(tmp) / 'fab'
         fab.mkdir()
-        run('pcb', 'export', 'gerbers', '--use-drill-file-origin', '--check-zones',
+        stamp = package / 'GIT_SHA'  # commit printed on the rear legend
+        define = ['-D', 'GIT_SHA=' + stamp.read_text().strip()] if stamp.exists() else []
+        run('pcb', 'export', 'gerbers', '--use-drill-file-origin', '--check-zones', *define,
             '-l', layers, '-o', str(fab) + '/', board)
         run('pcb', 'export', 'drill', '--drill-origin', 'plot', '--excellon-separate-th',
             '-o', str(fab) + '/', board)
@@ -69,7 +71,7 @@ def check_supply():
     """Compare two of each assembly against the lower shared stock snapshot."""
     demand, stock = {}, {}
     for rev, folder, column in (
-            ('A3', 'ecad-1s', 'JLC_overseas_stock_snapshot'),
+            ('A4', 'ecad-1s', 'JLC_overseas_stock_snapshot'),
             ('FACE', 'ecad-face', 'JLC_stock_snapshot')):
         with (ROOT / 'track-c-hw-fw' / folder / 'availability.csv').open() as f:
             inventory = {row['LCSC']: int(row[column]) for row in csv.DictReader(f)}
@@ -88,7 +90,7 @@ def check_supply():
 def main():
     check_supply()
     common = 'B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts,F.Paste'
-    a = check('A3', 'ecad-1s', 'crabby', 105, 'F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,' + common)
+    a = check('A4', 'ecad-1s', 'crabby', 108, 'F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,' + common)
     b = check('FACE', 'ecad-face', 'crabby-face', 43, 'F.Cu,In1.Cu,In2.Cu,' + common + ',B.Paste')
     for pin, pair in enumerate([('GND', 'GND'), ('3V3_LOGIC', '3V3'), ('TOF_SCL', 'SCL'),
                                 ('TOF_SDA', 'SDA'), ('TOF_INT', 'TOF_INT'), ('TOF_LPN', 'TOF_LPN')], 1):

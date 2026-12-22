@@ -169,7 +169,7 @@ with (ecad / "placement.csv").open() as report:
             "J7": (d.j7_x, d.j7_y),
             "J1": (d.x - d.header, d.y / 2),
             "J2": (d.header, d.y / 2),
-            **{n: tuple(v[:2]) for n, v in zip(("C22", "C25"), d.caps)},
+            **{n: tuple(v[:2]) for n, v in zip(("C22", "C25", "C31"), d.caps)},
         }
         if ref in locked:
             assert (float(x), float(y)) == locked[ref], ref
@@ -182,7 +182,7 @@ with (ecad / "placement.csv").open() as report:
                 d.pin_h,
                 black,
             )
-        if ref in ("C22", "C25", "U1", "U3", "J1", "J2", "J3", "J4", "J6"):
+        if ref in ("C22", "C25", "C31", "U1", "U3", "J1", "J2", "J3", "J4", "J6"):
             continue
         key = (
             "C0805"

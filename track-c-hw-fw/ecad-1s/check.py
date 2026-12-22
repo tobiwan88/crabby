@@ -1,4 +1,4 @@
-"""Cross-check A3 pin and purchasing tables against KiCad. Does not replace ERC or DRC."""
+"""Cross-check A4 pin and purchasing tables against KiCad. Does not replace ERC or DRC."""
 import csv
 import shutil
 import subprocess
@@ -64,21 +64,24 @@ named = {row["Net"]: set(row["Endpoints"].split()) for row in rows("netlist.csv"
 assert named == {n: {ref + "." + pin for (ref, pin), name in nets.items() if name == n}
                  for n in set(nets.values()) - {"NC"}}
 
-# Independently stated A3 power and sensor contract.
+# Independently stated A4 power and sensor contract.
 for ref, expected in {
-    "U4": "NTC VBAT VBAT SW CHG_OUT GND NC GND NC CHG_OUT CHG_OUT ILIM VBUS TMR NC ISET GND",
+    "U4": "NTC VBAT VBAT SW GND CHG_OUT USB_PG_N GND CHG_N CHG_OUT CHG_OUT ILIM VBUS TMR NC ISET GND",
     "U5": "FB COMP GND LX 5V_SERVO BOOST_EN VBAT_SW BST LX GND VCC",
     "U6": "FB_3V3 HOLD HOLD GND SW_3V3 BST_3V3",
     "U7": "SLEW NC VBAT VBAT RUN GND BOOST_EN VBAT_SW VBAT_SW VBAT_SW VBAT",
     "U8": "GND RUN VBAT",
-    "U9": "CHG_OUT GND VBUS NC ILIM_USB HOLD",
+    "U9": "CHG_OUT GND USB_EN NC ILIM_USB HOLD",
     "D4": "USB_P GND USB_N USB_N VBUS USB_P",
     "J4": "GND VBAT_IN",
     "F1": "VBAT_IN VBAT",
     "J6": "SW SW_FEED NTC GND",
-    "J7": "GND 3V3_LOGIC TOF_SCL TOF_SDA TOF_INT TOF_LPN NC",
+    "J5": "GND 3V3_LOGIC SCL SDA GND",
+    "J7": "GND 3V3_LOGIC TOF_SCL TOF_SDA TOF_INT TOF_LPN GND",
     "D1": "5V_SERVO GND",
     "D2": "HOLD 5V_SERVO",
+    "D5": "VBAT GND",
+    "C31": "VBAT GND",
     "L2": "VBAT_SW LX",
     "L3": "SW_3V3 3V3_LOGIC",
     "R35": "VBAT SW_FEED",
@@ -90,14 +93,15 @@ for ref, expected in {
     "R53": "3V3_LOGIC FB_3V3",
     "R54": "FB_3V3 GND",
     "R55": "ILIM_USB GND",
-    "R56": "VBUS GND",
+    "R56": "USB_EN GND",
+    "R57": "VBUS USB_EN",
     "C15": "BST LX",
     "C16": "VCC GND",
     "C30": "BST_3V3 SW_3V3",
 }.items():
     pins = [str(i+1) for i in range(len(expected.split()))]
-    if ref == "J7":
-        pins = ["1", "2", "3", "4", "5", "6", "MP"]
+    if ref in ("J5", "J7"):
+        pins[-1] = "MP"
     assert [nets[ref, p] for p in pins] == expected.split(), ref
 assert named["NTC"] == {"U4.1", "J6.3", "TP8.1"}
 assert named["ILIM"] == {"U4.12", "R37.1"}
@@ -107,8 +111,12 @@ assert named["FB_3V3"] == {"U6.1", "R53.2", "R54.1"}
 assert named["BST_3V3"] == {"U6.6", "C30.1"}
 assert named["SW_3V3"] == {"U6.5", "C30.2", "L3.1"}
 assert named["ILIM_USB"] == {"U9.5", "R55.1"}
-assert named["CHG_OUT"] == {"U4.5", "U4.10", "U4.11", "C28.1", "U9.1"}
+assert named["CHG_OUT"] == {"U4.6", "U4.10", "U4.11", "C28.1", "U9.1"}
 assert named["HOLD"] == {"C25.1", "C26.1", "D2.1", "TP15.1", "U6.2", "U6.3", "U9.6"}
+# EN tolerates 7 V. Half of VBUS stays below it through a hot-plug overshoot.
+assert named["USB_EN"] == {"U9.3", "R56.1", "R57.2"}
+# Open-drain charger status. Firmware must enable the internal pull-ups.
+assert named["USB_PG_N"] == {"U4.7", "U1.7"} and named["CHG_N"] == {"U4.9", "U1.23"}
 assert all(nets["R"+str(i),"2"]=="GND" for i in (33,34,36,37,38,54,55,56))
 assert named["LX"] == {"U5.4","U5.9","C15.2","L2.2"}
 
@@ -131,12 +139,12 @@ assert nets["R41", "1"] == "5V_SERVO" and nets["R42", "2"] == "GND"
 assert [nets["U1", str(p)] for p in (8, 9, 10, 11)] == ["TOF_INT", "TOF_LPN", "TOF_SDA", "TOF_SCL"]
 for ref, value in {"R33":"22k", "R35":"2k", "R36":"2k", "R37":"2k", "R38":"68k",
                    "R41":"73k2", "R42":"10k", "R43":"100k", "R51":"4k7", "R52":"4k7",
-                   "R53":"68k", "R54":"22k", "R55":"33k", "R56":"100k",
+                   "R53":"47k", "R54":"15k", "R55":"33k", "R56":"100k", "R57":"100k",
                    "C10":"10u", "C12":"10n", "C20":"3n3",
-                   "C21":"47p", "C16":"4u7", "C22":"220u 10V", "C25":"220u 10V",
+                   "C21":"47p", "C16":"4u7", "C22":"220u 10V", "C25":"220u 10V", "C31":"220u 10V",
                    "C26":"10u", "C27":"22u", "C28":"10u", "C30":"100n", "L2":"1uH 13A",
                    "L3":"4u7 2.5A", "F1":"S1206-FA-8.0A", "D1":"SMAJ6.0A",
-                   "D2":"SS54", "D4":"USBLC6-2SC6", "U6":"AP63200WU-7", "U9":"TPS2553DBVR",
+                   "D2":"SS54", "D5":"SS54", "D4":"USBLC6-2SC6", "U6":"AP63200WU-7", "U9":"TPS2553DBVR",
                    "R31":"10k", "R25":"22", "R26":"22"}.items():
     assert parts[ref].findtext("value") == value, ref
 
