@@ -1,6 +1,6 @@
 # FACE C · JLCPCB quotation and first article
 
-**Production HOLD.** Quote [this set](../../manufacturing/JLCPCB-FACE) together with the [A3 review](../../manufacturing/README.md). Archive the factory responses, placement view and measurements against the checksums before releasing a lot.
+**Production HOLD.** Quote this set (`manufacturing/JLCPCB-FACE`) together with the [A4 review](../../manufacturing/README.md). Archive the factory responses, placement view and measurements against the checksums before releasing a lot.
 
 ## Display interface
 
@@ -35,7 +35,7 @@ Run [face_fit.py](../../track-b-sim/face_fit.py) with Python 3. Dimensions in mm
 
 1. Keep power off. Seat the glass face out, tail down. Keep the first 2 mm at the bond straight. Make a smooth U below the bezel without twisting. The 40 mm tail returns upward into J2 on the front of the loose board. The nominal CAD loop reaches Z ≈ 38.5 mm. Check the actual minimum bend radius, abrasion, retention and protection from snagging. The model assumes a 2.19 mm centreline radius, 3.9 mm insertion and 1.05 mm contact height. These are fit estimates.
 2. With the ToF at the top, glass pin 1 stays on the left. Release both ends of the slider evenly, insert straight with the exposed contacts **away from the PCB**, then press both ends of the slider home. Stop if resistance is felt. Inspect the alignment and clearance before mounting the board. Never trim, crease or solder the tail.
-3. Use a pre-crimped JST-SH 6-way 1.0 mm cable between A3 J7 and FACE J1. Check 1→1 through 6→6 and absence of shorts. Pin 1 is GND, 2 is 3V3, 3 SCL, 4 SDA, 5 INT, 6 LPn. J5 is a different connector.
+3. Use a pre-crimped JST-SH 6-way 1.0 mm cable between A4 J7 and FACE J1. Check 1→1 through 6→6 and absence of shorts. Pin 1 is GND, 2 is 3V3, 3 SCL, 4 SDA, 5 INT, 6 LPn. J5 is a different connector.
 
 ## Questions for JLC engineering
 

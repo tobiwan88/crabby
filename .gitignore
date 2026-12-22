@@ -8,3 +8,25 @@ track-a-cad/solidcraft/*.json
 *-backups/
 ~*
 /Crabby-A0-review.zip
+
+# Build output never goes into git. scripts/check_repo.py enforces this.
+.artifacts/
+manufacturing/JLCPCB-*/*
+!manufacturing/JLCPCB-*/README.md
+docs/media/pcba/
+docs/media/post/
+*.zip
+*.rpt
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.mp4
+# Images embedded by a README.md
+!docs/media/crabby.svg
+!docs/media/sideways.jpg
+!docs/media/wave.jpg
+!docs/media/dance.jpg
+!docs/media/assembly.jpg

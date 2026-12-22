@@ -42,7 +42,7 @@ Numbers come from `config/crabby.json` → `print` and `track-a-cad/keys.py`.
    * PackGuard: done. Peg at (+10, +25) is Ø3.0 into a Ø3.1 hole, the others Ø2.2 into Ø2.3. Turned 180°, the fat peg meets a small hole. Leg positions are unchanged (kit.py marks the keyed hole).
    * PackSeat: done. 5 mm clipped corner at the lead end (−x, +y). "+" (next to the clipped corner) and "−" debossed 0.4 mm in the frame top at (−22, 26.5) and (−22, −16.5).
    * FemurCheek/FemurDrive tenon: done differently. **6.4 × 6.4 kept, one corner rounded R2.0** (`tenon_key_r`) and the Drive pocket corner filled R2.2. A wrong corner overlaps the fill by 0.63 mm (gap check "Tenon key bite"). A 6.4 × 5.2 section would leave a 1.0 mm insert wall (rule ≥ 1.5). Insert walls are 1.6 mm (flat) and 2.1 mm (at the key).
-   * Mainboard post offset: **skipped.** The Rev A3 PCB exists with a symmetric 59 × 49 mm hole pattern, and the posts must match its holes. Orientation is already fixed by USB-to-canopy-port and the XT30 position.
+   * Mainboard post offset: **skipped.** The Rev A4 PCB exists with a symmetric 59 × 49 mm hole pattern, and the posts must match its holes. Orientation is already fixed by USB-to-canopy-port and the XT30 position.
    * Feeler D-flat: **skipped.** The feeler is axisymmetric, so any rotation is correct. A 0.4 mm flat would thin the 0.8 mm wall around the LED wire bore to 0.4 mm.
    * Blush: done. Peg pitch 3.2 mm (right, x < 0) and 4.0 mm (left), with canopy holes to match. No L/R emboss: the blush has no flat hidden face, only its curved shell contact.
    * Shoulder: "L" / "R" debossed 0.4 mm on the hidden underside between the bores (the face that is up when printing).
@@ -60,7 +60,7 @@ Cost: chassis about +14 g (total ledger 339.7 → 353.5 g), mostly the solid lab
 3. **Chassis and legs** on a stand with the legs hanging: "who am I" routine, then all 22 directions confirmed.
 4. **Arms, canopy, Faceboard:** claw wave, OLED right way up, ToF reads through the window.
 5. **Antennae:** LEDs breathe.
-6. **Stand, then walk.** Use the bench procedure in the A3 guide (USB alone does not power the servos).
+6. **Stand, then walk.** Use the bench procedure in the A4 guide (USB alone does not power the servos).
 
 Helpers, most useful first: horn-clocking jig, servo go/no-go comb, screw tray with 1:1 outlines, body stand, leg cradle, insert guide sleeve, sticker sheet.
 
