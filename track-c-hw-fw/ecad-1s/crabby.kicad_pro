@@ -323,7 +323,9 @@
     ]
   },
   "sheets": [],
-  "text_variables": {},
+  "text_variables": {
+    "GIT_SHA": "unreleased"
+  },
   "tuning_profiles": {
     "meta": {
       "version": 0

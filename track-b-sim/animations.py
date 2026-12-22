@@ -32,7 +32,7 @@ LOAD_FACTOR = cfg["hardware"]["load_factor"]
 try:
     MASS_G = json.loads((out / "loads.json").read_text())["total_g"]
 except OSError:
-    MASS_G = 319.5  # CAD and harness ledger estimate, docs/assembly-fit.md
+    MASS_G = 319.5  # CAD and harness ledger estimate
 COM_Z = 45.0  # assumed centre of mass height above the floor, mm
 CAD_STEP = 3  # animations_cad.py checks every third frame
 TOUCH = 0.05  # mm of lift that still counts as planted

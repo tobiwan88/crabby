@@ -1,6 +1,6 @@
 # Crabby FACE D · soldered OLED · engineering hold
 
-Use this variant for the supplied 19 December drawing only. FACE C, its ZIF socket, the Winstar shopping list and the old placement screenshots are incompatible with D. The A3 cable and mounting pattern are unchanged.
+Use this variant for the supplied 19 December drawing only. FACE C, its ZIF socket, the Winstar shopping list and the old placement screenshots are incompatible with D. The A4 cable and mounting pattern are unchanged.
 
 ## Before ordering or applying power
 

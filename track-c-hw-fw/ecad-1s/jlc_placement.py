@@ -1,4 +1,4 @@
-"""JLCPCB A3 top-side export and independent land alignment check."""
+"""JLCPCB A4 top-side export and independent land alignment check."""
 import csv
 from math import cos, radians, sin
 from pathlib import Path
@@ -20,6 +20,7 @@ corrections = {
     ('C5218924', 'U8'): (0, 180, 0, 0),
     ('C147767', 'C22'): (270, 90, 0, 0),
     ('C147767', 'C25'): (0, 180, 0, 0),
+    ('C147767', 'C31'): (180, 0, 0, 0),
     ('C165948', 'J3'): (180, 180, 0, -1.395),  # register both locating pegs
 }
 
@@ -48,7 +49,7 @@ def check(cpl):
     assert all(len(points) >= 2 for points in anchors.values())
     with Path(cpl).open() as source:
         items = list(csv.DictReader(source))
-    assert len(items) == len(codes) == 105 and {i['Designator'] for i in items} == set(codes)
+    assert len(items) == len(codes) == 108 and {i['Designator'] for i in items} == set(codes)
     count = 0
     for item in items:
         ref = item['Designator']

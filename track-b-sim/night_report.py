@@ -112,7 +112,7 @@ def package(folder):
         for pattern in ("*.json","*.jsonl","*.xml","*.npz","*.onnx","*.h","stage-*.pt"):
             for path in folder.glob(pattern):
                 z.write(path,path.name)
-        for path in [an.root/"docs/night.md",*Path(__file__).parent.glob("night*.py"),
+        for path in [*Path(__file__).parent.glob("night*.py"),
                      *(an.root/"track-c-hw-fw/joy-s3/main").glob("night_actor.*")]:
             z.write(path,path.name)
 

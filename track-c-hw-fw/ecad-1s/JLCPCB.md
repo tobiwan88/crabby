@@ -1,16 +1,16 @@
-# Crabby A3 · 1S · prototype quotation request
+# Crabby A4 · 1S · prototype quotation request
 
-Please quote two assembled engineering samples, including the minimum bare PCB lot, Standard PCBA, top side only, 105 SMT components per board. Please return itemized tooling, sourcing, assembly and inspection costs and estimated lead time. This is a DFM and availability request only. Please hold fabrication until the placement preview and all exceptions have been approved.
+Please quote two assembled engineering samples, including the minimum bare PCB lot, Standard PCBA, top side only, 108 SMT components per board. Please return itemized tooling, sourcing, assembly and inspection costs and estimated lead time. This is a DFM and availability request only. Please hold fabrication until the placement preview and all exceptions have been approved.
 
 ## Upload set
 
 - Gerber.zip contains the six copper layers, two masks, two legends, top paste, routed outline and separate PTH / NPTH drills.
-- BOM.csv contains 39 SMT lines. CPL.csv contains 105 placements, millimetres, lower-left board origin shared with Gerbers and drills with positive Y up. Use the solder-paste layer as a population cross-check. Do not populate J1, J2, J4, J6 or the 20 bare backside test pads. Include J3 shell stakes in the process review.
+- BOM.csv contains 41 SMT lines. CPL.csv contains 108 placements, millimetres, lower-left board origin shared with Gerbers and drills with positive Y up. Use the solder-paste layer as a population cross-check. Do not populate J1, J2, J4, J6 or the 20 bare backside test pads. Include J3 shell stakes in the process review.
 - Keep the 65 × 55 mm finished outline, FR-4 1.6 mm, ENIG, green solder mask, white legends and lead-free assembly. Please design a routed carrier of at least 70 × 70 mm including temporary rails, fiducials and tooling holes for Standard PCBA. Do not put tabs under the overhanging radio module or USB shell.
 
 ## Sourcing
 
-On 2026-12-18 [U7 C2653782](https://jlcpcb.com/partdetail/C2653782) showed just two pieces. The previous C962990 showed zero. [TPS22990DMLT](https://www.ti.com/product/TPS22990/part-details/TPS22990DMLT) uses the smaller reel and retains DML-10 and quick output discharge. Exclude TPS22990N variants without discharge per the [TI datasheet](https://www.ti.com/lit/ds/symlink/tps22990.pdf). Hold for confirmed supply including losses. Please confirm the listed JLCPCB inventory for two assemblies plus attrition. Flag any shortages or special handling before ordering. Do not substitute, bridge or omit components.
+On 2026-12-22 [U7 C2653782](https://jlcpcb.com/partdetail/C2653782) showed just two pieces. The previous C962990 showed zero. [TPS22990DMLT](https://www.ti.com/product/TPS22990/part-details/TPS22990DMLT) uses the smaller reel and retains DML-10 and quick output discharge. Exclude TPS22990N variants without discharge per the [TI datasheet](https://www.ti.com/lit/ds/symlink/tps22990.pdf). Hold for confirmed supply including losses. Please confirm the listed JLCPCB inventory for two assemblies plus attrition. Flag any shortages or special handling before ordering. Do not substitute, bridge or omit components.
 
 ## Assembly review required
 
@@ -19,9 +19,9 @@ Please review the footprints in DFM.txt against the [general 0.25 × 0.25 mm SMD
 ## DFM questions
 
 1. Confirm stack, dielectric thicknesses and USB geometry for 90 Ω differential. From top to bottom use signal, continuous GND, power, power, continuous GND, signal. Quote 1 oz copper on all six layers. Flag any copper thickness or stack changes.
-2. Confirm epoxy-filled, planarized, copper-capped vias in pad. Check U4/U7 exposed pads, U5 switch lands and vias at C22 positive and C25 negative. Inspect both lands of each polymer capacitor for planar surfaces. Do not substitute simple tenting.
+2. Confirm epoxy-filled, planarized, copper-capped vias in pad. Check U4/U7 exposed pads, U5 switch lands and vias at C22 positive, C25 negative and both C31 lands. Inspect both lands of each polymer capacitor for planar surfaces. Do not substitute simple tenting.
 3. Review mask registration, mask dams and paste reduction against the assembled pad shapes. Check U3 spacing down to 0.15 mm, U4 QFN-16 0.5 mm pitch thermal pad, U5 composite sections 0.225 mm and U7 lead width 0.24 mm with joined extensions. Advise on stencil and hidden-joint X-ray inspection.
-4. Check J3 plated slots, USB edge clearance, J4 1.90 mm finished plated holes, mounting holes and rear probe access. Confirm module and IC orientations (`U1–U9`, `D4`), diode stripes (`D1, D2`) and `C22/C25` (EIA-7343-28) polarity against the placement preview. Report any ambiguous rotations before assembly.
+4. Check J3 plated slots, USB edge clearance, J4 1.90 mm finished plated holes, mounting holes and rear probe access. Confirm module and IC orientations (`U1–U9`, `D4`), diode stripes (`D1, D2, D5`) and `C22/C25/C31` (EIA-7343-28) polarity against the placement preview. Report any ambiguous rotations before assembly.
 
 ## Top placement approval
 
@@ -36,5 +36,5 @@ Use the supplied CPL once, with the USB edge at the top. Do not retain manual co
 | U5 | FB pin 1 lower left. Pins 8–11 run down the left edge. Check alignment of the asymmetric switch lands. |
 | U7 | CT pin 1 upper right, VOUT pins 8–10 on the lower row. |
 | F1 / L3 | `F1` (`S1206-FA-8.0A`) horizontal at 180°. `L3` (`SWPA4020S4R7MT`) vertical at 90° aligned over pads. |
-| D1 / D2 | `D1` & `D2` (`D_SMA`) cathode bars: `D1` left (0°), `D2` right (180°, pad 1 cathode to `HOLD`). |
-| C22 / C25 | 220 µF 7343 polymers (`10TPE220ML`): pin 1 (`+` bar) at top of `C22` and left of `C25`; pin 2 (`−`) at bottom of `C22` and right of `C25`. |
+| D1 / D2 / D5 | `D_SMA` cathode bars: `D1` left (0°), `D2` right (180°, pad 1 cathode to `HOLD`), `D5` top (270°, pad 1 cathode to `VBAT`). |
+| C22 / C25 / C31 | 220 µF 7343 polymers (`10TPE220ML`): pin 1 (`+` bar) at top of `C22` left of `C25` and right of `C31`; pin 2 (`−`) at bottom of `C22` right of `C25` and left of `C31`. |

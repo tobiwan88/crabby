@@ -5,7 +5,7 @@
 
 **Purpose** — Build the entire six-legged frame at neutral, check alignment and measure static deflection under the projected operating mass. This kit uses 22 rigid substitutes for the motors. It takes no battery, PCB, servo, horn or bearing. It cannot walk. Its clamped joints cannot demonstrate powered torque, impact resistance or fatigue life.
 
-![Fixed assembly with cover removed](Ballast_deck.png)
+
 
 ## Print order
 

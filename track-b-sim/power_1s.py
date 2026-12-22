@@ -1,4 +1,4 @@
-"""A3 constant-power pulse screen. All load and path estimates need measurements."""
+"""A4 constant-power pulse screen. All load and path estimates need measurements."""
 import json
 import math
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Generate the local A3 simulator bench build. No upload or production release."""
+"""Generate the local A4 simulator bench build. No upload or production release."""
 import csv
 import hashlib
 from pathlib import Path
@@ -14,8 +14,8 @@ from jlc_placement import placement
 
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
-dest = repo / '.artifacts/ecad/A3-review'
-upload = repo / 'manufacturing/JLCPCB-A3'
+dest = repo / '.artifacts/ecad/A4-review'
+upload = repo / 'manufacturing/JLCPCB-A4'
 dest.parent.mkdir(parents=True, exist_ok=True)
 if not __debug__:
     raise RuntimeError('Checks require Python assertions')
@@ -37,7 +37,17 @@ def run(*args):
     subprocess.run(args, cwd=here, check=True)
 
 
+def revision():
+    """Short commit for the rear legend. A + marks uncommitted design files."""
+    def git(*args):
+        return subprocess.check_output(['git', *args], cwd=here, text=True).strip()
+    dirty = git('status', '--porcelain', '--', 'crabby.kicad_pcb', 'crabby.kicad_sch',
+                'crabby.kicad_pro', 'crabby.kicad_dru', 'CRABBY.pretty')
+    return git('rev-parse', '--short=7', 'HEAD') + ('+' if dirty else '')
+
+
 run(sys.executable, 'check.py')
+sha = revision()
 with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
     out = Path(tmp)
     board = 'crabby.kicad_pcb'
@@ -45,13 +55,13 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
     run('kicad-cli','sch','erc','--severity-all','--exit-code-violations','-o',out/'ERC.rpt',sch)
     run('kicad-cli','pcb','drc','--severity-all','--all-track-errors','--schematic-parity',
         '--exit-code-violations','-o',out/'DRC.rpt',board)
-    run('kicad-cli','sch','export','pdf','-o',out/'A3.pdf',sch)
+    run('kicad-cli','sch','export','pdf','-o',out/'A4.pdf',sch)
     files = out/'upload'
     files.mkdir()
     fab = out/'layers'
     fab.mkdir()
     layers = 'F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts,F.Paste'
-    run('kicad-cli','pcb','export','gerbers','--use-drill-file-origin','--check-zones','-l',layers,'-o',str(fab)+'/',board)
+    run('kicad-cli','pcb','export','gerbers','--use-drill-file-origin','--check-zones','-D','GIT_SHA='+sha,'-l',layers,'-o',str(fab)+'/',board)
     run('kicad-cli','pcb','export','drill','--drill-origin','plot','--excellon-separate-th','-o',str(fab)+'/',board)
     assert len(list(fab.glob('*.drl'))) == 2
     assert {f.suffix for f in fab.iterdir()} >= {'.gtl','.g1','.g2','.g3','.g4','.gbl','.gts','.gbs','.gto','.gbo','.gm1'}
@@ -71,7 +81,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         codes.update(dict.fromkeys(refs, code))
         bom.append([stock[code],','.join(refs),group['Footprint'].split(':')[1],code])
     assert {r[0] for r in manual} == {'J1','J2','J4','J6'}
-    assert len(fitted) == 105 and fitted == set(re.findall(r'%TO\.C,([^*]+)',paste.read_text()))
+    assert len(fitted) == 108 and fitted == set(re.findall(r'%TO\.C,([^*]+)',paste.read_text()))
     place = {p['Ref']:p for p in rows(here/'placement.csv')}
     assert fitted == set(place) - {r[0] for r in manual}
     run('kicad-cli','pcb','export','pos','--side','front','--format','csv','--units','mm',
@@ -90,6 +100,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         x, y, angle = placement(ref, codes[ref], x, y, angle)
         cpl.append([ref,f'{x:.4f}',f'{y:.4f}',f'{angle%360:g}','Top'])
     assert len(cpl)==len(fitted) and {r[0] for r in cpl}==fitted
+    (files/'GIT_SHA').write_text(sha+'\n')
     write(files/'BOM.csv',['Comment','Designator','Footprint','LCSC Part #'],bom)
     write(files/'CPL.csv',['Designator','Mid X','Mid Y','Rotation','Layer'],cpl)
     shutil.copy(here/'bench-bom.csv',out/'Manual.csv')
@@ -110,14 +121,14 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         assert archive.testzip() is None and len(archive.namelist()) == 14
     shutil.rmtree(fab)
     for side in ('top','bottom'):
-        run('kicad-cli','pcb','render','--quality','basic','-w','1800','-h','1600',
+        run('kicad-cli','pcb','render','-D','GIT_SHA='+sha,'--quality','basic','-w','1800','-h','1600',
             '--zoom','0.87','--side',side,'-o',out/f'{side}.png',board)
     inventory = rows(here/'availability.csv')
     assert len(inventory) == len(bom)
     assert {(r['LCSC'], r['MPN'], r['References'], int(r['Required_two_boards_before_attrition']))
             for r in inventory} == {(code, mpn, refs.replace(',', ' '), 2*len(refs.split(',')))
                                     for mpn, refs, _, code in bom}
-    assert sum(int(r['Required_two_boards_before_attrition']) for r in inventory) == 210
+    assert sum(int(r['Required_two_boards_before_attrition']) for r in inventory) == 216
     for r in inventory:
         if r['SMT_service'] not in {'Standard Only', 'Economic and Standard'}:
             raise ValueError(f"Standard PCBA eligibility unconfirmed for {r['MPN']}")
@@ -146,6 +157,6 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
             if path.is_file():
                 shutil.copy(path,(upload if folder==files else dest)/path.name)
     (dest/'SHA256SUMS').write_text(''.join(
-        f'{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n' for f in sorted(files.iterdir())))
+        f'{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n' for f in sorted(files.iterdir()) if f.name != 'GIT_SHA'))
     shutil.copy(dest/'SHA256SUMS', upload/'SHA256SUMS')
 print(upload)
