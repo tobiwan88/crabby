@@ -55,9 +55,12 @@ def proof_fixture(cfg, parts, printed, out, sc):
         ).clean()
         for sign in (-1, 1):
             block = block.cut(bore(sign * sv.ear_pitch / 2, 0, sv.ear_hole, high))
+        if kind == "Knee":  # spigot centres the fixed blade, whose bore now takes the knee pin
+            v = SimpleNamespace(**cfg["pivot"])
+            block = block.fuse(bore(offset, low - l.web + v.end_gap, v.journal_d, l.web))
         if span:
             block = block.cut(
-                bore(offset, low - p.relief, p.post_bore, span + 2 * p.relief)
+                bore(offset, low - l.web - p.relief, p.post_bore, span + l.web + 2 * p.relief)
             )
         else:
             block = block.cut(
@@ -66,7 +69,7 @@ def proof_fixture(cfg, parts, printed, out, sc):
         return block.clean()
 
     # The static fixture substitutes its through-bolted cheeks for both live plates.
-    bodies = {n: parts[n] for n in printed if not n.endswith(("_Cheek", "_Drive"))}
+    bodies = {n: parts[n] for n in printed if not n.endswith(("_Cheek", "_Drive", "_PinHip", "_PinKnee"))}
     extra = {}
 
     def add(n, shape, placed):
@@ -98,6 +101,14 @@ def proof_fixture(cfg, parts, printed, out, sc):
         diameter, length, head_d, head_h = f[kind]
         root = cq.Vector(*seat)
         v = cq.Vector(*axis)
+        if kind == "deck":  # 90 degree countersunk head in the column cone, seat = head top face
+            head = cq.Solid.makeCone(head_d / 2, diameter / 2, head_h, root, v)
+            shank = cq.Solid.makeCylinder(diameter / 2, stack, root, v)
+            bite = length - stack
+            assert 0 < bite <= p.column["boss_pilot_depth"]
+            end = cq.Solid.makeCylinder(p.m2_pilot / 2, bite, root + v * stack, v)
+            bolts["Fastener_" + name] = head.fuse(shank, end).clean()
+            return
         head = cq.Solid.makeCylinder(head_d / 2, head_h, root, -v)
         shank = cq.Solid.makeCylinder(diameter / 2, stack, root, v)
         if kind == "through":
@@ -235,24 +246,13 @@ def proof_fixture(cfg, parts, printed, out, sc):
                     ),
                 )
         for row in (-1, 1):
+            seat = p.column["seat"]
             bolt(
                 side + "post" + str(row),
-                "through",
-                (sign * (d.x / 2 - d.inset), d.dy + row * (d.y / 2 - d.inset), b.floor),
+                "deck",
+                (sign * (d.x / 2 - d.inset), d.dy + row * (d.y / 2 - d.inset), d.z - seat),
                 (0, 0, 1),
-                d.z + d.height + p.tab_thickness - b.floor,
-            )
-            post = sc("DeckPost")
-            add(
-                side + "DeckPost" + str(row),
-                post,
-                post.translate(
-                    (
-                        sign * (d.x / 2 - d.inset),
-                        d.dy + row * (d.y / 2 - d.inset),
-                        b.floor + b.tray,
-                    )
-                ),
+                seat + d.height,
             )
     deck = sc("LoadDeck")
     add("LoadDeck", deck, deck.translate((0, d.dy, d.z)))

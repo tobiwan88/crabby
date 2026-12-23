@@ -4,13 +4,13 @@ from pathlib import Path
 import math, json, csv, sys
 from types import SimpleNamespace
 import cadquery as cq
-from functools import cache
+from functools import cache, partial
 from keys import saddle_dims, text_segments, arrow_segments, transform, bars
 
 root = Path(__file__).resolve().parent
 out = root / "out"
 cfg = json.loads((root.parent / "config/crabby.json").read_text())
-b, l, s, ks, asv, p, d, a, r = (
+b, l, s, ks, asv, p, d, a, pv = (
     SimpleNamespace(**cfg[k])
     for k in (
         "body",
@@ -21,7 +21,7 @@ b, l, s, ks, asv, p, d, a, r = (
         "pack",
         "board",
         "arm",
-        "bearing",
+        "pivot",
     )
 )
 hw = SimpleNamespace(**cfg["hardware"])
@@ -63,12 +63,46 @@ def place(n, sh, pos, color, angle=0):
     )
 
 
+def cuboid(x0, x1, y0, y1, z0, z1):
+    return cq.Solid.makeBox(x1 - x0, y1 - y0, z1 - z0, cq.Vector(x0, y0, z0))
+
+
+def prism(plane, origin, points, length):
+    return cq.Workplane(plane, origin=origin).polyline(points).close().extrude(length).val()
+
+
 def yplane(sh):
     return sh.rotate((0, 0, 0), (1, 0, 0), 90)
 
 
 base = b.floor + b.height - b.lid
+bed = b.floor - hw.rail_t  # flat underside of the one-piece chassis
 canopy_add, canopy_cut = [], []  # fixings fused into / drilled out of the canopy
+
+
+def canopy_mold(inset=0):
+    """Closed canopy envelope, `inset` mm inside the outer surface. Same crown as recipes.py."""
+    crown = b.crown - inset * (2 - math.sqrt(2))
+    top_z = b.lid - inset
+    solid = (
+        cq.Workplane("XY")
+        .box(b.cap_x - 2 * inset, b.cap_y - 2 * inset, top_z, centered=(True, True, False))
+        .edges("|Z")
+        .fillet(b.cap_r - inset)
+        .edges(">Z")
+        .chamfer(crown)
+        .val()
+    )
+    lower = [
+        e
+        for e in solid.Edges()
+        if abs(e.BoundingBox().zmin - top_z + crown) < 1e-4 and e.BoundingBox().zlen < 1e-4
+    ]
+    return solid.fillet(b.crown_blend - inset, lower).translate((0, 0, base))
+
+
+# Canopy fixings are clipped to this envelope, so they end 0.3 mm inside the shell wall.
+canopy_inner = canopy_mold(b.cap_wall - 0.3)
 place("Belly", sc("Belly"), (0, 0, b.floor), shell)
 place("PCB", sc("Mainboard"), (0, d.dy, d.z), "16684e")
 top = d.z + d.height
@@ -134,22 +168,6 @@ place(
     ),
     gold,
 )
-for sign in (-1, 1):
-    for row in (-1, 1):
-        height = d.z - b.floor - b.tray
-        stand = cylinder(hw.post_d / 2, height).cut(
-            cylinder(d.hole / 2, height + b.wall)
-        )
-        place(
-            f"BoardPost{sign}_{row}",
-            stand,
-            (
-                sign * (d.x / 2 - d.inset),
-                d.dy + row * (d.y / 2 - d.inset),
-                d.z - height / 2,
-            ),
-            steel,
-        )
 ecad = root.parent / "track-c-hw-fw/ecad-1s"
 envelopes = cfg["envelopes"]
 with (ecad / "bom.csv").open() as report:
@@ -205,7 +223,9 @@ with (ecad / "placement.csv").open() as report:
         )
 # Poka-yoke: the seat has one clipped corner at the pack's lead end (-x, +y, beside the "+" mark
 # on the frame) so the pack goes in one way round, leads toward the XT30.
-seat_h = p.z - b.floor - b.wall
+# The pad lies under the pouch, on the ribbed seat.
+seat_z = p.z - p.pad
+seat_h = seat_z - b.floor - b.wall
 clip = pr.pack_clip
 seat = box(p.x, p.y, seat_h, 1).cut(
     cq.Workplane("XY", origin=(0, 0, -seat_h))
@@ -216,9 +236,9 @@ seat = box(p.x, p.y, seat_h, 1).cut(
     .extrude(2 * seat_h)
     .val()
 )
-place("PackSeat", seat, (0, p.dy, (b.floor + b.wall + p.z) / 2), rim)
+place("PackSeat", seat, (0, p.dy, seat_z - seat_h / 2), rim)
 place("Pack_" + p.model, box(p.x, p.y, p.height, 1), (0, p.dy, p.z + p.height / 2), steel)
-place("Foam", box(p.x, p.y, p.pad), (0, p.dy, p.z + p.height + p.pad / 2), dark)
+place("Foam", box(p.x, p.y, p.pad), (0, p.dy, seat_z + p.pad / 2), dark)
 # Packaging allowances only. Guard Z is its underside, tails include solder.
 # The protected pack envelope includes its factory PCM.
 gx, gy, gz = p.guard
@@ -226,7 +246,7 @@ post_r = hw.post_d / 2
 assert gx > p.x and gy > p.y, "Guard must cover pack"
 assert pr.guard_y - post_r > p.y / 2, "Guard posts intrude into pack"
 assert pr.guard_y + post_r <= gy / 2 and pr.guard_x + post_r <= gx / 2, "Unsupported guard posts"
-reserve = p.guard_z - p.z - p.height - p.pad
+reserve = p.guard_z - p.z - p.height
 tail_gap = d.z - p.tail_max - p.guard_z - gz
 assert min(reserve, tail_gap) > 0, "Guard or pack stack has no clearance"
 guard = box(gx, gy, gz).translate((0, p.dy, p.guard_z + gz / 2))
@@ -243,49 +263,66 @@ for sx in (-1, 1):
         )
         guard = guard.fuse(gl).fuse(peg)
         guard_pegs.append((sx * pr.guard_x, p.dy + sy * pr.guard_y, keyed))
-        mount_y = d.dy + sy * (d.y / 2 - d.inset)
-        reach = b.cap_y / 2 - abs(mount_y)
-        width = pr.post_width
-        tab = box(width, reach + width / 2, pr.tab_thickness, 1)
-        delta = sy * (reach - width / 2) / 2
-        # Butt the tab against the circular inner corner of the shell.
-        corner = (
-            sx * (b.cap_x / 2 - b.cap_r - d.x / 2 + d.inset),
-            sy * (b.cap_y / 2 - b.cap_r) - mount_y - delta,
-            0,
-        )
-        tab = tab.intersect(
-            cylinder(b.cap_r - b.wall, pr.tab_thickness * 2).translate(corner)
-        )
-        tab = tab.cut(
-            cylinder(pr.post_bore / 2, pr.tab_thickness * 2).translate((0, -delta, 0))
-        )
-        canopy_add.append(
-            tab.translate(
-                (sx * (d.x / 2 - d.inset), mount_y + delta, top + pr.tab_thickness / 2)
-            )
-        )
 place("PackGuard", guard, (0, 0, 0), shell)
-assert pr.guard_key_peg_d > pr.peg_hole + 0.3 and pr.guard_key_peg_d < hw.post_d - 0.8
-frame_cut = sc("Frame").cut(
-    *[
-        cylinder((pr.guard_key_peg_hole if k_ else pr.peg_hole) / 2, b.frame_t * 3).translate(
-            (gx_, gy_, b.frame_t / 2)
-        )
-        for gx_, gy_, k_ in guard_pegs
+
+# Mainboard and canopy fixing. Four hollow columns grow out of the chassis. A thread-forming
+# screw goes up each column, through the board and into a blind boss of the canopy.
+cl = SimpleNamespace(**pr.column)
+deck_d, deck_len, deck_head_d, _ = pr.hardware["deck"]
+bolts = [
+    (sx * (d.x / 2 - d.inset), d.dy + sy * (d.y / 2 - d.inset)) for sx in (-1, 1) for sy in (-1, 1)
+]
+head_z = d.z - cl.seat  # top face of the 90 degree countersunk head
+cone_z = head_z - (cl.bore - deck_head_d) / 2
+bite = deck_len - cl.seat - d.height
+assert 2.5 * deck_d <= bite <= cl.boss_pilot_depth - 0.4, "Deck screw length does not fit"
+assert (cl.od - cl.bore) / 2 >= 1.2 - 1e-6 and cl.boss_pilot_depth <= cl.boss_h - 1
+
+
+def column_bore(x, y):
+    """Driver bore, 45 degree screw seat (prints without a ceiling) and clearance hole."""
+    at = lambda z: cq.Vector(x, y, z)
+    return [
+        cq.Solid.makeCylinder(cl.bore / 2, cone_z - bed + 1, at(bed - 1)),
+        cq.Solid.makeCone(cl.bore / 2, pr.post_bore / 2, (cl.bore - pr.post_bore) / 2, at(cone_z)),
+        cq.Solid.makeCylinder(pr.post_bore / 2, d.z - cone_z + 1, at(cone_z)),
     ]
-)
-place("Frame", frame_cut, (0, 0, b.floor + b.wall), rim)
-canopy_mold_early = (
-    cq.Workplane("XY")
-    .box(b.cap_x, b.cap_y, b.lid, centered=(True, True, False))
-    .edges("|Z")
-    .fillet(b.cap_r)
-    .edges(">Z")
-    .fillet(b.crown)
-    .val()
-    .translate((0, 0, base))
-)
+
+
+for bx_, by_ in bolts:
+    wall_y = math.copysign(b.cap_y / 2, by_)
+    span = abs(wall_y - by_)
+    taper = (cl.boss_d - cl.rib) / 2
+    tip = top + cl.boss_h + taper
+    w0, w1, t1 = pr.post_width / 2, cl.rib / 2, pr.tab_thickness
+    # Upside down on the bed every face below the boss, web and flange leans 45 degrees.
+    tab = (
+        cq.Solid.makeCylinder(cl.boss_d / 2, cl.boss_h, cq.Vector(bx_, by_, top))
+        .fuse(
+            cq.Solid.makeCone(cl.boss_d / 2, cl.rib / 2, taper, cq.Vector(bx_, by_, top + cl.boss_h)),
+            prism(
+                "YZ",
+                (bx_ - cl.rib / 2, 0, 0),
+                [(by_, top), (by_, tip), (wall_y, tip + span), (wall_y, top)],
+                cl.rib,
+            ),
+            prism(
+                "XZ",
+                (bx_, max(by_, wall_y), top),
+                [(-w0, 0), (-w0, t1), (-w1, t1 + w0 - w1), (w1, t1 + w0 - w1), (w0, t1), (w0, 0)],
+                span,
+            ),
+        )
+        .intersect(canopy_inner)
+    )
+    canopy_add.append(tab)
+    canopy_cut.append(
+        cq.Solid.makeCylinder(pr.m2_pilot / 2, cl.boss_pilot_depth + 1, cq.Vector(bx_, by_, top - 1))
+    )
+assert pr.guard_key_peg_d > pr.peg_hole + 0.3 and pr.guard_key_peg_d < hw.post_d - 0.8
+assert pr.core["peg_land_d"] >= pr.guard_key_peg_hole + 2 * 1.2, "Thin wall around a guard peg"
+place("Frame", sc("Frame"), (0, 0, b.floor + b.wall), rim)
+canopy_mold_early = canopy_mold()
 fz = base + b.eye_z
 # The optional D fit study writes separate outputs and leaves the C build intact.
 face_d = "--face-d" in sys.argv
@@ -313,15 +350,15 @@ aperture = box(b.window_x, 2 * (b.bezel[1] + b.glass[1]), b.window_z, b.wall, "Y
 bezel = bezel.cut(aperture.translate((0, 0, b.active_dz)))
 bezel_pilots = [
     cylinder(pr.shin_pilot / 2, pr.bezel_pilot_depth * 2, (0, 1, 0)).translate(
-        (sx_ * pr.bezel_screw_x, b.bezel[1] / 2, 0)
+        (sx_ * pr.bezel_screw_x, b.bezel[1] / 2, pr.bezel_screw_dz)
     )
     for sx_ in (-1, 1)
 ]
 place("Bezel", bezel.cut(*bezel_pilots), (0, back - b.bezel[1] / 2, fz), palette.peach)
 for sx_ in (-1, 1):
     canopy_cut.append(
-        cylinder(pr.bezel_clear / 2, 4 * b.wall, (0, 1, 0)).translate(
-            (sx_ * pr.bezel_screw_x, back, fz)
+        cylinder(pr.bezel_clear / 2, 4 * b.cap_wall, (0, 1, 0)).translate(
+            (sx_ * pr.bezel_screw_x, back, fz + pr.bezel_screw_dz)
         )
     )
 place(
@@ -360,13 +397,13 @@ for sign in (-1, 1):
             )
         )
         canopy_cut.append(
-            cylinder(pr.blush_peg_hole / 2, 4 * b.wall, (0, 1, 0)).translate(
+            cylinder(pr.blush_peg_hole / 2, 4 * b.cap_wall, (0, 1, 0)).translate(
                 (sign * b.blush_x + px_, -b.cap_y / 2, fz - 2.8)
             )
         )
     assert len(cheek.Solids()) == 1, "Blush must stay one piece"
     place("Blush" + str(sign), cheek, (0, 0, 0), palette.peach)
-    top_z = b.feel_h + b.tip_r - 1.0  # flat top, printed face down on the bed
+    top_z = b.feel_h + b.tip_r - b.tip_flat  # flat top on the bed, wide enough to start at 45 degrees
     peg_len = b.wall + 0.8
     feeler = (
         sc("Feeler")
@@ -384,6 +421,12 @@ for sign in (-1, 1):
         (sign * b.feel_x, 0, base + b.lid + top_z - pr.led_depth + pr.led_size[2] / 2),
         "ffb347",
     )
+    # Collar inside the thin lid, so the peg keeps its grip length.
+    canopy_add.append(
+        cq.Solid.makeCylinder(
+            pr.feel_peg_hole / 2 + 1.5, peg_len - 0.3, cq.Vector(sign * b.feel_x, 0, base + b.lid - peg_len)
+        )
+    )
     canopy_cut.append(
         cylinder(pr.feel_peg_hole / 2, 4 * b.wall).translate(
             (sign * b.feel_x, 0, base + b.lid)
@@ -398,7 +441,7 @@ for j in range(-5, 6):
         bright,
     )
 # Faceboard: one 36 x 24 x 1.6 PCB carries the OLED passives, the VL53L8CX and the 6-pin J1.
-# It stands upright behind the flat front wall on four M1.6 posts, sensor looking out of the ToF window.
+# It stands upright behind the flat front wall on four posts, two with M1.6 screws, sensor looking out of the ToF window.
 fb = SimpleNamespace(**cfg["face"])
 fbx, fby, fbz = fb.board
 fcz = fb.bottom_z + fbz / 2
@@ -410,11 +453,15 @@ face_pcb = box(fbx, fby, fbz).cut(
 )
 place("Faceboard", face_pcb, (0, fb.face_y + fby / 2, fcz), "16684e")
 rx0, rx1, rz0, rz1 = fb.rib
-rib_y0 = -b.cap_y / 2 + b.wall - fb.post_embed
+front = -b.cap_y / 2
+# The tip slopes 45 degrees through the notch, then the gusset follows up to the wall.
 canopy_add.append(
-    box(rx1 - rx0, fb.rib_back - rib_y0, rz1 - rz0).translate(
-        ((rx0 + rx1) / 2, (rib_y0 + fb.rib_back) / 2, (rz0 + rz1) / 2)
-    )
+    prism(
+        "YZ",
+        (rx0, 0, 0),
+        [(front, rz0), (fb.rib_back, rz0), (front, rz0 + fb.rib_back - front)],
+        rx1 - rx0,
+    ).intersect(canopy_inner)
 )
 place(
     "ToFSensor",
@@ -458,18 +505,30 @@ else:
             .lineTo(start_y + t, start_z).close().extrude(b.flex_width / 2, both=True).val())
 place("OLEDFlex", flex, (0, 0, 0), "bf772c")
 # The hole pattern is deliberately not mirror-symmetric (poka-yoke): the board only fits one way round.
+# Two posts take screws, the other two are plain rests.
+assert all(q in fb.posts for q in fb.screws)
+mid_z = fb.bottom_z + fbz / 2
+for mirror_x, mirror_z in ((True, False), (False, True), (True, True)):
+    turned = [(-x if mirror_x else x, 2 * mid_z - z if mirror_z else z) for x, z in fb.posts]
+    misses = [min(math.dist(pilot, hole) for hole in turned) for pilot in fb.screws]
+    assert max(misses) > (fb.hole + pr.pilot_side) / 2, "Faceboard screws on the wrong way round"
 for px_, pz_ in fb.posts:
-    if True:
-        y0 = -b.cap_y / 2 + b.wall - fb.post_embed
-        post = cylinder(fb.post_d / 2, fb.face_y - y0, (0, 1, 0)).translate(
-            (px_, (y0 + fb.face_y) / 2, pz_)
-        )
+    reach = fb.face_y - front
+    post = cylinder(fb.post_d / 2, reach, (0, 1, 0)).translate((px_, (front + fb.face_y) / 2, pz_))
+    # 45 degree gusset toward the lid, the lower side when printing.
+    disc = cq.Wire.makeCircle(
+        fb.post_d / 2, cq.Vector(px_, fb.face_y, pz_), cq.Vector(0, 1, 0)
+    )
+    post = post.fuse(cq.Solid.extrudeLinear(disc, [], cq.Vector(0, -reach, reach)))
+    if [px_, pz_] in fb.screws:
         post = post.cut(
-            cylinder(pr.shin_pilot / 2, 2 * fb.pilot_depth, (0, 1, 0)).translate(
+            cylinder(pr.pilot_side / 2, 2 * fb.pilot_depth, (0, 1, 0)).translate(
                 (px_, fb.face_y, pz_)
             )
         )
-        canopy_add.append(post)
+    canopy_add.append(post.intersect(canopy_inner))
+
+
 def make_servo(sv):
     unit = box(sv.length, sv.width, sv.height).translate((0, 0, sv.height / 2))
     tabs = box(sv.ear_span, sv.width, sv.ear_t_est, sv.width / 2 - 0.1).translate(
@@ -538,7 +597,7 @@ arm_support_h = arm_floor_z - b.floor
 
 # Yaw saddles share the ear datum and sit against a full-width bottom.
 # The negative end has a transverse lead tunnel below the pilot.
-def saddle(sv, height, side=1, station=None, kind=None):
+def saddle(sv, height):
     """Keyed servo saddle (poka-yoke, docs/POKA-YOKE.md).
 
     * Lead end (-x): a plug-sized tunnel with a 50 degree gabled roof (prints without support,
@@ -548,8 +607,7 @@ def saddle(sv, height, side=1, station=None, kind=None):
     * Ear fences at ear_span/2 + ear_gap: they locate the ears over the pilots, and in the arm
       saddle they stop the longer-eared BMS-101DMG knee servo from dropping in.
     * Outboard pilot walls >= print.ear_wall. The inboard wall is fixed by ear pitch and body length.
-    * Label shelf beside the pocket (side +1: local +y): station ID and a lead arrow debossed,
-      servo type letter (H / A) raised, all print.label_depth on the upward floor face.
+    The label shelf beside the pocket is added with the chassis coring below.
     """
     g = saddle_dims(sv, pr, hw.plug, hw.wire_radius)
     assert g.apex <= sv.seat_z - pr.pilot_depth - 0.6 + 1e-6, "Tunnel breaks into a pilot"
@@ -560,9 +618,8 @@ def saddle(sv, height, side=1, station=None, kind=None):
     assert g.wire_ok, "Lead does not sit inside the tunnel"
     assert g.outer_wall >= pr.ear_wall - 1e-6 and g.body_gap > 0
     assert g.body_gap < hw.wire_radius, "Reversed servo lead must not fit at the plain end"
-    shelf = pr.label_h + 2.0 if station else 0
-    floor = box(g.outer + g.lead_outer, g.width + shelf, height).translate(
-        ((g.outer - g.lead_outer) / 2, side * shelf / 2, -height / 2)
+    floor = box(g.outer + g.lead_outer, g.width, height).translate(
+        ((g.outer - g.lead_outer) / 2, 0, -height / 2)
     )
     for sign in (-1, 1):
         cx = sign * sv.ear_pitch / 2
@@ -600,39 +657,15 @@ def saddle(sv, height, side=1, station=None, kind=None):
         .val()
     )
     floor = floor.cut(tunnel)
-    if station:
-        # Reads from outside the pocket; the arrow points along the lead (local -x).
-        yc = side * (g.width + shelf) / 2
-        flip = 0 if side > 0 else 180
-        h, st, dep = pr.label_h, pr.label_stroke, pr.label_depth
-        text, tw_ = text_segments(station, h, st)
-        mark, mw = text_segments(kind, h, st)
-        arrow_len, gap = 1.4 * h, 1.0
-        total = arrow_len + gap + tw_ + 1.6 + mw
-        assert total + 2 * st <= 2 * g.inner, "Label longer than the pocket"
-        x = -total / 2
-        arrow = transform(arrow_segments(arrow_len, 0.45 * h), x + arrow_len / 2, yc, 180)
-        x += arrow_len + gap
-        text = transform(transform(text, 0, 0, flip), x + tw_ / 2, yc)
-        x += tw_ + 1.6
-        mark = transform(transform(mark, 0, 0, flip), x + mw / 2, yc)
-        before = floor.Volume()
-        floor = floor.cut(bars(arrow + text, st, -dep, 1.0))
-        cut = before - floor.Volume()
-        expect = bars(arrow + text, st, -dep, 0).Volume()
-        assert abs(cut - expect) < 0.01 * expect, "Station label not fully in the shelf"
-        floor = floor.fuse(bars(mark, st, -0.01, dep))
     return floor.clean()
 
 
+stations = []  # (servo config, x, y, angle, shelf side, pocket floor z, station ID, type letter)
 
 
 @cache
-def station_tray(arm, side_sign, station):
-    """Per-station saddle with its label shelf; mirror-symmetric layout (shelf at local +y on L)."""
-    if arm:
-        return saddle(asv, arm_support_h - b.tray, side_sign, station, "A")
-    return saddle(s, support_h - b.tray, side_sign, station, "H")
+def tray(arm):
+    return saddle(asv, arm_support_h - b.tray) if arm else saddle(s, support_h - b.tray)
 
 
 # Wrong-servo keys. The knee servo's ears are longer than the arm saddle's fence and its body
@@ -640,6 +673,7 @@ def station_tray(arm, side_sign, station):
 # yaw pocket cannot reject them by shape: their ear holes miss its pilots by more than the
 # screw clearance (checked here) and the type letter + go/no-go comb catch them.
 _ga = saddle_dims(asv, pr, hw.plug)
+assert pr.cleat_gap <= (min(s.ear_hole, ks.ear_hole, asv.ear_hole) - pr.hardware["ear"][0]) / 2 + 1e-6, "Servo cannot be pushed against its cleat"
 assert ks.ear_span / 2 - (2 * _ga.inner - ks.length) > _ga.fence_in + 0.1  # 0.155 mm worst case
 for wrong in (ks, asv):
     assert abs(wrong.ear_pitch - s.ear_pitch) / 2 > (wrong.ear_hole - pr.hardware["ear"][0]) / 2
@@ -657,10 +691,17 @@ def cleat(name, sv):
 upper = cleat("UpperCleat", s)
 lower = cleat("LowerCleat", ks)
 arm_hanger = cleat("ArmHanger", asv)
-upper_base = l.tibia + s.offset_est + pr.ear_gap
+upper_base = l.tibia + s.offset_est + pr.cleat_gap
 
-bearing = cylinder(r.od / 2, r.width, (0, 1, 0)).cut(
-    cylinder(r.id / 2, r.width + 1, (0, 1, 0))
+# Printed pivots opposite the horns. Hip: cup on the closed servo end. Knee: flanged pin.
+cheek_y = l.gap / 2 + pv.cap_room
+hip_cap = (
+    yplane(sc("HipCap"))
+    .rotate((0, 0, 0), (0, 1, 0), -90)
+    .translate((0, pv.cap_depth - s.overall / 2, 0))
+)
+knee_pin = yplane(sc("KneePin")).translate(
+    (0, pv.flange_t - pv.seat_depth - ks.overall / 2 - l.axial_clearance, 0)
 )
 # The IK target is directly beneath the cylindrical sole center.
 pad_span = ks.overall + 2 * l.axial_clearance
@@ -670,15 +711,23 @@ pad = pad_blank.intersect(
         (0, 0, l.sole_radius)
     )
 )
-# Two M1.6 thread-forming pilots on the removable-blade side of the sole.
-pad_tapped = pad.cut(
-    *[
-        cylinder(pr.shin_pilot / 2, pr.shin_pilot_depth, (0, 1, 0)).translate(
-            (sx, pad_span / 2 - pr.shin_pilot_depth / 2, l.blade_screw_z)
-        )
-        for sx in (-l.blade_screw_x, l.blade_screw_x)
-    ]
+# The fixed-blade side prints on the bed. Carry the full sole down to it, so its corners do not overhang.
+pad = pad.fuse(
+    box(l.pad_width, l.web + l.toe / 2, 2 * l.toe)
+    .translate((0, (l.toe / 2 - l.web - pad_span) / 2, l.toe))
+    .intersect(cylinder(l.sole_radius, 3 * pad_span, (0, 1, 0)).translate((0, 0, l.sole_radius)))
 )
+# Removable-blade side of the sole: one M1.6 thread-forming pilot and one locating peg.
+pad_tapped = pad.cut(
+    cylinder(pr.shin_pilot / 2, pr.shin_pilot_depth, (0, 1, 0)).translate(
+        (l.blade_screw_x, pad_span / 2 - pr.shin_pilot_depth / 2, l.blade_screw_z)
+    )
+).fuse(
+    cylinder(pr.shin_peg_d / 2, 2 * pr.shin_peg_h, (0, 1, 0)).translate(
+        (-l.blade_screw_x, pad_span / 2, l.blade_screw_z)
+    )
+)
+assert pr.shin_peg_h < l.web and pr.shin_peg_d > pr.shin_clear + 0.3
 for side, sign in [("L", 1), ("R", -1)]:
     for label, q in [("F", -1), ("M", 0), ("R", 1)]:
         key = side + label
@@ -709,13 +758,54 @@ for side, sign in [("L", 1), ("R", -1)]:
             )
             .clean()
         )
+        # Thicker beyond the horn screw seat: the bare 2.5 mm bar let the foot sag (rough FE).
+        # It grows upwards, where only the canopy (inside the yaw axis) comes near.
+        beam = bracket.intersect(
+            box(l.coxa + l.width, l.width, l.cheek).translate(
+                (l.bridge_boss_r + (l.coxa + l.width) / 2, 0, bridge_z + l.cheek / 2)
+            )
+        )
+        bracket = bracket.fuse(beam.translate((0, 0, l.bridge_t - l.cheek))).cut(
+            # lies sideways in the print, so it is drawn larger
+            cylinder((l.bore + 0.2) / 2, l.cheek * 3).translate((0, 0, bridge_z))
+        ).clean()
+        # It prints on its -y edge: 45 degree flats keep the round ends from overhanging the bed.
+        r = l.width / 2
+        for cx, sx, h in ((0, -1, l.cheek), (l.coxa, 1, l.bridge_t)):
+            foot = (
+                cq.Workplane("XY", origin=(0, 0, bridge_z))
+                .polyline(
+                    [
+                        (cx, -r),
+                        (cx + sx * r * (math.sqrt(2) - 1), -r),
+                        (cx + sx * r / math.sqrt(2), -r / math.sqrt(2)),
+                        (cx, -r / math.sqrt(2)),
+                    ]
+                )
+                .close()
+                .extrude(h)
+                .val()
+            )
+            if sx < 0:  # keep the horn screw hole open
+                foot = foot.cut(cylinder((l.bore + 0.2) / 2, l.cheek * 3).translate((0, 0, bridge_z)))
+            bracket = bracket.fuse(foot)
+        # The cleat's free back face is carried down to the same edge.
+        cb = upper.translate((l.coxa, 0, upper_base)).BoundingBox()
+        bracket = bracket.fuse(
+            box(cb.xlen, cb.ymin + r, cb.zlen).translate(
+                ((cb.xmin + cb.xmax) / 2, (cb.ymin - r) / 2, (cb.zmin + cb.zmax) / 2)
+            )
+        ).clean()
         assert len(bracket.Solids()) == 1, "Bridge and UpperCleat must touch"
         local("Bridge", bracket, 0, 0, 0, dark)
         local("HornYaw", s_afrc.horn, 0, 0, floor_z + s_afrc.horn_center, gold)
         station_id = side + str("FMR".index(label) + 1)  # L1..L3 / R1..R3, front to rear
         # Shelf faces away from the deck posts: front and rear stations mirror each other.
         shelf_side = sign * (-q if q else 1)
-        local("Pedestal", station_tray(False, shelf_side, station_id), -s_afrc.off, 0, floor_z, shell)
+        local("Pedestal", tray(False), -s_afrc.off, 0, floor_z, shell)
+        stations.append(
+            (s, X - s_afrc.off * cs, Y - s_afrc.off * sn, theta, shelf_side, floor_z, station_id, "H")
+        )
         if q:
             local("Riser", riser, 0, 0, b.floor + b.tray / 2, shell)
         lap = pr.rail_lap if q else 0
@@ -743,23 +833,20 @@ for side, sign in [("L", 1), ("R", -1)]:
                 gold,
             )
             local("Servo" + label, sv.pitch, offset, 0, z, black)
-            local("MR52" + label, bearing, offset, -l.gap / 2 - r.width / 2, z, steel)
-            # Reserve coaxial adapter space, leaving both motor faces clear.
-            for direction, label_pin in [(-1, "Pin"), (1, "Hub")]:
-                start = sv.cfg.overall / 2 + l.axial_clearance
-                if direction == 1 and is_knee:
-                    start -= sv.relief
-                end = l.gap / 2 + l.cheek
-                local(
-                    label_pin + label,
-                    cylinder(r.id / 2, end - start, (0, 1, 0)),
-                    offset,
-                    direction * (start + end) / 2,
-                    z,
-                    gold,
-                )
+            local("Pin" + label, knee_pin if is_knee else hip_cap, offset, 0, z, rim)
+            # Reserve coaxial horn adapter space, leaving the motor face clear.
+            start = sv.cfg.overall / 2 + l.axial_clearance - (sv.relief if is_knee else 0)
+            end = l.gap / 2 + l.cheek
+            local(
+                "Hub" + label,
+                cylinder(1, end - start, (0, 1, 0)),
+                offset,
+                (start + end) / 2,
+                z,
+                gold,
+            )
         local(
-            "Cheek", yplane(sc("FemurCheek")), l.coxa + l.femur / 2, -l.gap / 2, z, rim
+            "Cheek", yplane(sc("FemurCheek")), l.coxa + l.femur / 2, -cheek_y, z, rim
         )
         local(
             "Drive",
@@ -770,12 +857,13 @@ for side, sign in [("L", 1), ("R", -1)]:
             shell,
         )
         for t in (-1, 1):
+            face = (cheek_y if t < 0 else l.gap / 2) + l.cheek
             for ix, at in enumerate([l.coxa, knee]):
                 local(
                     "Button" + str(t) + "_" + str(ix),
                     cylinder(l.width * 0.39, 1, (0, 1, 0)),
                     at,
-                    t * (l.gap / 2 + l.cheek + 0.5),
+                    t * (face + 0.5),
                     z,
                     shell,
                 )
@@ -783,7 +871,7 @@ for side, sign in [("L", 1), ("R", -1)]:
                     "Dot" + str(t) + "_" + str(ix),
                     cylinder(l.width * 0.19, 0.35, (0, 1, 0)),
                     at,
-                    t * (l.gap / 2 + l.cheek + 1.175),
+                    t * (face + 1.175),
                     z,
                     dark,
                 )
@@ -822,7 +910,7 @@ for side, sign in [("L", 1), ("R", -1)]:
         ]
     ).translate((x, a.y - a.reach / 2, bridge_z + l.cheek / 2))
     hanger = arm_hanger.rotate((0, 0, 0), (0, 0, 1), -sign * 90).translate(
-        (x, a.y - a.reach, a.z + asv.offset_est + pr.ear_gap)
+        (x, a.y - a.reach, a.z + asv.offset_est + pr.cleat_gap)
     )
     bracket = (
         shoulder.fuse(hanger)
@@ -853,11 +941,12 @@ for side, sign in [("L", 1), ("R", -1)]:
     place(side + "Riser", riser, (x, a.y, b.floor + b.tray / 2), shell)
     place(
         side + "Pedestal",
-        station_tray(True, sign, "A" + side),
+        tray(True),
         (x, a.y + s_arm.off, arm_floor_z),
         shell,
         -90,
     )
+    stations.append((asv, x, a.y + s_arm.off, -90, sign, arm_floor_z, "A" + side, "A"))
     place(
         side + "Rail",
         box(hw.rail_w, asv.ear_span, hw.rail_t, 1),
@@ -904,22 +993,14 @@ chassis_names = [
     or n.split("_")[-1] in ("Rail", "Riser", "Pedestal")
     or n[1:] in ("Rail", "Riser", "Pedestal")
 ]
+# The plate also fills the rounded lower rim of the belly, which would neck the cored rim to 0.1 mm.
 under = (
     cq.Workplane("XY")
-    .box(b.x, b.y, hw.rail_t, centered=(True, True, False))
+    .box(b.x, b.y, hw.rail_t + b.lip, centered=(True, True, False))
     .edges("|Z")
     .fillet(b.corner)
     .val()
     .translate((0, 0, b.floor - hw.rail_t))
-)
-under = under.cut(
-    *[
-        cylinder(pr.hardware['through'][2] / 2 + 0.3, 4 * hw.rail_t).translate(
-            (sx_ * (d.x / 2 - d.inset), d.dy + sy_ * (d.y / 2 - d.inset), b.floor)
-        )
-        for sx_ in (-1, 1)
-        for sy_ in (-1, 1)
-    ]
 )
 chassis = under
 for n in chassis_names:
@@ -932,6 +1013,142 @@ for n in chassis_names:
             chassis = chassis.fuse(
                 cq.Solid.extrudeLinear(face, cq.Vector(0, 0, -drop))
             )
+
+# Coring. Every pocket is open upward over a closed skin, so the bed face stays flat and
+# nothing bridges. Sizes are in print.core, z from the bed.
+co = SimpleNamespace(**pr.core)
+frame_top = b.floor + b.wall + b.frame_t
+
+
+def outline(inset, z0, z1):
+    return (
+        cq.Workplane("XY", origin=(0, 0, z0))
+        .rect(b.x - 2 * inset, b.y - 2 * inset)
+        .extrude(z1 - z0)
+        .edges("|Z")
+        .fillet(b.corner - inset)
+        .val()
+    )
+
+
+def on_station(x, y, angle, sh):
+    return sh.rotate((0, 0, 0), (0, 0, 1), angle).translate((x, y, 0))
+
+
+belly_prism = outline(0, bed, bed + 60)
+shelf_w = pr.label_h + 2.0
+footprints, pockets, labels = [], [], []
+for sv, sx, sy, angle, side, floor_at, station, kind in stations:
+    g = saddle_dims(sv, pr, hw.plug, hw.wire_radius)
+    at_station = partial(on_station, sx, sy, angle)
+    y0, y1 = sorted((side * (g.width / 2 - 0.5), side * (g.width / 2 + shelf_w)))
+    # The shelf is flush with the frame over the belly and a thin plate outside it.
+    shelf = at_station(cuboid(-g.lead_outer, g.outer, y0, y1, bed, bed + co.shelf))
+    raised = at_station(cuboid(-g.lead_outer, g.outer, y0, y1, bed, frame_top))
+    chassis = chassis.fuse(shelf, raised.intersect(belly_prism))
+    footprints.append(
+        at_station(
+            cuboid(-g.lead_outer, g.outer, min(-g.width / 2, y0), max(g.width / 2, y1), bed, bed + 30)
+        )
+    )
+    # Pocket under the servo. An arm saddle's lead tunnel dips below the pocket rim.
+    lead_wall = co.wall if g.bottom > 0 else 1 + co.skin
+    pockets.append(
+        at_station(
+            cuboid(
+                -g.inner + lead_wall,
+                g.inner - co.wall,
+                -g.width / 2 + co.wall,
+                g.width / 2 - co.wall,
+                bed + co.saddle_skin,
+                floor_at + 0.01,
+            )
+        )
+    )
+    # Label: station ID and a lead arrow debossed, servo type letter raised. Reads from outside
+    # the pocket, the arrow points along the lead (local -x).
+    yc = side * (g.width + shelf_w) / 2
+    flip = 0 if side > 0 else 180
+    h, st = pr.label_h, pr.label_stroke
+    text, tw_ = text_segments(station, h, st)
+    mark, mw = text_segments(kind, h, st)
+    arrow_len, gap = 1.4 * h, 1.0
+    total = arrow_len + gap + tw_ + 1.6 + mw
+    assert total + 2 * st <= 2 * g.inner, "Label longer than the pocket"
+    x = -total / 2
+    arrow = transform(arrow_segments(arrow_len, 0.45 * h), x + arrow_len / 2, yc, 180)
+    x += arrow_len + gap
+    text = transform(transform(text, 0, 0, flip), x + tw_ / 2, yc)
+    x += tw_ + 1.6
+    mark = transform(transform(mark, 0, 0, flip), x + mw / 2, yc)
+    labels.append((at_station, arrow + text, mark))
+chassis = chassis.cut(*pockets)
+
+
+def slab(x0, x1, y0, y1):
+    return cuboid(x0, x1, y0, y1, bed, bed + 30)
+
+
+def ribs(xs, ys):
+    w = co.wall / 2
+    return [slab(x - w, x + w, -60, 60) for x in xs] + [slab(-60, 60, y - w, y + w) for y in ys]
+
+
+# Pack seat: open cells under the pad, with a solid block at the clipped corner.
+hx, hy = p.x / 2, p.y / 2
+cells = cuboid(
+    -hx + co.wall, hx - co.wall, p.dy - hy + co.wall, p.dy + hy - co.wall, bed + co.skin, seat_z + 1
+).cut(
+    *ribs(co.seat_ribs_x, [p.dy]),
+    slab(-hx - 1, -hx + co.seat_corner, p.dy + hy - co.seat_corner, p.dy + hy + 1),
+)
+# Belly plate around the seat.
+ring = outline(co.wall, bed + co.skin, bed + 8).cut(
+    slab(-hx - b.wall, hx + b.wall, p.dy - hy - b.wall, p.dy + hy + b.wall),
+    *footprints,
+    *[cq.Solid.makeCylinder(co.bolt_land_d / 2, 30, cq.Vector(x, y, bed)) for x, y in bolts],
+    *[cq.Solid.makeCylinder(co.peg_land_d / 2, 30, cq.Vector(x, y, bed)) for x, y, _ in guard_pegs],
+    *[
+        slab(x - co.mark_pad[0] / 2, x + co.mark_pad[0] / 2, y - co.mark_pad[1] / 2, y + co.mark_pad[1] / 2)
+        for x, y in pr.pack_marks
+    ],
+    *ribs(co.plate_ribs_x, co.plate_ribs_y),
+)
+chassis = chassis.cut(cells, ring)
+# The lands also close the gap to the pack seat, which would leave 0.25 to 0.65 mm beside the holes.
+for x, y, keyed in guard_pegs:
+    chassis = chassis.fuse(cq.Solid.makeCylinder(co.peg_land_d / 2, frame_top - bed, cq.Vector(x, y, bed)))
+chassis = chassis.cut(
+    *[
+        cq.Solid.makeCylinder(
+            (pr.guard_key_peg_hole if keyed else pr.peg_hole) / 2, 10, cq.Vector(x, y, frame_top - b.frame_t)
+        )
+        for x, y, keyed in guard_pegs
+    ]
+).clean()
+rims = [
+    e
+    for e in chassis.Edges()
+    if abs(e.BoundingBox().zmin - seat_z) < 1e-4
+    and e.BoundingBox().zlen < 1e-4
+    and abs(e.Center().x) < hx - co.wall + 0.01
+    and abs(e.Center().y - p.dy) < hy - co.wall + 0.01
+]
+chassis = chassis.fillet(co.rib_round, rims)  # no sharp rib under the pouch pad
+for at_station, text, mark in labels:
+    def on_shelf(segs, z0, z1):
+        low = at_station(bars(segs, pr.label_stroke, bed + co.shelf + z0, bed + co.shelf + z1))
+        high = at_station(bars(segs, pr.label_stroke, frame_top + z0, frame_top + z1))
+        return [sh for sh in (low.cut(belly_prism), high.intersect(belly_prism)) if sh.Volume() > 1e-6]
+
+    before = chassis.Volume()
+    chassis = chassis.cut(*on_shelf(text, -pr.label_depth, 1.0))
+    expect = bars(text, pr.label_stroke, -pr.label_depth, 0).Volume()
+    assert abs(before - chassis.Volume() - expect) < 0.01 * expect, "Station label not fully in the shelf"
+    chassis = chassis.fuse(*on_shelf(mark, -0.01, pr.label_depth))
+for x, y in bolts:
+    chassis = chassis.fuse(cq.Solid.makeCylinder(cl.od / 2, d.z - bed, cq.Vector(x, y, bed)))
+    chassis = chassis.cut(*column_bore(x, y))
 chassis = chassis.clean()
 if len(chassis.Solids()) != 1:
     for sol in chassis.Solids():
@@ -939,7 +1156,6 @@ if len(chassis.Solids()) != 1:
         print("chassis fragment", round(sol.Volume()), [round(v, 1) for v in (bb.xmin, bb.xmax, bb.ymin, bb.ymax, bb.zmin, bb.zmax)])
     raise AssertionError("Chassis pieces must touch")
 # Pack polarity marks, debossed into the frame top beside the pouch: "+" at the clipped seat corner.
-frame_top = b.floor + b.wall + b.frame_t
 for (mx, my), sym in zip(pr.pack_marks, "+-"):
     segs, _ = text_segments(sym, 1.5 * pr.label_h, pr.label_stroke + 0.2)
     segs = transform(segs, mx, my)
@@ -960,6 +1176,23 @@ for tab_ in canopy_add:
 canopy_final = canopy_final.cut(*canopy_cut).clean()
 assert len(canopy_final.Solids()) == 1, "Shell tabs must touch the canopy wall"
 place("Canopy", canopy_final, (0, 0, 0), shell)
+# Straight driver access from under the robot to the four deck screws and, before the board goes
+# in, from behind to the bezel screws.
+for x, y in bolts:
+    driver = cq.Solid.makeCylinder(cl.driver_d / 2, cone_z, cq.Vector(x, y, 0))
+    for n, obj in parts.items():
+        assert driver.intersect(obj).Volume() < 1e-3, ("Deck screw blocked by", n)
+for sx_ in (-1, 1):
+    head_d = pr.hardware["ear"][2] + 0.4
+    driver = cylinder(head_d / 2, 20, (0, 1, 0)).translate(
+        (sx_ * pr.bezel_screw_x, back + b.cap_wall + 10.05, fz + pr.bezel_screw_dz)
+    )
+    assert driver.intersect(parts["Canopy"]).Volume() < 1e-3, "Bezel screw head blocked"
+# Poka-yoke: a shin blade turned over meets the peg with its smaller screw hole.
+blade = parts["LM_Blade1"]
+mid = blade.BoundingBox()
+turned = blade.rotate((l.mid + l.coxa + l.femur, mid.center.y, 0), (l.mid + l.coxa + l.femur, mid.center.y, 1), 180)
+assert turned.intersect(parts["LM_Foot"]).Volume() > 0.5, "Flipped shin blade would seat"
 assert sum("Servo" in n for n in parts) == 22
 assert sum("Horn" in n for n in parts) == 22
 assert sum("JR" in n for n in parts) == 22
@@ -982,6 +1215,8 @@ printed = {
             "Rail",
             "Pedestal",
             "Hanger",
+            "PinHip",
+            "PinKnee",
         )
     )
     or n[1:].startswith(
@@ -1011,6 +1246,8 @@ if face_d:
     sys.exit(0)
 
 (out / "polymer_cm3.json").write_text(json.dumps(printed, indent=2) + "\n")
+# Every modelled item, for scripts/parts.py (ERP numbers, BOM, assembly list).
+(out / "instances.json").write_text(json.dumps(sorted(parts)) + "\n")
 from plate_parts import export_parts
 from proof import proof_fixture
 

@@ -17,22 +17,41 @@ c = json.loads((root / "config/crabby.json").read_text())
 l, h, s, b, w = [
     SimpleNamespace(**c[k]) for k in ("leg", "hardware", "afrc", "pack", "sweep")
 ]
-poly = json.loads((out / "polymer_cm3.json").read_text())
+
+
+def printed_mass(volumes):
+    """Grams per printed part: sliced where plates.py has seen this geometry, else volume x 1.10."""
+    path = out / "P1S/slices.json"
+    sliced, grams = {}, {}
+    for plate in json.loads(path.read_text()) if path.exists() else []:
+        for name, value in plate["net_g"].items():
+            sliced[name] = value, plate["volume_mm3"][name] / 1000
+    for name, volume in volumes.items():
+        value, seen = sliced.get(name, (0, 0))
+        fresh = abs(seen / volume - 1) < 0.01  # the mesh is faceted
+        grams[name] = (value, "sliced") if fresh else (volume * 1.10, "volume")
+    return grams
+
+
+printed = printed_mass(json.loads((out / "polymer_cm3.json").read_text()))
+by_source = {
+    source: [g for g, s_ in printed.values() if s_ == source] for source in ("sliced", "volume")
+}
 mass = {
-    "polymer at 1.10 g/cm3": sum(poly.values()) * 1.10,
+    f"printed parts, sliced PETG and PLA ({len(by_source['sliced'])} parts)": sum(by_source["sliced"]),
+    f"printed parts, volume at 1.10 g/cm3 ({len(by_source['volume'])} parts)": sum(by_source["volume"]),
     "12 hip and yaw drives (D1708MG)": 12 * s.mass_g,
     "6 knee drives (BMS-101DMG)": 6 * c["knee_servo"]["mass_g"],
     "4 arm drives (EMAX ES9251 II)": 4 * c["arm_servo"]["mass_g"],
     "22 leads and JR plugs (estimated)": 22 * h.lead_mass_est_g,
     "22 horns and screws (estimated)": 22 * h.horn_mass_est_g,
-    "bearings": 12 * c["bearing"]["mass_g"],
     "board with headers (estimated)": 21,
     b.model: b.mass_g,
     "protection, padding and temperature harness (estimated)": 6,
     "display WEO012864D slide-in (no carrier)": 3,
     "Faceboard PCB, VL53L8CX, parts and 6-pin cable (estimated)": c["face"]["mass_g"],
     "2 antenna LEDs, resistors and 30 AWG wire (estimated)": 0.8,
-    "posts, pivots, covers and other fixings (estimated)": 8,
+    "screws, lens and other fixings (estimated)": 8,
 }
 total = sum(mass.values())
 api = firmware()
@@ -105,6 +124,7 @@ for gait, style in enumerate(("tripod", "wave")):
     )
 report = dict(
     mass_g=mass,
+    printed_g={n: g for n, (g, _) in printed.items()},
     total_g=total,
     listed_torque_5v_kgf_cm=s.torque_5v_kgcm,
     listed_deg_s=60 / s.sec_60_5v,
@@ -113,4 +133,4 @@ report = dict(
     gaits=results,
 )
 (out / "loads.json").write_text(json.dumps(report, indent=2) + "\n")
-print(json.dumps(report, indent=2))
+print(json.dumps({k: v for k, v in report.items() if k != "printed_g"}, indent=2))
