@@ -33,7 +33,7 @@ Qty,Ref,Value,Footprint,LCSC,Process,Catalog
 6,C27 C13 C14 C19 C23 C24,22u,Capacitor_SMD:C_0805_2012Metric,C48986262,Top SMT,https://jlcpcb.com/partdetail/C48986262
 1,U4,BQ24074RGTR,Package_DFN_QFN:QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm,C54313,Top SMT,https://jlcpcb.com/partdetail/C54313
 1,U5,TPS61288RQQR,CRABBY:RQQ0011A,C5219223,Top SMT,https://jlcpcb.com/partdetail/C5219223
-1,U7,TPS22990DMLT,CRABBY:DML0010A,C2653782,Top SMT,https://jlcpcb.com/partdetail/C2653782
+1,U7,TPS22990NDMLT,CRABBY:DML0010A,C2150113,Top SMT,https://jlcpcb.com/partdetail/C2150113
 1,U8,TLV803EA30DBZR,Package_TO_SOT_SMD:SOT-23,C5218924,Top SMT,https://jlcpcb.com/partdetail/C5218924
 3,R35 R36 R37,2k,Resistor_SMD:R_0603_1608Metric,C22975,Top SMT,https://jlcpcb.com/partdetail/C22975
 1,R38,68k,Resistor_SMD:R_0603_1608Metric,C23231,Top SMT,https://jlcpcb.com/partdetail/C23231

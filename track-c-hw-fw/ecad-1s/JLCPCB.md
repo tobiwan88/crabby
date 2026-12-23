@@ -1,6 +1,6 @@
-# Crabby A4 · 1S · prototype quotation request
+# Crabby A4 · 1S · prototype assembly notes
 
-Please quote two assembled engineering samples, including the minimum bare PCB lot, Standard PCBA, top side only, 108 SMT components per board. Please return itemized tooling, sourcing, assembly and inspection costs and estimated lead time. This is a DFM and availability request only. Please hold fabrication until the placement preview and all exceptions have been approved.
+Please build two assembled engineering samples, including the minimum bare PCB lot, Standard PCBA, top side only, 108 SMT components per board. Start production only after we have approved the production file and the placement preview.
 
 ## Upload set
 
@@ -10,7 +10,7 @@ Please quote two assembled engineering samples, including the minimum bare PCB l
 
 ## Sourcing
 
-On 2026-12-22 [U7 C2653782](https://jlcpcb.com/partdetail/C2653782) showed just two pieces. The previous C962990 showed zero. [TPS22990DMLT](https://www.ti.com/product/TPS22990/part-details/TPS22990DMLT) uses the smaller reel and retains DML-10 and quick output discharge. Exclude TPS22990N variants without discharge per the [TI datasheet](https://www.ti.com/lit/ds/symlink/tps22990.pdf). Hold for confirmed supply including losses. Please confirm the listed JLCPCB inventory for two assemblies plus attrition. Flag any shortages or special handling before ordering. Do not substitute, bridge or omit components.
+U7 is [TPS22990NDMLT, C2150113](https://jlcpcb.com/partdetail/C2150113). C2653782 and C962990 sold out in December 2026. The N variant has the same pins, lands and on-resistance but no output discharge. PG empties `VBAT_SW` through R50 instead, in about a second. [pcba_spice.py](../../track-b-sim/pcba_spice.py) covers this. Do not substitute, bridge or omit components.
 
 ## Assembly review required
 
@@ -18,7 +18,7 @@ Please review the footprints in DFM.txt against the [general 0.25 × 0.25 mm SMD
 
 ## DFM questions
 
-1. Confirm stack, dielectric thicknesses and USB geometry for 90 Ω differential. From top to bottom use signal, continuous GND, power, power, continuous GND, signal. Quote 1 oz copper on all six layers. Flag any copper thickness or stack changes.
+1. Any standard 6-layer 1.6 mm build is fine. No impedance control: USB runs at 12 Mbit/s over 30 mm. From top to bottom use signal, continuous GND, power, power, continuous GND, signal. Use 1 oz copper on all six layers. Flag any copper thickness or stack changes.
 2. Confirm epoxy-filled, planarized, copper-capped vias in pad. Check U4/U7 exposed pads, U5 switch lands and vias at C22 positive, C25 negative and both C31 lands. Inspect both lands of each polymer capacitor for planar surfaces. Do not substitute simple tenting.
 3. Review mask registration, mask dams and paste reduction against the assembled pad shapes. Check U3 spacing down to 0.15 mm, U4 QFN-16 0.5 mm pitch thermal pad, U5 composite sections 0.225 mm and U7 lead width 0.24 mm with joined extensions. Advise on stencil and hidden-joint X-ray inspection.
 4. Check J3 plated slots, USB edge clearance, J4 1.90 mm finished plated holes, mounting holes and rear probe access. Confirm module and IC orientations (`U1–U9`, `D4`), diode stripes (`D1, D2, D5`) and `C22/C25/C31` (EIA-7343-28) polarity against the placement preview. Report any ambiguous rotations before assembly.

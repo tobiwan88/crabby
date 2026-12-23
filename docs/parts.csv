@@ -63,3 +63,4 @@ A3 6 contact JST SH ToF port,C160405,SM06B-SRSS-TB(LF)(SN),"SMD,P=1mm,Surface Mo
 ToF sensor ref (Pololu #3419 breakout),C7386355,VL53L8CXV0GC/1,LGA-16,InStock,Extended,Standard Only,,https://jlcpcb.com/partdetail/C7386355,https://www.lcsc.com/product-detail/C7386355.html
 3V3 divider upper 47k 1%,C25819,0603WAF4702T5E,0603,InStock,Basic,Economic and Standard,,https://jlcpcb.com/partdetail/C25819,https://www.lcsc.com/product-detail/C25819.html
 3V3 divider lower 15k 1%,C22809,0603WAF1502T5E,0603,InStock,Basic,Economic and Standard,,https://jlcpcb.com/partdetail/C22809,https://www.lcsc.com/product-detail/C22809.html
+A4 U7 load switch without output discharge,C2150113,TPS22990NDMLT,WSON-10,InStock,Extended,Standard Only,,https://jlcpcb.com/partdetail/C2150113,https://www.lcsc.com/product-detail/C2150113.html
