@@ -1,0 +1,5 @@
+nvs,     data, nvs,     0x9000,   0x6000
+phy,     data, phy,     0xf000,   0x1000
+app,     app,  factory, 0x10000,  0x500000
+model,   data, spiffs,  ,         0x200000
+faces,   data, spiffs,  ,         0x40000
