@@ -1,0 +1,47 @@
+erp,name,model,type,supplier,url,cad,spare,note
+CR-1001,Chassis,Chassis,print,,,Chassis,0,"One print: belly, frame, saddles, pack seat"
+CR-1002,Canopy,Canopy,print,,,Canopy,0,"Print upside down, no supports"
+CR-1003,Pack guard,PackGuard,print,,,PackGuard,0,"One fat peg, fits one way"
+CR-1004,Bezel,Bezel,print,,,Bezel,0,
+CR-1005,Blush pad left,Blush1,print,,,Blush1,0,Handed by peg spacing
+CR-1006,Blush pad right,Blush-1,print,,,Blush-1,0,Handed by peg spacing
+CR-1007,Feeler,Feeler,print,,,Feeler-?1,0,
+CR-1008,Leg bridge with hip cleat,Bridge,print,,,[LR][FMR]_Bridge,0,
+CR-1009,Femur cheek with tie,FemurCheek,print,,,[LR][FMR]_Cheek,0,
+CR-1010,Femur drive plate,FemurDrive,print,,,[LR][FMR]_Drive,0,
+CR-1011,"Shin blade, removable",Tibia,print,,,[LR][FMR]_Blade1,0,"Peg and one screw, seats one way round"
+CR-1012,Foot with fixed blade,TibiaFixed,print,,,[LR][FMR]_Foot,0,One print with sole and knee cleat
+CR-1013,Hip pivot cap,HipCap,print,,,[LR][FMR]_PinHip,2,Wear untested
+CR-1014,Knee pivot pin,KneePin,print,,,[LR][FMR]_PinKnee,2,Fit before the knee servo
+CR-1015,Shoulder left,Shoulder-L,print,,,LShoulder,0,Marked L underneath
+CR-1016,Shoulder right,Shoulder-R,print,,,RShoulder,0,Marked R underneath
+CR-1017,Forearm,Arm,print,,,[LR]Arm,0,
+CR-1018,Mitten left,Mitten-L,print,,,LClaw,0,
+CR-1019,Mitten right,Mitten-R,print,,,RClaw,0,
+CR-1901,Fit coupon,FitCoupon,print,,,,0,"Fixture, print first, one in PETG and one in PLA"
+CR-1902,Hip/yaw servo gauge,AFRCGauge,print,,,,0,Fixture
+CR-1903,Knee servo gauge,KneeGauge,print,,,,0,Fixture
+CR-1904,Arm servo gauge,ArmGauge,print,,,,0,Fixture
+CR-2001,"Servo hip and yaw, JR 150 mm lead",AFRC D1708MG,buy,AFRC,https://www.hk-afrc.com/products/afrc-d1708mg-metal-gear-43g-micro-digital,[LR][FMR]_Servo(Yaw|Hip),2,Sample 3 first; verify mounting geometry. Horn and screws included
+CR-2002,Servo knee,BlueBird BMS-101DMG,buy,Blue Bird,https://www.blue-bird-model.com/products_detail/65.htm,[LR][FMR]_ServoKnee,1,Sample first; dimensions and 19T spline unverified. Horn and screws included
+CR-2003,Servo arm,EMAX ES9251 II,buy,Hyperflight,https://www.hyperflight.co.uk/products.asp?code=EMAX-ES9251&name=emax-es9251-ii-submicro-servo-0-9kg-cm-0-08s-3-8g-8mm,[LR]Servo(Yaw|Pitch),1,Sample first; dimensions unverified. Horn and screws included
+CR-3001,Screw thread-forming M1.6 x 4,M1.6x4,buy,,,,62,"Pilot 1.35 mm"
+CR-3002,Screw thread-forming M1.6 x 3,M1.6x3,buy,,,,18,
+CR-3003,Screw M2 x 6 for horns,M2x6,buy,,,,12,Bridge and shoulder ends. Match the thread to the sampled horn
+CR-3008,Display lens,Lens,buy,,,Glass,0,Envelope only
+CR-3009,Screw thread-forming M2 x 10 countersunk,M2x10 90 deg,buy,,,,6,"Deck screws. Head up to 3.8 mm, pilot 1.65 mm"
+CR-3010,Screw thread-forming M2 x 6 pan head,M2x6 plastic,buy,,,,14,"Leg tie screws. Pilot 1.65 mm, no insert"
+CR-4001,Mainboard PCBA,ecad-1s Rev A4,pcba,JLCPCB,,PCB,1,Includes hand-soldered fittings. Electronic BOM: track-c-hw-fw/ecad-1s/bom.csv
+CR-4002,Faceboard PCBA,FACE Rev C,pcba,JLCPCB,,Faceboard,1,Electronic BOM: track-c-hw-fw/ecad-face/bom.csv
+CR-4003,OLED display,Winstar WEO012864DWPP3N00F00,buy,,,OLED,1,Qualify 40 mm tail with FACE C J2 before ordering
+CR-4004,LED 0805 warm amber,0805 amber,buy,,,AntennaLED-?1,2,"Antenna light, wiring is a proposal"
+CR-5001,"LiPo 1S 2000 mAh, protected",103450,buy,,,Pack_103450,1,Factory PCM required. Verify PH2 leads and current rating
+CR-5002,Pack foam pad,Foam,buy,,,Foam,0,With dielectric guard film
+CR-5003,NTC thermistor,Semitec 103AT-2,buy,Digi-Key,https://www.digikey.de/en/products/detail/semitec-usa-corp/103AT-2/16579059,,1,"Bonded to pack, J6 pins 3 and 4"
+CR-5004,Temperature interlock,TBD,buy,,,,0,Verify fail-off before live charging
+CR-5005,Power switch with harness,C&K 7101SYZBE,buy,Digi-Key,https://www.digikey.de/de/products/detail/c-k/7101SYZBE/13113,,1,
+CR-6001,"Cable JST-SH 6-way, pre-crimped",JST-SH 6p,buy,,,,1,"A4 J7 to FACE J1, straight 1 to 6"
+CR-6002,Captive simulator lead pair,See bench-bom.csv,buy,,,,1,Bench fixture
+CR-7001,Head computer (optional),Seeed XIAO ESP32S3 Sense,buy,,,,0,Camera and microphone
+CR-7002,Audio amplifier (optional),MAX98357A module,buy,,,,0,
+CR-7003,Speaker 4 ohm (optional),TBD,buy,,,,0,

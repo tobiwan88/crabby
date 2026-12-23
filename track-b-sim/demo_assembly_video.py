@@ -148,7 +148,7 @@ def main():
         elif k < INTRO + n:
             j = k - INTRO
             f = n / 150
-            caption(im, "22 servos. One printed chassis.", "Almost no glue: screws and heat-set inserts.", fade(j, 4, int(44 * f), 8))
+            caption(im, "22 servos. One printed chassis.", "Almost no glue: thread-forming screws and pegs.", fade(j, 4, int(44 * f), 8))
             caption(im, "Poka-yoke by design", "Keyed pockets and an asymmetric board: parts fit one way only.", fade(j, int(48 * f), int(76 * f), 8))
             caption(im, "Two boards, one face", "OLED and time-of-flight sensor on a single carrier PCB.", fade(j, int(78 * f), int(102 * f), 8))
             caption(im, "Back together in minutes", "Legs first, test each stage, canopy last.", fade(j, int(108 * f), n, 8))

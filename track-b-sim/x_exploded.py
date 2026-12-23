@@ -113,7 +113,7 @@ def run_blender(samples: int, frames_dir=None, n_frames=0, res=(1280, 720)):
             return mats["coral"]
         if "Horn" in name or "Hub" in name or "Pin" in name or name in ("XT30", "XT30Mate", "LPins", "RPins") or name.endswith("Bridge"):
             return mats["marigold"]
-        if name in ("Shield", "USB", "Polymer0", "Polymer1") or name.startswith("BoardPost"):
+        if name in ("Shield", "USB", "Polymer0", "Polymer1"):
             return mats["metal"]
         if name.startswith(("C", "R")) and name[1:].isdigit():
             return mats["muted"]
@@ -139,8 +139,6 @@ def run_blender(samples: int, frames_dir=None, n_frames=0, res=(1280, 720)):
             return Vector((0, 0, 96))
         if n.startswith(("Eye", "Smile", "Panel", "OLED", "Glass", "Bezel")):
             return Vector((0, -60, 68))
-        if n.startswith("BoardPost"):
-            return Vector((0, 0, 14))
         if n in ("PackGuard", "Foam") or n.startswith("GuardLeg"):
             return Vector((0, 0, -36))
         if n in ("Pack_103450", "PackSeat"):

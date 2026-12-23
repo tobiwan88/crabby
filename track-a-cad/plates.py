@@ -1,7 +1,14 @@
-"""Rebuild editable P1S projects and validate each with the installed Bambu Studio."""
+"""Rebuild editable P1S projects and validate each with the installed Bambu Studio.
+
+print.profiles in config/crabby.json picks material, walls, infill, shells and brim per plate.
+print.materials holds the shrinkage and hole compensation of each material, both start values
+to correct with the fit coupon.
+slices.json also holds the net grams of each part (no purge, brim or support) for the mass ledger.
+"""
 
 import json, sys, tempfile, subprocess, shutil, zipfile, re
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 from collections import defaultdict
 from xml.etree import ElementTree as ET
 
@@ -16,34 +23,57 @@ for part in json.loads((folder / "manifest.json").read_text()):
     groups[part["plate"]].append(part)
 
 
-def slice_plate(material, plate, records, tmp):
-    dest = folder / material
-    dest.mkdir(exist_ok=True)
-    label = plate[:2]
+def net_grams(gcode, slice_info, total):
+    """Filament per part from the G-code, scaled to the slicer total."""
+    ids = {
+        o.get("identify_id"): o.get("name").removesuffix(".stl")
+        for o in ET.fromstring(slice_info).iter("object")
+    }
+    used, spent = defaultdict(float), 0.0
+    part = next(iter(ids.values())) if len(ids) == 1 else None
+    feature = ""
+    for line in gcode.splitlines():
+        if line.startswith("; FEATURE: "):
+            feature = line[11:]
+        elif line.startswith("; start printing object, unique label id: ") and len(ids) > 1:
+            part = ids[line.rsplit(" ", 1)[1]]
+        elif line.startswith("; stop printing object") and len(ids) > 1:
+            part = None
+        elif move := re.match(r"G[123] (?=.*[XY]).*E([.\d]+)", line):  # extruding moves and arcs
+            spent += float(move[1])
+            if part and feature not in ("Brim", "Skirt", "Custom", ""):
+                used[part] += float(move[1])
+    return {n: round(e / spent * total, 3) for n, e in used.items()}
+
+
+def slice_plate(plate, records, tmp):
+    dest = folder / "Projects"
     settings = bs.flatten("process", "0.16mm Optimal @BBL X1C")
-    supports = label in ("06", "07")
-    brim = label in ("06", "07", "05", "01", "09")
+    profile = {**cfg["profiles"]["default"], **cfg["profiles"].get(plate.split("_")[0], {})}
+    material = profile["material"]
+    fit = cfg["materials"][material]
+    preset = fit.get("filament", bs.FILAMENT[material])
+    filament = bs.flatten("filament", preset)
+    assert bs.MACHINE in filament["compatible_printers"], (material, "has no P1S profile")
+    filament["filament_shrink"] = [f"{fit['shrink_pct']}%"]
     settings.update(
-        wall_loops=str(cfg["walls"]),
-        sparse_infill_density=f"{cfg['infill']}%",
+        wall_loops=str(profile["walls"]),
+        sparse_infill_density=f"{profile['infill']}%",
         sparse_infill_pattern="gyroid",
         curr_bed_type="Textured PEI Plate",
         enable_prime_tower="0",
-        brim_type="outer_only" if brim else "no_brim",
-        brim_width=str(cfg["brim"]),
-        enable_support=str(int(supports)),
-        support_type="normal(auto)",
-        support_on_build_plate_only="1",
-        support_interface_top_layers="3",
-        support_top_z_distance="0.24" if material == "PETG" else "0.2",
-        top_shell_layers="5",
-        bottom_shell_layers="4",
+        brim_type="outer_only" if profile["brim"] else "no_brim",
+        brim_width=str(profile["brim"]),
+        xy_hole_compensation=str(fit["hole_comp"]),
+        enable_support="0",
+        top_shell_layers=str(profile["top"]),
+        bottom_shell_layers=str(profile["bottom"]),
         wall_generator="arachne",
     )
     for kind, data in [
         ("machine", bs.flatten("machine", bs.MACHINE)),
         ("process", settings),
-        ("filament", bs.flatten("filament", bs.FILAMENT[material])),
+        ("filament", filament),
     ]:
         (tmp / f"{kind}.json").write_text(json.dumps(data))
     args = [
@@ -81,7 +111,7 @@ def slice_plate(material, plate, records, tmp):
         conf = json.loads(f.read("Metadata/project_settings.config"))
         assert (
             conf["printer_settings_id"] == bs.MACHINE
-            and conf["filament_settings_id"][0] == bs.FILAMENT[material]
+            and conf["filament_settings_id"][0] == preset
         ), (conf["printer_settings_id"], conf["filament_settings_id"])
         model = ET.fromstring(f.read("3D/3dmodel.model"))
         assert len(model.findall(".//{*}build/{*}item")) == len(records)
@@ -100,8 +130,10 @@ def slice_plate(material, plate, records, tmp):
             assert len(set(re.findall(r"; start printing object.*", first))) == len(
                 records
             ), plate
-        if label == "06":
-            assert "; FEATURE: Support" in gcode
+        assert "; FEATURE: Support" not in gcode, plate
+        assert conf["filament_shrink"] == filament["filament_shrink"], conf["filament_shrink"]
+        assert float(conf["xy_hole_compensation"]) == fit["hole_comp"]
+        slice_info = f.read("Metadata/slice_info.config").decode()
         assert conf["curr_bed_type"] == "Textured PEI Plate" and conf[
             "layer_height"
         ] == str(cfg["layer"])
@@ -113,25 +145,33 @@ def slice_plate(material, plate, records, tmp):
             and min(b["x"], b["y"]) >= 0
             and max(b["x"] + b["width"], b["y"] + b["depth"]) <= 256
         )
+    grams = info["filaments"][0]["total_used_g"]
+    net = net_grams(gcode, slice_info, grams)
+    assert set(net) == {r["name"] for r in records}, (plate, net)
     result = dict(
         material=material,
         plate=plate,
         parts=len(records),
-        grams=round(info["filaments"][0]["total_used_g"], 2),
+        grams=round(grams, 2),
+        net_g=net,
+        volume_mm3={r["name"]: r["volume_mm3"] for r in records},
+        profile=profile,
         seconds=round(info["total_predication"]),
-        supports=supports,
-        brim=brim,
         warning=info.get("warning_message", ""),
     )
-    print(result, flush=True)
+    print({k: v for k, v in result.items() if k not in ("net_g", "volume_mm3")}, "net", round(sum(net.values()), 2), flush=True)
     shutil.copyfile(tmp / "project.3mf", dest / (plate + ".3mf"))
     return result
 
 
 if __name__ == "__main__":
-    results = []
-    for material in ("PETG", "PLA"):
-        for plate, records in sorted(groups.items()):
-            with tempfile.TemporaryDirectory() as work:
-                results.append(slice_plate(material, plate, records, Path(work)))
+    def job(item):
+        with tempfile.TemporaryDirectory() as work:
+            return slice_plate(*item, Path(work))
+
+    dest = folder / "Projects"
+    shutil.rmtree(dest, ignore_errors=True)
+    dest.mkdir()
+    with ThreadPoolExecutor(4) as pool:
+        results = list(pool.map(job, sorted(groups.items())))
     (folder / "slices.json").write_text(json.dumps(results, indent=2) + "\n")

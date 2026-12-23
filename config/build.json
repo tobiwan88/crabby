@@ -1,0 +1,120 @@
+{
+ "_": "Assembly steps for scripts/parts.py. Quantities of CAD parts must add up to the CAD count.",
+ "cad_ignore": {
+  "parts inside a PCBA": "(C|D|F|J|L|R|SW|U)\\d+|Polymer\\d|WROOM|Shield|IMU|USB|XT30|[LR]Header|[LR]Pins|FaceJ\\d|ToFSensor",
+  "supplied with a servo": "([LR][FMR]_)?Horn.*|[LR]Horn(Yaw|Pitch)|[LR]JR\\d\\d|[LR][FMR]_Hub(Hip|Knee)",
+  "supplied with the display": "Panel|OLEDFlex",
+  "drawing only": "(Eye|Smile)-?\\d|[LR][FMR]_(Button|Dot)-?1_\\d",
+  "no XT30 on the A4 bench": "XT30Mate"
+ },
+ "steps": [
+  {
+   "title": "Fit coupon and servo gauges",
+   "parts": {
+    "CR-1901": 2,
+    "CR-1902": 1,
+    "CR-1903": 1,
+    "CR-1904": 1
+   }
+  },
+  {
+   "title": "Shins: knee pin, knee servo, blade",
+   "parts": {
+    "CR-1012": 6,
+    "CR-1014": 6,
+    "CR-2002": 6,
+    "CR-1011": 6,
+    "CR-3001": 12
+   }
+  },
+  {
+   "title": "Hip brackets: horn to bridge, servo to cleat",
+   "parts": {
+    "CR-1008": 6,
+    "CR-2001": 6,
+    "CR-3001": 6,
+    "CR-3003": 6
+   }
+  },
+  {
+   "title": "Legs: hip cap, cheek, drive plate, tie screw",
+   "parts": {
+    "CR-1013": 6,
+    "CR-1010": 6,
+    "CR-1009": 6,
+    "CR-3010": 6
+   }
+  },
+  {
+   "title": "Chassis: yaw and arm servos, fit legs",
+   "parts": {
+    "CR-1001": 1,
+    "CR-2001": 6,
+    "CR-2003": 2,
+    "CR-3001": 16
+   }
+  },
+  {
+   "title": "Arms: shoulders, forearms, mittens",
+   "parts": {
+    "CR-1015": 1,
+    "CR-1016": 1,
+    "CR-1017": 2,
+    "CR-1018": 1,
+    "CR-1019": 1,
+    "CR-2003": 2,
+    "CR-3001": 2,
+    "CR-3003": 2
+   }
+  },
+  {
+   "title": "Power: pack, guard, switch, sensor",
+   "parts": {
+    "CR-5001": 1,
+    "CR-5002": 1,
+    "CR-1003": 1,
+    "CR-5003": 1,
+    "CR-5004": 1,
+    "CR-5005": 1
+   }
+  },
+  {
+   "title": "Electronics and face",
+   "parts": {
+    "CR-4001": 1,
+    "CR-4002": 1,
+    "CR-3001": 2,
+    "CR-4003": 1,
+    "CR-6001": 1
+   }
+  },
+  {
+   "title": "Cover: canopy, bezel, lens, blush, feelers",
+   "parts": {
+    "CR-1002": 1,
+    "CR-1004": 1,
+    "CR-3008": 1,
+    "CR-3002": 2,
+    "CR-1005": 1,
+    "CR-1006": 1,
+    "CR-1007": 2,
+    "CR-4004": 2,
+    "CR-3009": 4
+   }
+  },
+  {
+   "title": "Bench fixture",
+   "parts": {
+    "CR-6002": 1
+   }
+  },
+  {
+   "title": "Head (optional)",
+   "parts": {
+    "CR-7001": 1,
+    "CR-7002": 1,
+    "CR-7003": 1
+   }
+  }
+ ]
+}

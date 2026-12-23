@@ -46,22 +46,26 @@ def grid(parts):
             # no servo lead can be threaded through the removable display.
             mask[tuple(slice(i, i + n) for i, n in zip(start - low, size))] = True
             continue
-        stencil = vtk.vtkPolyDataToImageStencil()
-        stencil.SetInputData(poly)
-        stencil.SetOutputOrigin(*(start + 0.013))
-        stencil.SetOutputSpacing(1, 1, 1)
-        stencil.SetOutputWholeExtent(
-            0, int(size[0] - 1), 0, int(size[1] - 1), 0, int(size[2] - 1)
-        )
-        img = vtk.vtkImageStencilToImage()
-        img.SetInputConnection(stencil.GetOutputPort())
-        img.SetInsideValue(1)
-        img.SetOutsideValue(0)
-        img.Update()
-        vox = vtk_to_numpy(img.GetOutput().GetPointData().GetScalars()).reshape(
-            size, order="F"
-        )
-        mask[tuple(slice(i, i + n) for i, n in zip(start - low, size))] |= vox > 0
+        # The canopy wall is thinner than a voxel. Sample it at half spacing so no route slips through.
+        shifts = np.ndindex(2, 2, 2) if name == "Canopy" else [None]
+        for shift in shifts:
+            offset = 0.013 + (0 if shift is None else np.array(shift) / 2 - 0.25)
+            stencil = vtk.vtkPolyDataToImageStencil()
+            stencil.SetInputData(poly)
+            stencil.SetOutputOrigin(*(start + offset))
+            stencil.SetOutputSpacing(1, 1, 1)
+            stencil.SetOutputWholeExtent(
+                0, int(size[0] - 1), 0, int(size[1] - 1), 0, int(size[2] - 1)
+            )
+            img = vtk.vtkImageStencilToImage()
+            img.SetInputConnection(stencil.GetOutputPort())
+            img.SetInsideValue(1)
+            img.SetOutsideValue(0)
+            img.Update()
+            vox = vtk_to_numpy(img.GetOutput().GetPointData().GetScalars()).reshape(
+                size, order="F"
+            )
+            mask[tuple(slice(i, i + n) for i, n in zip(start - low, size))] |= vox > 0
     return low, distance_transform_edt(~mask)
 
 

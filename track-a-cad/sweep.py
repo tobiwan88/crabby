@@ -54,9 +54,9 @@ def group(n):
         k, part = n[:2], n[3:]
         if part in ("ServoYaw", "Pedestal", "Rail", "Riser"):
             return "body"
-        if part in ("Bridge", "ServoHip", "HornYaw", "Hanger"):
+        if part in ("Bridge", "ServoHip", "PinHip", "HornYaw", "Hanger"):
             return k + "yaw"
-        if part.startswith(("Blade", "Cuff", "Foot", "ServoKnee")):
+        if part.startswith(("Blade", "Cuff", "Foot", "ServoKnee", "PinKnee")):
             return k + "shin"
         return k + "thigh"
     if n[0] in "LR":

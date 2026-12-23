@@ -2,6 +2,7 @@
 from collections import defaultdict
 import hashlib
 import json
+import re
 from xml.etree.ElementTree import SubElement, tostring
 
 import mujoco as mj
@@ -35,19 +36,19 @@ def parts(path):
 
 
 def masses(names):
-    volumes = json.loads((an.out / "polymer_cm3.json").read_text())
-    ledger = json.loads((an.out / "loads.json").read_text())["mass_g"]
-    result = {n: 1.10*v for n, v in volumes.items()}
+    loads = json.loads((an.out / "loads.json").read_text())
+    ledger, result = loads["mass_g"], dict(loads["printed_g"])
     for key, match, count in [
-        ("22 bare drives", "Servo", 22), ("22 horns", "Horn", 22), ("bearings", "MR52", 12),
-        ("board with", "PCB", 1), ("103450", "Pack_", 1), ("display", "OLED", 1),
+        ("12 hip and yaw drives", "_Servo(Yaw|Hip)", 12), ("6 knee drives", "ServoKnee", 6),
+        ("4 arm drives", "^[LR]Servo", 4), ("22 horns", "Horn", 22),
+        ("board with", "PCB", 1), ("103450", "Pack_", 1), ("display", "OLED$", 1),
     ]:
-        selected = [n for n in names if match in n]
+        selected = [n for n in names if re.search(match, n)]
         assert len(selected) == count and not result.keys() & set(selected), selected
         total, = [v for k, v in ledger.items() if k.startswith(key)]
         result.update({n: total/count for n in selected})
     # Leads, protection and miscellaneous fixings are lumped at the board.
-    result["PCB"] += sum(v for k, v in ledger.items() if k.startswith(("22 leads", "protection", "posts")))
+    result["PCB"] += sum(v for k, v in ledger.items() if k.startswith(("22 leads", "protection", "screws", "Faceboard", "2 antenna")))
     np.testing.assert_allclose(sum(result.values()), an.MASS_G)
     return result
 

@@ -36,7 +36,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
 
 | Part | Source |
 |---|---|
-| Structure | [CAD](track-a-cad/README.md), [dimensions](config/crabby.json), [system BOM](docs/system-bom.csv) |
+| Structure | [CAD](track-a-cad/README.md), [dimensions](config/crabby.json), [part register](config/parts.csv) |
 | Motion | [C library](track-c-hw-fw/motion/motion.c), [host tests](track-c-hw-fw/motion/test_motion.c) |
 | Mainboard | [Rev A4](track-c-hw-fw/ecad-1s/README.md), [pinout](track-c-hw-fw/ecad-1s/pinout.csv) |
 | Face board | [FACE C](track-c-hw-fw/ecad-face/README.md), [FACE D](track-c-hw-fw/ecad-face-d/README.md) |
