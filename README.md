@@ -13,7 +13,7 @@
 **Crabby is a six-legged desktop robot with two mitten claws and a face you can program.** Each leg has three joints and each claw two, 22 axes in total.
 
 > [!IMPORTANT]
-> **Digital prototype.** The images are frames from the CAD demo. Use a current-limited simulator for board tests and keep live batteries disconnected. The boards are on [production hold](manufacturing/README.md).
+> **Digital prototype.** The images are frames from the CAD demo. Use a current-limited simulator for board tests and keep live batteries disconnected. Boards are released as [bench samples only](manufacturing/README.md).
 
 ## Try the motion viewer
 

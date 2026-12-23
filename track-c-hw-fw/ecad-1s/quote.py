@@ -133,7 +133,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         if r['SMT_service'] not in {'Standard Only', 'Economic and Standard'}:
             raise ValueError(f"Standard PCBA eligibility unconfirmed for {r['MPN']}")
         if (r['Status'] != 'InStock' or
-                int(r['JLC_overseas_stock_snapshot']) < int(r['Required_two_boards_before_attrition'])):
+                int(r['JLC_overseas_stock_snapshot']) < int(r['Required_two_boards_before_attrition']) + 20):
             raise ValueError(f"Review JLCPCB shortage for {r['MPN']} before quoting the fitted BOM")
     for filename in ['availability.csv','JLCPCB.md']:
         shutil.copy(here/filename,out)

@@ -1,21 +1,21 @@
 Checked,LCSC,MPN,References,Qty_per_board,JLC_stock_snapshot,Status,Class,Unit_price_USD_qty1,SMT_service,Xray_listing,Source
-2026-12-18,C7386355,VL53L8CXV0GC/1,U1,1,3238,InStock,Extended,8.2578,Standard Only,Required,https://jlcpcb.com/partdetail/C7386355
-2026-12-18,C176944,AP2112K-1.8TRG1,U2,1,30456,InStock,Extended,0.1763,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C176944
-2026-12-18,C202288,LSF0204PWR,U3,1,16277,InStock,Extended,0.485,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C202288
-2026-12-18,C507268,TLV75530PDBVR,U5,1,5191,InStock,Extended,0.2455,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C507268
-2026-12-18,C2071098,TPS610995DRVR,U6,1,3567,InStock,Extended,1.6357,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C2071098
-2026-12-18,C160405,SM06B-SRSS-TB(LF)(SN),J1,1,54444,InStock,Extended,0.6761,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C160405
-2026-12-18,C19273955,HC-FPC-0.5-30P-CSH20,J2,1,1591,InStock,Extended,0.1068,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C19273955
-2026-12-18,C1002,GZ1608D601TF,FB1,1,803183,InStock,Basic,0.0105,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C1002
-2026-12-18,C4190,0603WAF2201T5E,R1 R2,2,5140716,InStock,Basic,0.0015,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C4190
-2026-12-18,C25819,0603WAF4702T5E,R3 R4 R5 R6 R7,5,3603866,InStock,Basic,0.0033,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C25819
-2026-12-18,C25804,0603WAF1002T5E,R8 R9 R11,3,41667715,InStock,Basic,0.0017,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C25804
-2026-12-18,C23162,0603WAF4701T5E,R12 R13,2,17145733,InStock,Basic,0.0016,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C23162
-2026-12-18,C19702,CL10A106KP8NNNC,C1 C19 C20 C21,4,8444796,InStock,Basic,0.0098,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C19702
-2026-12-18,C15849,CL10A105KB8NNNC,C2 C3 C12 C13 C14 C15 C16,7,12994455,InStock,Basic,0.0087,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C15849
-2026-12-18,C19702,CL10A106KP8NNNC,C4,1,8444796,InStock,Basic,0.0098,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C19702
-2026-12-18,C14663,CC0603KRX7R9BB104,C5 C6 C7,3,30046786,InStock,Basic,0.0045,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C14663
-2026-12-18,C14663,CC0603KRX7R9BB104,C8 C9,2,30046786,InStock,Basic,0.0045,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C14663
-2026-12-18,C23630,CL10A225KO8NNNC,C10 C11 C17 C18,4,2644354,InStock,Basic,0.0081,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C23630
-2026-12-18,C43389,SWPA3015S2R2MT,L1,1,154809,InStock,Extended,0.037,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C43389
-2026-12-18,C154900,BSS138DW-7-F,Q1,1,92160,InStock,Extended,0.1047,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C154900
+2026-12-23,C7386355,VL53L8CXV0GC/1,U1,1,3046,InStock,Extended,8.2591,Standard Only,Required,https://jlcpcb.com/partdetail/C7386355
+2026-12-23,C176944,AP2112K-1.8TRG1,U2,1,10535,InStock,Extended,0.1763,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C176944
+2026-12-23,C202288,LSF0204PWR,U3,1,14050,InStock,Extended,0.4851,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C202288
+2026-12-23,C507268,TLV75530PDBVR,U5,1,4383,InStock,Extended,0.2455,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C507268
+2026-12-23,C2071098,TPS610995DRVR,U6,1,3430,InStock,Extended,1.6359,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C2071098
+2026-12-23,C160405,SM06B-SRSS-TB(LF)(SN),J1,1,77606,InStock,Extended,0.659,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C160405
+2026-12-23,C19273955,HC-FPC-0.5-30P-CSH20,J2,1,1661,InStock,Extended,0.1068,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C19273955
+2026-12-23,C1002,GZ1608D601TF,FB1,1,724928,InStock,Basic,0.0105,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C1002
+2026-12-23,C4190,0603WAF2201T5E,R1 R2,2,4834288,InStock,Basic,0.0015,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C4190
+2026-12-23,C25819,0603WAF4702T5E,R3 R4 R5 R6 R7,5,4711245,InStock,Basic,0.0033,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C25819
+2026-12-23,C25804,0603WAF1002T5E,R8 R9 R11,3,44133638,InStock,Basic,0.0017,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C25804
+2026-12-23,C23162,0603WAF4701T5E,R12 R13,2,22403039,InStock,Basic,0.0016,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C23162
+2026-12-23,C19702,CL10A106KP8NNNC,C1 C19 C20 C21,4,8022635,InStock,Basic,0.0126,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C19702
+2026-12-23,C15849,CL10A105KB8NNNC,C2 C3 C12 C13 C14 C15 C16,7,11892266,InStock,Basic,0.0087,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C15849
+2026-12-23,C19702,CL10A106KP8NNNC,C4,1,8022635,InStock,Basic,0.0126,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C19702
+2026-12-23,C14663,CC0603KRX7R9BB104,C5 C6 C7,3,34923030,InStock,Basic,0.0044,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C14663
+2026-12-23,C14663,CC0603KRX7R9BB104,C8 C9,2,34923005,InStock,Basic,0.0044,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C14663
+2026-12-23,C23630,CL10A225KO8NNNC,C10 C11 C17 C18,4,2145819,InStock,Basic,0.0081,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C23630
+2026-12-23,C43389,SWPA3015S2R2MT,L1,1,144053,InStock,Extended,0.037,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C43389
+2026-12-23,C154900,BSS138DW-7-F,Q1,1,82080,InStock,Extended,0.1047,Economic and Standard,Unspecified,https://jlcpcb.com/partdetail/C154900

@@ -12,6 +12,8 @@ The design is [crabby.kicad_pro](crabby.kicad_pro). Connectivity and parts are i
 python3 verify.py                 # rules, netlist, pads, planes
 python3 jlc_stock.py              # refresh stock snapshot
 python3 quote.py                  # manufacturing/JLCPCB-A4
+../../.venv/bin/python ir_drop.py                      # copper drop and via load
+../../.venv/bin/python ../../track-b-sim/pcba_spice.py  # plug-in, inrush, boost loop, load steps
 ```
 
 ## Firmware notes

@@ -81,9 +81,8 @@ def check_supply():
                 demand[code] = demand.get(code, 0) + 2 * len(row['Designator'].split(','))
                 stock[code] = min(stock.get(code, inventory[code]), inventory[code])
     for code, qty in demand.items():
-        assert stock[code] >= qty, (code, stock[code], qty)
-        if stock[code] == qty:
-            print(f'HOLD {code}: {qty} required, no spare in snapshot')
+        # JLCPCB adds process losses at checkout. Keep 20 parts of headroom.
+        assert stock[code] >= qty + 20, (code, stock[code], qty)
     print(f'{len(demand)} pooled codes, {sum(demand.values())} parts before attrition')
 
 
