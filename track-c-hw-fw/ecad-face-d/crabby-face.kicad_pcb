@@ -2857,7 +2857,7 @@
 				)
 			)
 		)
-		(property "Value" "TBD"
+		(property "Value" "DNP"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "15c64804-ff34-4287-bf36-7e5ca8bf00af")
@@ -2926,7 +2926,7 @@
 				)
 			)
 		)
-		(property "Process" "DNP until panel confirmed"
+		(property "Process" "Not fitted, SSD1315 internal IREF"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -3044,7 +3044,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "2.2uF"
 			(at 0 -1.43 270)
 			(layer "B.Fab")
 			(uuid "16521f23-8edd-4f0b-a80c-aff8cefa39be")
@@ -3093,7 +3093,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C15849"
+		(property "LCSC" "C23630"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -3106,7 +3106,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CL10A105KB8NNNC"
+		(property "MPN" "CL10A225KO8NNNC"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -3629,7 +3629,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "1uF"
+		(property "Value" "2.2uF"
 			(at 0 -1.43 270)
 			(layer "B.Fab")
 			(uuid "9997b1b1-dff9-41f0-b919-d2919911460b")
@@ -3678,7 +3678,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C15849"
+		(property "LCSC" "C23630"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -3691,7 +3691,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "CL10A105KB8NNNC"
+		(property "MPN" "CL10A225KO8NNNC"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)

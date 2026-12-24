@@ -14,6 +14,8 @@ corrections = {
     ('C2913202', 'U1'): (0, 0, 0, -3.625),     # center of perimeter land rows
     ('C2071868', 'U6'): (0, 180, 0, 0),        # EasyEDA BR pin-1 orientation
     ('C55266', 'U9'): (0, 180, 0, 0),          # EasyEDA BR pin-1 orientation
+    ('C55266', 'U10'): (90, 270, 0, 0),
+    ('C189895', 'J8'): (0, 0, 0, .25),         # EasyEDA origin centers pads and tabs
     ('C7519', 'D4'): (180, 90, 0, 0),          # EasyEDA BL pin-1 orientation
     ('C5219223', 'U5'): (90, 90, -0.4625, 0),  # asymmetric RQQ origin
     ('C2150113', 'U7'): (270, 180, 0, 0),
@@ -49,7 +51,7 @@ def check(cpl):
     assert all(len(points) >= 2 for points in anchors.values())
     with Path(cpl).open() as source:
         items = list(csv.DictReader(source))
-    assert len(items) == len(codes) == 108 and {i['Designator'] for i in items} == set(codes)
+    assert len(items) == len(codes) == 116 and {i['Designator'] for i in items} == set(codes)
     count = 0
     for item in items:
         ref = item['Designator']

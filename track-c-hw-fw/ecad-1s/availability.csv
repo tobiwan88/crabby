@@ -1,42 +1,43 @@
 Checked,LCSC,MPN,References,Required_two_boards_before_attrition,JLC_overseas_stock_snapshot,Status,Source,SMT_service,Xray_listing,Class,Unit_price_USD_qty1
-2026-12-23,C2913202,ESP32-S3-WROOM-1-N16R8,U1,2,15632,InStock,https://jlcpcb.com/partdetail/C2913202,Standard Only,Required,Extended,5.4171
-2026-12-23,C2678753,"PCA9685PW,118",U2,2,2752,InStock,https://jlcpcb.com/partdetail/C2678753,Economic and Standard,Unspecified,Extended,2.9918
-2026-12-23,C967633,LSM6DS3TR-C,U3,2,9872,InStock,https://jlcpcb.com/partdetail/C967633,Standard Only,Required,Extended,1.312
-2026-12-23,C2071868,AP63200WU-7,U6,2,8099,InStock,https://jlcpcb.com/partdetail/C2071868,Economic and Standard,Unspecified,Extended,0.9751
-2026-12-23,C55266,TPS2553DBVR,U9,2,25750,InStock,https://jlcpcb.com/partdetail/C55266,Economic and Standard,Unspecified,Extended,0.5372
-2026-12-23,C7519,USBLC6-2SC6,D4,2,38406,InStock,https://jlcpcb.com/partdetail/C7519,Economic and Standard,Unspecified,Extended,0.1614
-2026-12-23,C23179,0603WAF4700T5E,R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22,44,4675590,InStock,https://jlcpcb.com/partdetail/C23179,Economic and Standard,Unspecified,Basic,0.0018
-2026-12-23,C165948,TYPE-C-31-M-12,J3,2,190548,InStock,https://jlcpcb.com/partdetail/C165948,Economic and Standard,Unspecified,Extended,0.1859
-2026-12-23,C160404,SM04B-SRSS-TB(LF)(SN),J5,2,56121,InStock,https://jlcpcb.com/partdetail/C160404,Economic and Standard,Unspecified,Extended,0.2263
-2026-12-23,C160405,SM06B-SRSS-TB(LF)(SN),J7,2,77606,InStock,https://jlcpcb.com/partdetail/C160405,Economic and Standard,Unspecified,Extended,0.659
-2026-12-23,C231329,B3U-1000P,SW1 SW2,4,77592,InStock,https://jlcpcb.com/partdetail/C231329,Economic and Standard,Unspecified,Extended,0.1612
-2026-12-23,C22452,SS54,D2 D5,4,1502111,InStock,https://jlcpcb.com/partdetail/C22452,Economic and Standard,Unspecified,Basic,0.0433
-2026-12-23,C353434,SMAJ6.0A,D1,2,38515,InStock,https://jlcpcb.com/partdetail/C353434,Economic and Standard,Unspecified,Extended,0.0372
-2026-12-23,C149578,SMMS0650-1R0M,L2,2,343,InStock,https://jlcpcb.com/partdetail/C149578,Economic and Standard,Unspecified,Extended,0.1827
-2026-12-23,C183158,S1206-FA-8.0A,F1,2,7971,InStock,https://jlcpcb.com/partdetail/C183158,Economic and Standard,Unspecified,Extended,0.107
-2026-12-23,C48427,SWPA4020S4R7MT,L3,2,33424,InStock,https://jlcpcb.com/partdetail/C48427,Economic and Standard,Unspecified,Extended,0.0577
-2026-12-23,C23186,0603WAF5101T5E,R23 R24,4,12059168,InStock,https://jlcpcb.com/partdetail/C23186,Economic and Standard,Unspecified,Basic,0.0015
-2026-12-23,C23345,0603WAF220JT5E,R25 R26,4,7355592,InStock,https://jlcpcb.com/partdetail/C23345,Economic and Standard,Unspecified,Basic,0.0014
-2026-12-23,C25804,0603WAF1002T5E,R27 R28 R31 R39 R42 R50,12,44133258,InStock,https://jlcpcb.com/partdetail/C25804,Economic and Standard,Unspecified,Basic,0.0017
-2026-12-23,C23162,0603WAF4701T5E,R29 R30 R51 R52,8,22402969,InStock,https://jlcpcb.com/partdetail/C23162,Economic and Standard,Unspecified,Basic,0.0016
-2026-12-23,C25803,0603WAF1003T5E,R32 R44 R45 R46 R47 R48 R49 R34 R40 R43 R56 R57,24,16778641,InStock,https://jlcpcb.com/partdetail/C25803,Economic and Standard,Unspecified,Basic,0.002
-2026-12-23,C31850,0603WAF2202T5E,R33,2,2167363,InStock,https://jlcpcb.com/partdetail/C31850,Economic and Standard,Unspecified,Basic,0.002
-2026-12-23,C4216,0603WAF3302T5E,R55,2,1833805,InStock,https://jlcpcb.com/partdetail/C4216,Economic and Standard,Unspecified,Basic,0.0017
-2026-12-23,C14663,CC0603KRX7R9BB104,C1 C4 C5 C6 C7 C8 C15 C18 C30,18,34922247,InStock,https://jlcpcb.com/partdetail/C14663,Economic and Standard,Unspecified,Basic,0.0044
-2026-12-23,C15850,CL21A106KAYNNNE,C2 C26 C10 C11 C17 C28,12,9394979,InStock,https://jlcpcb.com/partdetail/C15850,Economic and Standard,Unspecified,Basic,0.022
-2026-12-23,C15849,CL10A105KB8NNNC,C3 C9,4,11892207,InStock,https://jlcpcb.com/partdetail/C15849,Economic and Standard,Unspecified,Basic,0.0087
-2026-12-23,C147767,10TPE220ML,C25 C22 C31,6,2730,InStock,https://jlcpcb.com/partdetail/C147767,Economic and Standard,Unspecified,Extended,1.4064
-2026-12-23,C48986262,TCC0805X5R226K250FT,C27 C13 C14 C19 C23 C24,12,180812,InStock,https://jlcpcb.com/partdetail/C48986262,Economic and Standard,Unspecified,Extended,0.0679
-2026-12-23,C54313,BQ24074RGTR,U4,2,3537,InStock,https://jlcpcb.com/partdetail/C54313,Economic and Standard,Unspecified,Extended,2.1551
-2026-12-23,C5219223,TPS61288RQQR,U5,2,5734,InStock,https://jlcpcb.com/partdetail/C5219223,Economic and Standard,Unspecified,Extended,1.9501
-2026-12-23,C2150113,TPS22990NDMLT,U7,2,148,InStock,https://jlcpcb.com/partdetail/C2150113,Standard Only,Unspecified,Extended,1.7547
-2026-12-23,C5218924,TLV803EA30DBZR,U8,2,11469,InStock,https://jlcpcb.com/partdetail/C5218924,Economic and Standard,Unspecified,Extended,0.4037
-2026-12-23,C22975,0603WAF2001T5E,R35 R36 R37,6,7932914,InStock,https://jlcpcb.com/partdetail/C22975,Economic and Standard,Unspecified,Basic,0.0016
-2026-12-23,C23231,0603WAF6802T5E,R38,2,786818,InStock,https://jlcpcb.com/partdetail/C23231,Economic and Standard,Unspecified,Basic,0.0016
-2026-12-23,C14890,0603WAF7322T5E,R41,2,142506,InStock,https://jlcpcb.com/partdetail/C14890,Economic and Standard,Unspecified,Extended,0.0019
-2026-12-23,C57112,0603B103K500NT,C12,2,5378273,InStock,https://jlcpcb.com/partdetail/C57112,Economic and Standard,Unspecified,Basic,0.0044
-2026-12-23,C19666,CL10A475KO8NNNC,C16,2,2958604,InStock,https://jlcpcb.com/partdetail/C19666,Economic and Standard,Unspecified,Basic,0.0136
-2026-12-23,C302028,0603B332K500CT,C20,2,4765,InStock,https://jlcpcb.com/partdetail/C302028,Economic and Standard,Unspecified,Extended,0.0072
-2026-12-23,C94904,0603CG470J500NT,C21,2,256216,InStock,https://jlcpcb.com/partdetail/C94904,Economic and Standard,Unspecified,Extended,0.0043
-2026-12-23,C25819,0603WAF4702T5E,R53,2,4711228,InStock,https://jlcpcb.com/partdetail/C25819,Economic and Standard,Unspecified,Basic,0.0033
-2026-12-23,C22809,0603WAF1502T5E,R54,2,2921605,InStock,https://jlcpcb.com/partdetail/C22809,Economic and Standard,Unspecified,Basic,0.0024
+2026-12-24,C2913202,ESP32-S3-WROOM-1-N16R8,U1,2,14551,InStock,https://jlcpcb.com/partdetail/C2913202,Standard Only,Required,Extended,5.4171
+2026-12-24,C2678753,"PCA9685PW,118",U2,2,2727,InStock,https://jlcpcb.com/partdetail/C2678753,Economic and Standard,Unspecified,Extended,2.9918
+2026-12-24,C967633,LSM6DS3TR-C,U3,2,9857,InStock,https://jlcpcb.com/partdetail/C967633,Standard Only,Required,Extended,1.312
+2026-12-24,C2071868,AP63200WU-7,U6,2,7904,InStock,https://jlcpcb.com/partdetail/C2071868,Economic and Standard,Unspecified,Extended,0.9751
+2026-12-24,C55266,TPS2553DBVR,U9 U10,4,25714,InStock,https://jlcpcb.com/partdetail/C55266,Economic and Standard,Unspecified,Extended,0.5372
+2026-12-24,C7519,USBLC6-2SC6,D4,2,37824,InStock,https://jlcpcb.com/partdetail/C7519,Economic and Standard,Unspecified,Extended,0.1614
+2026-12-24,C23179,0603WAF4700T5E,R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 R60 R61,48,4673190,InStock,https://jlcpcb.com/partdetail/C23179,Economic and Standard,Unspecified,Basic,0.0018
+2026-12-24,C165948,TYPE-C-31-M-12,J3,2,190010,InStock,https://jlcpcb.com/partdetail/C165948,Economic and Standard,Unspecified,Extended,0.1859
+2026-12-24,C160404,SM04B-SRSS-TB(LF)(SN),J5,2,56026,InStock,https://jlcpcb.com/partdetail/C160404,Economic and Standard,Unspecified,Extended,0.2263
+2026-12-24,C160405,SM06B-SRSS-TB(LF)(SN),J7,2,77434,InStock,https://jlcpcb.com/partdetail/C160405,Economic and Standard,Unspecified,Extended,0.659
+2026-12-24,C189895,SM04B-GHS-TB(LF)(SN),J8,2,110218,InStock,https://jlcpcb.com/partdetail/C189895,Economic and Standard,Unspecified,Extended,0.3038
+2026-12-24,C231329,B3U-1000P,SW1 SW2,4,77467,InStock,https://jlcpcb.com/partdetail/C231329,Economic and Standard,Unspecified,Extended,0.1612
+2026-12-24,C22452,SS54,D2 D5 D6,6,1499670,InStock,https://jlcpcb.com/partdetail/C22452,Economic and Standard,Unspecified,Basic,0.0433
+2026-12-24,C353434,SMAJ6.0A,D1,2,38515,InStock,https://jlcpcb.com/partdetail/C353434,Economic and Standard,Unspecified,Extended,0.0276
+2026-12-24,C149578,SMMS0650-1R0M,L2,2,343,InStock,https://jlcpcb.com/partdetail/C149578,Economic and Standard,Unspecified,Extended,0.1827
+2026-12-24,C183158,S1206-FA-8.0A,F1,2,7971,InStock,https://jlcpcb.com/partdetail/C183158,Economic and Standard,Unspecified,Extended,0.107
+2026-12-24,C48427,SWPA4020S4R7MT,L3,2,33424,InStock,https://jlcpcb.com/partdetail/C48427,Economic and Standard,Unspecified,Extended,0.0577
+2026-12-24,C23186,0603WAF5101T5E,R23 R24,4,12056096,InStock,https://jlcpcb.com/partdetail/C23186,Economic and Standard,Unspecified,Basic,0.0015
+2026-12-24,C23345,0603WAF220JT5E,R25 R26,4,7355106,InStock,https://jlcpcb.com/partdetail/C23345,Economic and Standard,Unspecified,Basic,0.0014
+2026-12-24,C25804,0603WAF1002T5E,R27 R28 R31 R39 R42 R50,12,44125623,InStock,https://jlcpcb.com/partdetail/C25804,Economic and Standard,Unspecified,Basic,0.0017
+2026-12-24,C23162,0603WAF4701T5E,R29 R30 R51 R52,8,22400812,InStock,https://jlcpcb.com/partdetail/C23162,Economic and Standard,Unspecified,Basic,0.0016
+2026-12-24,C25803,0603WAF1003T5E,R32 R44 R45 R46 R47 R48 R49 R34 R40 R43 R56 R57,24,16770571,InStock,https://jlcpcb.com/partdetail/C25803,Economic and Standard,Unspecified,Basic,0.002
+2026-12-24,C31850,0603WAF2202T5E,R33,2,2166716,InStock,https://jlcpcb.com/partdetail/C31850,Economic and Standard,Unspecified,Basic,0.002
+2026-12-24,C4216,0603WAF3302T5E,R55 R58,4,1833616,InStock,https://jlcpcb.com/partdetail/C4216,Economic and Standard,Unspecified,Basic,0.0017
+2026-12-24,C14663,CC0603KRX7R9BB104,C1 C4 C5 C6 C7 C8 C15 C18 C30 C32,20,34915284,InStock,https://jlcpcb.com/partdetail/C14663,Economic and Standard,Unspecified,Basic,0.0044
+2026-12-24,C15850,CL21A106KAYNNNE,C2 C26 C10 C11 C17 C28,12,9391377,InStock,https://jlcpcb.com/partdetail/C15850,Economic and Standard,Unspecified,Basic,0.022
+2026-12-24,C15849,CL10A105KB8NNNC,C3 C9,4,11885053,InStock,https://jlcpcb.com/partdetail/C15849,Economic and Standard,Unspecified,Basic,0.0087
+2026-12-24,C147767,10TPE220ML,C25 C22 C31,6,2708,InStock,https://jlcpcb.com/partdetail/C147767,Economic and Standard,Unspecified,Extended,1.4064
+2026-12-24,C48986262,TCC0805X5R226K250FT,C27 C13 C14 C19 C23 C24 C33,14,180548,InStock,https://jlcpcb.com/partdetail/C48986262,Economic and Standard,Unspecified,Extended,0.0679
+2026-12-24,C54313,BQ24074RGTR,U4,2,3522,InStock,https://jlcpcb.com/partdetail/C54313,Economic and Standard,Unspecified,Extended,2.1551
+2026-12-24,C5219223,TPS61288RQQR,U5,2,5734,InStock,https://jlcpcb.com/partdetail/C5219223,Economic and Standard,Unspecified,Extended,1.9501
+2026-12-24,C2150113,TPS22990NDMLT,U7,2,138,InStock,https://jlcpcb.com/partdetail/C2150113,Standard Only,Unspecified,Extended,1.7547
+2026-12-24,C5218924,TLV803EA30DBZR,U8,2,11469,InStock,https://jlcpcb.com/partdetail/C5218924,Economic and Standard,Unspecified,Extended,0.4037
+2026-12-24,C22975,0603WAF2001T5E,R35 R36 R37,6,7931875,InStock,https://jlcpcb.com/partdetail/C22975,Economic and Standard,Unspecified,Basic,0.0016
+2026-12-24,C23231,0603WAF6802T5E,R38,2,786625,InStock,https://jlcpcb.com/partdetail/C23231,Economic and Standard,Unspecified,Basic,0.0016
+2026-12-24,C14890,0603WAF7322T5E,R41,2,142506,InStock,https://jlcpcb.com/partdetail/C14890,Economic and Standard,Unspecified,Extended,0.0019
+2026-12-24,C57112,0603B103K500NT,C12,2,5380624,InStock,https://jlcpcb.com/partdetail/C57112,Economic and Standard,Unspecified,Basic,0.0043
+2026-12-24,C19666,CL10A475KO8NNNC,C16,2,2957284,InStock,https://jlcpcb.com/partdetail/C19666,Economic and Standard,Unspecified,Basic,0.0136
+2026-12-24,C302028,0603B332K500CT,C20,2,4765,InStock,https://jlcpcb.com/partdetail/C302028,Economic and Standard,Unspecified,Extended,0.0072
+2026-12-24,C94904,0603CG470J500NT,C21,2,256216,InStock,https://jlcpcb.com/partdetail/C94904,Economic and Standard,Unspecified,Extended,0.0043
+2026-12-24,C25819,0603WAF4702T5E,R53,2,4710417,InStock,https://jlcpcb.com/partdetail/C25819,Economic and Standard,Unspecified,Basic,0.0033
+2026-12-24,C22809,0603WAF1502T5E,R54,2,2921234,InStock,https://jlcpcb.com/partdetail/C22809,Economic and Standard,Unspecified,Basic,0.0024

@@ -2,11 +2,11 @@
 #include <string.h>
 
 bool face_init(void *ctx, face_write_fn write_bus) {
-    // WEO012864DWPP3N00F00, built-in DC/DC circuit and section 6.2.
+    // WEO012864DWPP3N00F00 section 6.2. Same commands in SSD1315 table 1-1.
     static const uint8_t commands[] = {
         0x00, 0xae, 0xd5, 0x80, 0xa8, 0x3f, 0xd3, 0x00, 0x40,
-        0x8d, 0x14,  // Charge pump from J2.6
-        0xad, 0x30,  // Internal IREF, J2.26 open
+        0x8d, 0x14,  // Charge pump from J2.6, VCC 7.5 V
+        0xad, 0x30,  // Internal IREF 30 uA, no resistor at J2.26
         0xa1, 0xc8, 0xda, 0x12, 0x81, 0x2f, 0xd9, 0x22, 0xdb, 0x30,
         0xa4, 0xa6, 0xaf
     };

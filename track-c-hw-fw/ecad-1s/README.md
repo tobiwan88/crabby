@@ -21,6 +21,7 @@ python3 quote.py                  # manufacturing/JLCPCB-A4
 - Keep `PWM_OE` high until the PWM controller is initialised.
 - `USB_PG_N` (GPIO7) and `CHG_N` (GPIO21) are open drain, active low. Enable the internal pull-ups and inhibit motion while either is low.
 - Keep GPIO35–37 unused on N16R8.
+- J8 (JST GH, 4 pins: GND, 5V, TX, RX) feeds the head module. UART on GPIO41 (out) and GPIO42 (in), 3.3 V. On a XIAO ESP32S3 Sense, TX goes to D7 and RX to D6. U10 limits it to about 0.8 A.
 
 ## Not provable in software
 

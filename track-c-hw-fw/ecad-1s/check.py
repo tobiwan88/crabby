@@ -72,15 +72,18 @@ for ref, expected in {
     "U7": "SLEW NC VBAT VBAT RUN GND BOOST_EN VBAT_SW VBAT_SW VBAT_SW VBAT",
     "U8": "GND RUN VBAT",
     "U9": "CHG_OUT GND USB_EN NC ILIM_USB HOLD",
+    "U10": "5V_SERVO GND 5V_SERVO NC ILIM_HEAD HEAD_SW",
     "D4": "USB_P GND USB_N USB_N VBUS USB_P",
     "J4": "GND VBAT_IN",
     "F1": "VBAT_IN VBAT",
     "J6": "SW SW_FEED NTC GND",
     "J5": "GND 3V3_LOGIC SCL SDA GND",
     "J7": "GND 3V3_LOGIC TOF_SCL TOF_SDA TOF_INT TOF_LPN GND",
+    "J8": "GND HEAD_5V HEAD_TX HEAD_RX GND",
     "D1": "5V_SERVO GND",
     "D2": "HOLD 5V_SERVO",
     "D5": "VBAT GND",
+    "D6": "HEAD_5V HEAD_SW",
     "C31": "VBAT GND",
     "L2": "VBAT_SW LX",
     "L3": "SW_3V3 3V3_LOGIC",
@@ -95,12 +98,17 @@ for ref, expected in {
     "R55": "ILIM_USB GND",
     "R56": "USB_EN GND",
     "R57": "VBUS USB_EN",
+    "R58": "ILIM_HEAD GND",
+    "R60": "HEAD_TXD HEAD_TX",
+    "R61": "HEAD_RXD HEAD_RX",
     "C15": "BST LX",
     "C16": "VCC GND",
     "C30": "BST_3V3 SW_3V3",
+    "C32": "5V_SERVO GND",
+    "C33": "HEAD_5V GND",
 }.items():
     pins = [str(i+1) for i in range(len(expected.split()))]
-    if ref in ("J5", "J7"):
+    if ref in ("J5", "J7", "J8"):
         pins[-1] = "MP"
     assert [nets[ref, p] for p in pins] == expected.split(), ref
 assert named["NTC"] == {"U4.1", "J6.3", "TP8.1"}
@@ -110,6 +118,10 @@ assert named["TMR"] == {"U4.14", "R38.1"}
 assert named["FB_3V3"] == {"U6.1", "R53.2", "R54.1"}
 assert named["BST_3V3"] == {"U6.6", "C30.1"}
 assert named["SW_3V3"] == {"U6.5", "C30.2", "L3.1"}
+# Head plug: switched and limited 5 V, UART on IO41 (out) and IO42 (in). The boot console stays on TP2/TP3.
+assert named["HEAD_SW"] == {"U10.6", "D6.2"} and named["HEAD_5V"] == {"D6.1", "C33.1", "J8.2"}
+assert named["HEAD_TXD"] == {"U1.34", "R60.1"} and named["HEAD_RXD"] == {"U1.35", "R61.1"}
+assert named["ILIM_HEAD"] == {"U10.5", "R58.1"}
 assert named["ILIM_USB"] == {"U9.5", "R55.1"}
 assert named["CHG_OUT"] == {"U4.6", "U4.10", "U4.11", "C28.1", "U9.1"}
 assert named["HOLD"] == {"C25.1", "C26.1", "D2.1", "TP15.1", "U6.2", "U6.3", "U9.6"}
@@ -139,12 +151,13 @@ assert nets["R41", "1"] == "5V_SERVO" and nets["R42", "2"] == "GND"
 assert [nets["U1", str(p)] for p in (8, 9, 10, 11)] == ["TOF_INT", "TOF_LPN", "TOF_SDA", "TOF_SCL"]
 for ref, value in {"R33":"22k", "R35":"2k", "R36":"2k", "R37":"2k", "R38":"68k",
                    "R41":"73k2", "R42":"10k", "R43":"100k", "R51":"4k7", "R52":"4k7",
-                   "R53":"47k", "R54":"15k", "R55":"33k", "R56":"100k", "R57":"100k",
+                   "R53":"47k", "R54":"15k", "R55":"33k", "R58":"33k", "R60":"470", "R61":"470", "R56":"100k", "R57":"100k",
                    "C10":"10u", "C12":"10n", "C20":"3n3",
                    "C21":"47p", "C16":"4u7", "C22":"220u 10V", "C25":"220u 10V", "C31":"220u 10V",
                    "C26":"10u", "C27":"22u", "C28":"10u", "C30":"100n", "L2":"1uH 13A",
                    "L3":"4u7 2.5A", "F1":"S1206-FA-8.0A", "D1":"SMAJ6.0A",
-                   "D2":"SS54", "D5":"SS54", "D4":"USBLC6-2SC6", "U6":"AP63200WU-7", "U9":"TPS2553DBVR",
+                   "D2":"SS54", "D5":"SS54", "D6":"SS54", "D4":"USBLC6-2SC6", "U6":"AP63200WU-7", "U9":"TPS2553DBVR", "U10":"TPS2553DBVR", "J8":"SM04B-GHS-TB",
+                   "C32":"100n", "C33":"22u",
                    "R31":"10k", "R25":"22", "R26":"22"}.items():
     assert parts[ref].findtext("value") == value, ref
 

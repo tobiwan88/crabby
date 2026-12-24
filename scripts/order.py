@@ -1,6 +1,6 @@
 """JLCPCB order sheet: form options, part tiers, fees and estimate per package.
 
-    python3 scripts/order.py        after building the packages
+    python3 scripts/order.py [A4 FACE FACE-D]    after building the packages
 
 Writes ORDER.txt beside each upload set and prints a summary. Stock comes from the
 availability.csv snapshots. Places no order. Fees are the published prices of
@@ -8,6 +8,7 @@ availability.csv snapshots. Places no order. Fees are the published prices of
 are only known at checkout.
 """
 import csv
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -23,7 +24,7 @@ COMMON = {
     'Base material': 'FR-4',
     'PCB qty': '5 (minimum)',
     'Different design': '1',
-    'Delivery format': 'Single PCB',
+    'Delivery format': 'Panel by Customer, 1 x 1, no edge rails (they are in the Gerbers)',
     'PCB thickness': '1.6 mm',
     'PCB color / silkscreen': 'Green / White',
     'Surface finish': 'ENIG',
@@ -32,26 +33,23 @@ COMMON = {
     'Confirm production file': 'Yes',
     'PCBA type': 'STANDARD (Economic is not offered: Standard Only parts)',
     'PCBA qty': str(BOARDS),
-    'Edge rails / fiducials': 'Added by JLCPCB',
-    'Tooling holes': 'Added by JLCPCB',
+    'Edge rails / fiducials': 'In the Gerbers',
+    'Tooling holes': 'In the Gerbers',
     'Confirm parts placement': 'Yes',
     'Bake components': 'Yes if offered (moisture-sensitive modules and sensors)',
 }
 DESIGNS = {
     'A4': {
-        'folder': 'ecad-1s', 'stock': 'JLC_overseas_stock_snapshot', 'sides': 1, 'count': 108,
+        'folder': 'ecad-1s', 'stock': 'JLC_overseas_stock_snapshot', 'sides': 1, 'count': 116,
         'xray': ('U1', 'U3', 'U4', 'U5', 'U7'),
         'options': {
-            'Dimensions': '65 x 55 mm', 'Layers': '6',
+            'Dimensions': '81 x 79 mm panel, one 65 x 55 mm board', 'Layers': '6',
             'Inner copper': '1 oz (0.5 oz is acceptable, see ecad-1s/ir_drop.py)',
             'Impedance control': 'No (USB is 12 Mbit/s over 30 mm)',
             'Via covering': 'Epoxy filled & capped (default on 6 layers, needed for via-in-pad)',
             'Min via hole / diameter': '0.3 mm / 0.5 mm',
             'Assembly side': 'Top',
         },
-        'remark': 'Do not fit J1, J2, J4, J6. Rails: the USB socket and the radio module overhang the top '
-                  'edge. Use routed slots with mouse bites, no V-cut and no tab under the overhang. '
-                  'Do not modify pads or silkscreen. No part substitution.',
     },
     'FACE': {
         'folder': 'ecad-face', 'stock': 'JLC_stock_snapshot', 'sides': 2, 'count': 43,
@@ -62,9 +60,16 @@ DESIGNS = {
             'Min via hole / diameter': '0.3 mm / 0.6 mm',
             'Assembly side': 'Both',
         },
-        'remark': 'J2 (FPC socket) is on top with its opening to the lower edge. Rails: routed slots with '
-                  'mouse bites, no tab at J1, J2 or the side notch. Keep the U1 optical ports clean, no wash. '
-                  'No part substitution.',
+    },
+    'FACE-D': {
+        'folder': 'ecad-face-d', 'stock': 'JLC_stock_snapshot', 'sides': 2, 'count': 42,
+        'xray': ('U1', 'U6'),
+        'options': {
+            'Dimensions': '70 x 70 mm panel, one 36 x 24 mm board', 'Layers': '4', 'Inner copper': '0.5 oz',
+            'Impedance control': 'No', 'Via covering': 'Tented',
+            'Min via hole / diameter': '0.3 mm / 0.6 mm',
+            'Assembly side': 'Both',
+        },
     },
 }
 
@@ -109,9 +114,9 @@ def sheet(rev, d):
     }
     out = [f'CRABBY {rev} - JLCPCB order sheet - {date.today()}',
            f'Design commit {sha.read_text().strip()}' if sha.exists() else '',
-           '', 'Upload Gerber.zip first, then BOM.csv and CPL.csv at the assembly step.', '']
+           '', f'Upload the three files from JLCPCB-UPLOAD/{rev}. Set every DNP line to Do Not Place.', '']
     out += [f'  {k:26} {v}' for k, v in {**d['options'], **COMMON}.items()]
-    out += ['', 'PCB and PCBA remark:', '  ' + d['remark'], '', 'Part tiers: ' +
+    out += ['', 'Part tiers: ' +
             ', '.join(f'{k} {len(v)}' for k, v in sorted(tiers.items())), '',
             f'  {"tier":9} {"code":10} {"part":26} {"need":>4} {"stock":>9} {"USD":>8}  refs']
     out += [f'  {t:9} {c:10} {m:26} {q:4} {h:9} {p:8.4f}  {refs}'
@@ -126,5 +131,5 @@ def sheet(rev, d):
 
 
 if __name__ == '__main__':
-    for rev, design in DESIGNS.items():
-        sheet(rev, design)
+    for rev in sys.argv[1:] or DESIGNS:
+        sheet(rev, DESIGNS[rev])

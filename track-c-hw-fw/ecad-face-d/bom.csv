@@ -11,12 +11,12 @@ Qty,Ref,Value,Footprint,LCSC,MPN,Process,Catalog
 5,R3 R4 R5 R6 R7,47k,R_0603_1608Metric,C25819,0603WAF4702T5E,Back SMT,https://jlcpcb.com/partdetail/C25819
 3,R8 R9 R11,10k,R_0603_1608Metric,C25804,0603WAF1002T5E,Back SMT,https://jlcpcb.com/partdetail/C25804
 2,R12 R13,4.7k,R_0603_1608Metric,C23162,0603WAF4701T5E,Back SMT,https://jlcpcb.com/partdetail/C23162
-1,R14,TBD,R_0603_Manual,,,DNP until panel confirmed,
+1,R14,DNP,R_0603_Manual,,,"Not fitted, SSD1315 internal IREF",
 4,C1 C19 C20 C21,10uF,C_0603_1608Metric,C19702,CL10A106KP8NNNC,Back SMT,https://jlcpcb.com/partdetail/C19702
-7,C2 C3 C12 C13 C14 C15 C16,1uF,C_0603_1608Metric,C15849,CL10A105KB8NNNC,Back SMT,https://jlcpcb.com/partdetail/C15849
+5,C2 C3 C12 C13 C16,1uF,C_0603_1608Metric,C15849,CL10A105KB8NNNC,Back SMT,https://jlcpcb.com/partdetail/C15849
 1,C4,10uF,C_0603_1608Metric,C19702,CL10A106KP8NNNC,Front SMT,https://jlcpcb.com/partdetail/C19702
 3,C5 C6 C7,100nF,C_0603_1608Metric,C14663,CC0603KRX7R9BB104,Front SMT,https://jlcpcb.com/partdetail/C14663
 2,C8 C9,100nF,C_0603_1608Metric,C14663,CC0603KRX7R9BB104,Back SMT,https://jlcpcb.com/partdetail/C14663
-4,C10 C11 C17 C18,2.2uF,C_0603_1608Metric,C23630,CL10A225KO8NNNC,Back SMT,https://jlcpcb.com/partdetail/C23630
+6,C10 C11 C14 C15 C17 C18,2.2uF,C_0603_1608Metric,C23630,CL10A225KO8NNNC,Back SMT,https://jlcpcb.com/partdetail/C23630
 1,L1,2.2uH,L_Sunlord_SWPA3015S,C43389,SWPA3015S2R2MT,Back SMT,https://jlcpcb.com/partdetail/C43389
 1,Q1,BSS138DW-7-F,SOT-363_SC-70-6,C154900,BSS138DW-7-F,Back SMT,https://jlcpcb.com/partdetail/C154900

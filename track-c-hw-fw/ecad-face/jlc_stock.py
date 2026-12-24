@@ -1,4 +1,6 @@
-"""Refresh availability.csv for the Faceboard BOM from public JLCPCB catalog data.
+"""Refresh availability.csv for a Faceboard BOM from public JLCPCB catalog data.
+
+    python3 jlc_stock.py [../ecad-face-d]
 
 Only LCSC part numbers leave this machine.  A listing does not approve a PCB land
 pattern.  Keep the previous snapshot on network or parsing failure.
@@ -10,6 +12,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import time
 
 here = Path(__file__).resolve().parent
@@ -37,9 +40,9 @@ def service(code):
     return m[1], 'Required' if 'X-ray Inspection Required' in m[2] else 'Unspecified'
 
 
-def refresh():
+def refresh(project):
     rows = []
-    for row in csv.DictReader((here / 'bom.csv').open(encoding='utf-8-sig')):
+    for row in csv.DictReader((project / 'bom.csv').open(encoding='utf-8-sig')):
         code = row['LCSC']
         if not code:
             continue
@@ -52,7 +55,7 @@ def refresh():
                      c['stockCount'], status, klass, price, svc, xray, f'https://jlcpcb.com/partdetail/{code}'])
         print(code, c['componentModelEn'], c['stockCount'], klass, svc, flush=True)
         time.sleep(.5)
-    out = here / 'availability.csv'
+    out = project / 'availability.csv'
     tmp = out.with_suffix('.csv.tmp')
     with tmp.open('w', newline='') as f:
         w = csv.writer(f, lineterminator='\n')
@@ -63,4 +66,4 @@ def refresh():
 
 
 if __name__ == '__main__':
-    refresh()
+    refresh(Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else here)

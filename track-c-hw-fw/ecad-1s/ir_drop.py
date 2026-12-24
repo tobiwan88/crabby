@@ -21,6 +21,9 @@ PLATING = .018                              # mm, JLC minimum average barrel
 PITCH = .1
 PACK, RAIL = 5.0, 2.7                       # A, input ceiling and 5 V rail of power_1s.py
 
+HEAD, BUCK = .9, 1.0                        # A, U10 maximum limit and 3V3 buck input ceiling
+MAIN = 7                                    # paths in the pack loop total
+
 SERVO = [(ref, str(3*i + 2)) for ref in ('J1', 'J2') for i in range(11)]
 SERVO_GND = [(ref, str(3*i + 1)) for ref in ('J1', 'J2') for i in range(11)]
 # name, net, current, source pads, sink pads
@@ -32,6 +35,12 @@ PATHS = [
     ('U5 to 22 servo pins', '/5V_SERVO', RAIL, [('U5', '5')], SERVO),
     ('servo return to pack -', '/GND', RAIL, SERVO_GND, [('J4', '1')]),
     ('U5 return to pack -', '/GND', PACK - RAIL, [('U5', '3')], [('J4', '1')]),
+    # Branches, not part of the pack loop total.
+    ('U5 to head limiter', '/5V_SERVO', HEAD, [('U5', '5')], [('U10', '1')]),
+    ('U10 to D6', '/HEAD_SW', HEAD, [('U10', '6')], [('D6', '2')]),
+    ('D6 to head plug', '/HEAD_5V', HEAD, [('D6', '1')], [('J8', '2')]),
+    ('head return to U5', '/GND', HEAD, [('J8', '1')], [('U5', '3')]),
+    ('D2 to 3V3 buck', '/HOLD', BUCK, [('D2', '1')], [('U6', '3')]),
 ]
 
 
@@ -195,8 +204,9 @@ def main():
     for name, net, amps, inner, ohm, watt, dens, via in results:
         oz = '0.5oz' if inner < .02 else '1 oz '
         totals.setdefault(oz, [0, 0])
-        totals[oz][0] += ohm*amps
-        totals[oz][1] += watt
+        if name in {p[0] for p in PATHS[:MAIN]}:
+            totals[oz][0] += ohm*amps
+            totals[oz][1] += watt
         print(f'{oz}  {name:24} {ohm*1e3:6.2f} {ohm*amps*1e3:5.1f} {watt*1e3:8.1f} {dens:6.1f}'
               f'  {via[0]:.2f} A at {via[1]-100:.1f}, {110-via[2]:.1f}')
         # Self-heating of a barrel held at copper temperature on both ends:
