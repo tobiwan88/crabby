@@ -5,6 +5,8 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 (root / "solidcraft").mkdir(exist_ok=True)
+for old in (root / "solidcraft").glob("*.json"):
+    old.unlink()  # drop recipes of parts that no longer exist
 steps = []
 
 
@@ -48,8 +50,10 @@ def save(part, keys, derived=(), gaps=None):
 
 blank("body_cap_x", "body_cap_y", "body_lid", [0, 0, "body_lid/2"])
 corners("body_cap_x", "body_cap_y", "body_lid/2", "body_cap_r")
-op("fillet", "Dome", edges=[[0, "body_cap_y/2", "body_lid"]], radius="body_crown")
-op("shell", "OpenBase", faces=[[0, 0, 0]], thickness="body_wall")
+# 45 degree crown: the canopy prints upside down on its flat top without supports.
+op("chamfer", "Crown", edges=[[0, "body_cap_y/2", "body_lid"]], distance="body_crown")
+op("fillet", "CrownBlend", edges=[[0, "body_cap_y/2", "body_lid-body_crown"]], radius="body_crown_blend")
+op("shell", "OpenBase", faces=[[0, 0, 0]], thickness="body_cap_wall")
 for i in range(-1, 2):
     op(
         "cylinder",
@@ -72,7 +76,7 @@ for name, side, w, h, z in [
         "box",
         name,
         length=w,
-        width="body_wall*4",
+        width="body_cap_wall*4",
         height=h,
         center=[0 if side else "board_usb_x-board_x/2", side + "body_cap_y/2", z],
         operation="cut",
@@ -81,16 +85,16 @@ op(
     "box",
     "ToFWindow",
     length="tof_window_x",
-    width="body_wall*4",
+    width="4*body_crown",  # the window top lies in the crown, behind the front face
     height="tof_window_z",
     center=[0, "-body_cap_y/2", "tof_z-body_floor-body_height+body_lid"],
     operation="cut",
 )
 save(
     "Canopy",
-    "body.cap_x body.cap_y body.lid body.cap_r body.scallop_r body.scallop_h body.scallop_pitch body.crown body.wall body.window_x body.window_z body.eye_z body.active_dz body.port_x body.port_z board.usb_x board.x tof.window_x tof.window_z tof.z body.floor body.height",
+    "body.cap_x body.cap_y body.lid body.cap_r body.scallop_r body.scallop_h body.scallop_pitch body.crown body.crown_blend body.cap_wall body.window_x body.window_z body.eye_z body.active_dz body.port_x body.port_z board.usb_x board.x tof.window_x tof.window_z tof.z body.floor body.height",
     gaps=[
-        dict(name="Display to ToF web", value="tof_z-body_floor-body_height+body_lid-tof_window_z/2-body_eye_z-body_active_dz-body_window_z/2", min="body_wall"),
+        dict(name="Display to ToF web", value="tof_z-body_floor-body_height+body_lid-tof_window_z/2-body_eye_z-body_active_dz-body_window_z/2", min="1.2 mm"),
     ],
 )
 # Asymmetric plump crab pincer: wider crusher outer lobe, smaller inner thumb, flat wrist face.
@@ -221,28 +225,31 @@ for link in ["coxa", "femur"]:
         ),
     )
 # Femur cheek with its tie column printed in one piece. The column crosses the leg gap and ends in
-# a tenon that sits in a pocket of the drive plate. One M2x6 screw from outside threads into an
-# M2x4 heat-set insert in the column end. Plate frame: z=0 is the gap-side face, column runs to -z.
-_col = "leg_gap+print_tenon"
+# a tenon that sits in a pocket of the drive plate. One thread-forming M2x6 from outside cuts
+# into the pilot in the column end. Plate frame: z=0 is the gap-side face, column runs to -z.
+_col = "leg_gap+pivot_cap_room+print_tenon"
 blank("span", "leg_width", "leg_cheek", [0, 0, "leg_cheek/2"])
 corners("span", "leg_width", "leg_cheek/2", "leg_width/2-0.1 mm")
 for sign, name in [("-", "Inner"), ("", "Outer")]:
     op("cylinder", name, diameter="leg_seat", base=[sign + "leg_femur/2", 0, -1],
        height="leg_cheek+2 mm", operation="cut")
+op("chamfer", "BedEdges", edges=[[f"{sign}leg_femur/2+leg_seat/2", 0, "leg_cheek"] for sign in ("-", "")],
+   distance="pivot_bed_chamfer")  # the squeezed first layer must not narrow a running bore
 op("box", "Tie", length="print_tie_width", width="print_tie_height", height=_col,
    center=[0, 0, "-(" + _col + ")/2"], operation="join")
 # Poka-yoke: one rounded (keyed) corner on the column; the Drive pocket has the matching fill.
 op("fillet", "TenonKey", edges=[["print_tie_width/2", "print_tie_height/2", "-(" + _col + ")/2"]],
    radius="print_tenon_key_r")
-op("cylinder", "InsertHole", diameter="print_insert_m2_hole", base=[0, 0, "-(" + _col + ")-1 mm"],
-   height="print_insert_m2_depth+1 mm", operation="cut")
+op("cylinder", "TiePilot", diameter="print_m2_pilot", base=[0, 0, "-(" + _col + ")-1 mm"],
+   height="print_m2_pilot_depth+1 mm", operation="cut")
+op("chamfer", "TieEntry", edges=[["print_m2_pilot/2", 0, "-(" + _col + ")"]], distance="print_m2_entry")
 save(
     "FemurCheek",
-    "leg.femur leg.width leg.cheek leg.seat leg.gap print.tie_width print.tie_height print.tenon print.insert_m2_hole print.insert_m2_depth print.tenon_key_r",
+    "leg.femur leg.width leg.cheek leg.seat leg.gap pivot.cap_room pivot.bed_chamfer print.tie_width print.tie_height print.tenon print.m2_pilot print.m2_pilot_depth print.m2_entry print.tenon_key_r",
     [["span", "leg_femur+leg_width"]],
     gaps=[
-        dict(name="Insert wall", value="(print_tie_height-print_insert_m2_hole)/2", min="1.5 mm"),
-        dict(name="Insert wall at key", value="sqrt(2)*(print_tie_width/2-print_tenon_key_r)+print_tenon_key_r-print_insert_m2_hole/2", min="1.5 mm"),
+        dict(name="Pilot wall", value="(print_tie_height-print_m2_pilot)/2", min="2.3 mm"),
+        dict(name="Pilot wall at key", value="sqrt(2)*(print_tie_width/2-print_tenon_key_r)+print_tenon_key_r-print_m2_pilot/2", min="2.3 mm"),
     ],
 )
 # Drive plate: pocket for the column tenon on the gap side, screw clearance and head counterbore.
@@ -269,7 +276,8 @@ save(
 )
 # Tibia side blades, aligned from knee towards the floor along local +X. The blade end drops to
 # the pad so it overlaps the full pad side. TibiaFixed is printed with the sole, Tibia is the
-# removable side: two M1.6 screws thread into the pad.
+# removable side: a peg on the pad and one M1.6 screw. The two holes differ, so a flipped blade
+# meets the peg with the smaller screw hole and does not seat.
 for part, screws in (("TibiaFixed", False), ("Tibia", True)):
     blank("blade", "leg_width", "leg_web", ["blade/2-leg_width/2", 0, "leg_web/2"])
     for x, rad in (("-leg_width/2", "leg_width/2-0.1 mm"), ("leg_tibia-leg_toe+leg_blade_drop", "leg_width/2-0.1 mm")):
@@ -279,15 +287,87 @@ for part, screws in (("TibiaFixed", False), ("Tibia", True)):
             edges=[[x, y, "leg_web/2"] for y in ("leg_width/2", "-leg_width/2")],
             radius=rad,
         )
-    op("cylinder", "HornPilot", diameter="leg_blade_bore", base=[0, 0, -1],
-       height="leg_web+2 mm", operation="cut")
-    blade_keys = "leg.tibia leg.toe leg.width leg.web leg.blade_bore leg.blade_drop"
     if screws:
-        for i, sy in enumerate(("leg_blade_screw_x", "-leg_blade_screw_x")):
-            op("cylinder", "Screw" + str(i), diameter="print_shin_clear",
+        op("cylinder", "HornPilot", diameter="leg_blade_bore", base=[0, 0, -1],
+           height="leg_web+2 mm", operation="cut")
+        blade_keys = "leg.tibia leg.toe leg.width leg.web leg.blade_bore leg.blade_drop"
+    else:
+        # The knee pin drops in from the servo side. Its flange sits in this seat.
+        op("cylinder", "PinBore", diameter="pivot_bore", base=[0, 0, -1],
+           height="leg_web+2 mm", operation="cut")
+        op("cylinder", "PinSeat", diameter="pivot_seat_d", base=[0, 0, -1],
+           height="pivot_seat_depth+1 mm", operation="cut")
+        op("chamfer", "BedEdge", edges=[["pivot_bore/2", 0, "leg_web"]], distance="pivot_bed_chamfer")
+        blade_keys = "leg.tibia leg.toe leg.width leg.web leg.blade_drop pivot.bore pivot.seat_d pivot.seat_depth pivot.bed_chamfer"
+    if screws:
+        for name, hole, sy in (("Screw", "print_shin_clear", "leg_blade_screw_x"),
+                               ("PegHole", "print_shin_peg_hole", "-leg_blade_screw_x")):
+            op("cylinder", name, diameter=hole,
                base=["leg_tibia-leg_blade_screw_z", sy, -1], height="leg_web+2 mm", operation="cut")
-        blade_keys += " leg.blade_screw_x leg.blade_screw_z print.shin_clear"
-    save(part, blade_keys, [["blade", "leg_tibia-leg_toe+leg_blade_drop+leg_width/2"]])
+        blade_keys += " leg.blade_screw_x leg.blade_screw_z print.shin_clear print.shin_peg_hole"
+    save(part, blade_keys, [["blade", "leg_tibia-leg_toe+leg_blade_drop+leg_width/2"]],
+         gaps=[
+             dict(name="Peg hole ligament", min="1 mm",
+                  value="leg_width/2-0.1 mm-print_shin_peg_hole/2-sqrt(leg_blade_screw_x^2+"
+                        "(leg_blade_drop+leg_blade_screw_z-leg_toe-leg_width/2+0.1 mm)^2)"),
+         ] if screws else [
+             dict(name="Pin seat floor", value="leg_web-pivot_seat_depth", min="0.8 mm"),
+             dict(name="Pin seat rim", value="(leg_width-pivot_seat_d)/2", min="0.8 mm"),
+         ])
+
+def seam_groove(z, h):
+    """Groove along a journal. The slicer puts the layer seam in it, clear of the bore."""
+    op("cylinder", "Seam", diameter="pivot_seam_d", base=["pivot_journal_d/2+pivot_seam_d/2-pivot_seam_depth", 0, z],
+       height=h + "+1 mm", operation="cut")
+
+
+# Pivots opposite the horns: printed journals in the leg.seat bores, no bearing, screw or glue.
+# HipCap slips over the closed end of the hip servo, open side at z=0, output axis at the origin
+# and the servo length along x. The cheek plate keeps it on the case.
+op("box", "Cup", length="cup_x", width="cup_y", height="pivot_cap_depth+pivot_cap_base",
+   center=["cup_dx", 0, "(pivot_cap_depth+pivot_cap_base)/2"], body_name="Part")
+op("cylinder", "Journal", diameter="pivot_journal_d", base=[0, 0, "pivot_cap_depth+pivot_cap_base"],
+   height="hip_reach", operation="join")
+op("fillet", "Root", edges=[["pivot_journal_d/2", 0, "pivot_cap_depth+pivot_cap_base"]], radius="pivot_root_r")
+seam_groove("pivot_cap_depth+pivot_cap_base+pivot_root_r", "hip_reach")
+op("box", "Case", length="afrc_length+2*pivot_cap_slip", width="afrc_width+2*pivot_cap_slip",
+   height="pivot_cap_depth+1 mm", center=["cup_dx", 0, "pivot_cap_depth/2-0.5 mm"], operation="cut")
+op("box", "LeadSlot", length="4*pivot_cap_wall", width="pivot_cap_lead_slot", height="pivot_cap_depth+1 mm",
+   center=["cup_dx-cup_x/2", 0, "pivot_cap_depth/2-0.5 mm"], operation="cut")
+save(
+    "HipCap",
+    "afrc.length afrc.width afrc.overall afrc.offset_est leg.gap leg.cheek leg.seat pivot.journal_d pivot.root_r pivot.cap_room pivot.cap_base pivot.cap_wall pivot.cap_slip pivot.cap_depth pivot.cap_lead_slot pivot.end_gap pivot.seam_d pivot.seam_depth",
+    [
+        ["cup_x", "afrc_length+2*pivot_cap_slip+2*pivot_cap_wall"],
+        ["cup_y", "afrc_width+2*pivot_cap_slip+2*pivot_cap_wall"],
+        ["cup_dx", "afrc_offset_est-afrc_length/2"],
+        ["cheek_gap", "(leg_gap-afrc_overall)/2+pivot_cap_room-pivot_cap_base"],
+        ["hip_reach", "cheek_gap+leg_cheek-pivot_end_gap"],
+    ],
+    gaps=[
+        dict(name="Cap to cheek", value="cheek_gap", min="0.5 mm"),
+        dict(name="Journal clearance", value="leg_seat-pivot_journal_d", min="0.2 mm"),
+    ],
+)
+# KneePin: flange on the bed, held between the knee servo and the fixed blade.
+op("cylinder", "Flange", diameter="pivot_flange_d", base=[0, 0, 0], height="pivot_flange_t",
+   operation="new", body_name="Part")
+op("cylinder", "Journal", diameter="pivot_journal_d", base=[0, 0, "pivot_flange_t"],
+   height="knee_reach", operation="join")
+seam_groove("pivot_flange_t", "knee_reach")
+op("chamfer", "BedEdge", edges=[["-pivot_flange_d/2", 0, 0]], distance="pivot_bed_chamfer")
+save(
+    "KneePin",
+    "knee_servo.overall leg.gap leg.cheek leg.axial_clearance leg.seat pivot.journal_d pivot.cap_room pivot.bore pivot.seat_d pivot.seat_depth pivot.flange_d pivot.flange_t pivot.end_gap pivot.seam_d pivot.seam_depth pivot.bed_chamfer",
+    [["knee_reach", "(leg_gap-knee_servo_overall)/2+pivot_cap_room+leg_cheek-leg_axial_clearance-pivot_seat_depth-pivot_end_gap"]],
+    gaps=[
+        dict(name="Flange to servo", value="leg_axial_clearance+pivot_seat_depth-pivot_flange_t", min="0.3 mm"),
+        dict(name="Flange lip", value="(pivot_flange_d-pivot_bore)/2", min="0.8 mm"),
+        dict(name="Flange in seat", value="pivot_seat_d-pivot_flange_d", min="0.1 mm"),
+        dict(name="Journal clearance", value="leg_seat-pivot_journal_d", min="0.2 mm"),
+        dict(name="Blade clearance", value="pivot_bore-pivot_journal_d", min="0.1 mm"),
+    ],
+)
 
 
 def servo_gauge(part, prefix):
@@ -349,14 +429,15 @@ for gauge_part, gauge_prefix in [
     servo_gauge(gauge_part, gauge_prefix)
 
 
-# Flat servo tab cleats and hangers, pilot along the screw axis. Print with this face up.
-def cleat_recipe(name, prefix, height, datum, extra_keys, bridge_depth=None, width=None):
+# Flat servo tab cleats and hangers, pilot along the screw axis. Bridge and shoulder print with the
+# pilot lying down, where the slicer cannot compensate the hole, so it is drawn larger.
+def cleat_recipe(name, prefix, height, datum, extra_keys, bridge_depth=None, width=None, pilot="print_pilot_side"):
     p = prefix + "_"
     blank(width or p + "width", "cleat_height", "print_tab_depth", [0, 0, "print_tab_depth/2"])
     op(
         "cylinder",
         "EarPilot",
-        diameter="print_pilot",
+        diameter=pilot,
         base=[0, "-cleat_height/2+" + datum, -1],
         height="print_tab_depth+2 mm",
         operation="cut",
@@ -369,7 +450,7 @@ def cleat_recipe(name, prefix, height, datum, extra_keys, bridge_depth=None, wid
             prefix + "." + k
             for k in ("length", "offset_est", "ear_pitch", "width")
         )
-        + " print.pilot print.ear_gap print.tab_depth"
+        + f" {pilot.replace('_', '.', 1)} print.cleat_gap print.tab_depth"
     )
     if bridge_depth is not None:
         if bridge_depth == "print_pilot_depth":
@@ -394,22 +475,24 @@ def cleat_recipe(name, prefix, height, datum, extra_keys, bridge_depth=None, wid
 cleat_recipe(
     "UpperCleat",
     "afrc",
-    "leg_yaw_z-afrc_height/2+afrc_overall+leg_axial_clearance-leg_tibia-afrc_offset_est-print_ear_gap",
-    "(afrc_ear_pitch-afrc_length)/2-print_ear_gap",
+    "leg_yaw_z-afrc_height/2+afrc_overall+leg_axial_clearance-leg_tibia-afrc_offset_est-print_cleat_gap",
+    "(afrc_ear_pitch-afrc_length)/2-print_cleat_gap",
     "leg.yaw_z leg.tibia afrc.height afrc.overall leg.axial_clearance",
+    pilot="print_pilot",
 )
 cleat_recipe(
     "LowerCleat",
     "knee_servo",
-    "leg_tibia-knee_servo_length+knee_servo_offset_est-2*leg_toe-print_ear_gap",
-    "cleat_height-(knee_servo_ear_pitch-knee_servo_length)/2+print_ear_gap",
+    "leg_tibia-knee_servo_length+knee_servo_offset_est-2*leg_toe-print_cleat_gap",
+    "cleat_height-(knee_servo_ear_pitch-knee_servo_length)/2+print_cleat_gap",
     "leg.tibia leg.toe",
+    pilot="print_pilot",  # printed upright in the foot
 )
 cleat_recipe(
     "ArmHanger",
     "arm_servo",
-    "leg_yaw_z-afrc_height/2+afrc_overall+leg_axial_clearance-arm_z-arm_servo_offset_est-print_ear_gap",
-    "(arm_servo_ear_pitch-arm_servo_length)/2-print_ear_gap",
+    "leg_yaw_z-afrc_height/2+afrc_overall+leg_axial_clearance-arm_z-arm_servo_offset_est-print_cleat_gap",
+    "(arm_servo_ear_pitch-arm_servo_length)/2-print_cleat_gap",
     "leg.yaw_z afrc.height afrc.overall leg.axial_clearance arm.z",
 )
 blank("body_frame_x", "body_frame_y", "body_frame_t", [0, 0, "body_frame_t/2"])
@@ -440,28 +523,51 @@ save(
     mounts,
 )
 
-# A single rounded corner locates the smallest trial seat and pilot.
-blank("leg_width*3", "leg_width*2", "leg_cheek", [0, 0, "leg_cheek/2"])
-op(
-    "fillet",
-    "Index",
-    edges=[["-leg_width*1.5", "-leg_width", "leg_cheek/2"]],
-    radius="leg_width/3",
-)
+# One coupon per material, 60 mm long to measure shrinkage. Three steps per row, the smallest at the
+# rounded corner. Front strip: pivot bores, a journal, a peg and peg holes. Turn one coupon by 180 degrees
+# and lay it on the other: the spacing keeps the journal and the peg clear of each other.
+# Rear bar: M1.6 pilots with the thin saddle wall, M2 pilots, and M1.6 pilots from the side.
+blank("coupon_x", "leg_width+bar", "leg_cheek", [0, "bar/2", "leg_cheek/2"])
+op("box", "Bar", length="coupon_x", width="bar", height="bar_h",
+   center=[0, "leg_width/2+bar/2", "bar_h/2"], operation="join")
+op("fillet", "Index", edges=[["-coupon_x/2", "-leg_width/2", "leg_cheek/2"]], radius="leg_width/3")
 for ix, delta in enumerate(("-print_fit_step", "", "+print_fit_step")):
-    for label, diameter, y in (
-        ("Bearing", "leg_seat", "-leg_width/2"),
-        ("Pilot", "print_pilot", "leg_width/2"),
-    ):
-        op(
-            "cylinder",
-            f"{label}{ix}",
-            diameter=diameter + delta,
-            base=[f"{ix - 1}*leg_width", y, -1],
-            height="leg_cheek+2 mm",
-            operation="cut",
-        )
-save("FitCoupon", "leg.width leg.cheek leg.seat print.pilot print.fit_step")
+    op("cylinder", f"Seat{ix}", diameter="leg_seat" + delta, base=[f"-24 mm+{ix}*leg_width", 0, -1],
+       height="leg_cheek+2 mm", operation="cut")
+    op("cylinder", f"Ear{ix}", diameter="print_pilot" + delta,
+       base=[f"-26 mm+{ix}*step", "leg_width/2+ear_wall+(print_pilot" + delta + ")/2", "bar_h-print_pilot_depth"],
+       height="print_pilot_depth+1 mm", operation="cut")
+    op("cylinder", f"Tie{ix}", diameter="print_m2_pilot" + delta,
+       base=[f"-7 mm+{ix}*step", "leg_width/2+bar/2", "bar_h-print_m2_pilot_depth"],
+       height="print_m2_pilot_depth+1 mm", operation="cut")
+    op("cylinder", f"Side{ix}", diameter="print_pilot_side" + delta, axis=[0, -1, 0],
+       base=[f"12 mm+{ix}*step", "leg_width/2+bar+1 mm", "bar_h-(afrc_ear_pitch-afrc_length)/2+print_cleat_gap"],
+       height="print_pilot_depth+1 mm", operation="cut")
+op("cylinder", "Journal", diameter="pivot_journal_d", base=[5, 0, "leg_cheek"], height="leg_cheek",
+   operation="join")
+op("cylinder", "Seam", diameter="pivot_seam_d", base=["5 mm+pivot_journal_d/2+pivot_seam_d/2-pivot_seam_depth", 0, "leg_cheek"],
+   height="leg_cheek+1 mm", operation="cut")
+op("cylinder", "Peg", diameter="print_peg_d", base=[15, 0, "leg_cheek"], height="print_shin_peg_h", operation="join")
+for name, x in (("print_peg_hole", 22.6), ("print_shin_peg_hole", 27)):
+    op("cylinder", name[6:].title().replace("_", ""), diameter=name, base=[x, 0, -1],
+       height="leg_cheek+2 mm", operation="cut")
+save(
+    "FitCoupon",
+    "leg.width leg.cheek leg.seat afrc.ear_pitch afrc.length pivot.journal_d pivot.seam_d pivot.seam_depth "
+    "print.pilot print.pilot_side print.pilot_depth print.m2_pilot print.m2_pilot_depth print.fit_step "
+    "print.ear_land print.cleat_gap print.peg_d print.peg_hole print.shin_peg_h print.shin_peg_hole",
+    [
+        ["coupon_x", "60 mm"],
+        ["bar", "7.5 mm"],
+        ["bar_h", "print_m2_pilot_depth+1 mm"],
+        ["step", "6 mm"],
+        ["ear_wall", "(print_ear_land-print_pilot)/2"],  # inner pilot wall of a servo saddle
+    ],
+    gaps=[
+        dict(name="Side pilot to tie pilot", value="step+1 mm-print_m2_pilot/2-print_pilot_side/2-print_fit_step", min="1.2 mm"),
+        dict(name="Journal clearance, tight bore", value="leg_seat-print_fit_step-pivot_journal_d", min="0.1 mm"),
+    ],
+)
 
 # Neutral proof fixture. Through bolts replace the bearing assemblies.
 blank("board_x", "board_y", "board_height", [0, 0, "board_height/2"])
@@ -485,28 +591,6 @@ save(
     "LoadDeck",
     "board.x board.y board.inset board.hole board.height print.deck_slot print.deck_slot_length print.deck_slot_x print.deck_slot_y",
     mounts,
-)
-op(
-    "cylinder",
-    "Stand",
-    diameter="print_spacer_od",
-    base=[0, 0, 0],
-    height="spacer",
-    operation="new",
-    body_name="Part",
-)
-op(
-    "cylinder",
-    "Clearance",
-    diameter="print_post_bore",
-    base=[0, 0, -1],
-    height="spacer+2 mm",
-    operation="cut",
-)
-save(
-    "DeckPost",
-    "board.z body.floor body.tray print.spacer_od print.post_bore",
-    [["spacer", "board_z-body_floor-body_tray"]],
 )
 blank("leg_femur+leg_width", "leg_width", "leg_cheek", [0, 0, "leg_cheek/2"])
 corners("span", "leg_width", "leg_cheek/2", "leg_width/2-0.1 mm")

@@ -10,7 +10,7 @@ import numpy as np
 
 def bed_orientation(n, cfg=None):
     if n == "Canopy":
-        return "06_Canopy", "Z", 0
+        return "06_Canopy", "X", 180  # flat top on the bed, prints without supports
     if n.startswith("Feeler"):
         return "07_Feelers", "X", 180  # flat-topped ball on the bed, peg up
     if n == "Bezel" or n.startswith("Blush"):
@@ -23,12 +23,14 @@ def bed_orientation(n, cfg=None):
         return "10_Motor_cheeks", "X", 90
     if n.endswith("Drive"):
         return "10_Motor_cheeks", "X", -90
+    if n.endswith(("PinHip", "PinKnee")):
+        return "11_Pivots", "X", -90  # journal up
     if n.endswith("Blade1"):
         return "03_Links", "X", -90
     if n.endswith("Arm"):
         return "03_Links", "Y", 90
     if n.endswith("Bridge"):
-        return "03_Links", "X", 180
+        return "03_Links", "X", 90  # on its side: no support, layers along the beam
     if n.endswith("Shoulder"):
         return "03_Links", "Y", 180
     if n == "PackGuard":
@@ -88,7 +90,13 @@ def export_parts(local_shapes, printed, out, cfg, fixture_parts):
             write(n, sh, "08_Fixed_axes", "X", 90)
         else:
             write(n, sh, "09_Load_deck")
-    for n in ("AFRCGauge", "KneeGauge", "ArmGauge", "FitCoupon"):
-        write(n, cq.importers.importStep(str(out / (n + ".step"))).val(), "00_Fit")
+    for n, plate in (
+        ("AFRCGauge", "00A_Fit"),
+        ("KneeGauge", "00A_Fit"),
+        ("ArmGauge", "00A_Fit"),
+        ("FitCoupon", "00A_Fit"),
+        ("FitCoupon", "00B_Fit"),
+    ):
+        write(n, cq.importers.importStep(str(out / (n + ".step"))).val(), plate)
     (dest.parent / "manifest.json").write_text(json.dumps(records, indent=2) + "\n")
     print("Print meshes", len(records), "including gauges", flush=True)

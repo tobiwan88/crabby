@@ -20,7 +20,7 @@ assert (
     and not fixture["intersections"]
     and len(fixture["connected_soles"]) == 6
 )
-assert fixture["fasteners"] == 64
+assert fixture["fasteners"] == 56
 assert all(not x["warning"] for x in slices)
 paper = [
     '<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><rect width="210" height="297" fill="white"/>'
@@ -60,7 +60,8 @@ for face, y in [(-1, 89), (1, 217)]:
     for sx in (-1, 1):
         for sy in (-1, 1):
             circle(
-                sx * (d.x / 2 - d.inset), d.dy + sy * (d.y / 2 - d.inset), d.hole / 2
+                sx * (d.x / 2 - d.inset), d.dy + sy * (d.y / 2 - d.inset),
+                p.column["bore"] / 2 if face < 0 else p.post_bore / 2,
             )
             if face > 0:
                 circle(sx * p.guard_x, cfg["pack"]["dy"] + sy * p.guard_y, h.post_d / 2)
@@ -103,36 +104,24 @@ title(
 paper.append('<path d="M80 281v4m0 -2h50m0 -2v4" stroke="#153a46" stroke-width=".3"/>')
 title(290, "50 mm")
 (kit / "Alignment.svg").write_text("\n".join(paper + ["</svg>"]))
-fit_count = sum(1 for r in manifest if r["plate"].startswith("00_"))
-for material in ("PETG", "PLA"):
-    selected = [
-        r
-        for r in slices
-        if r["material"] == material and not r["plate"].startswith("10_")
-    ]
-    assert (
-        len(selected) == 10
-        and sum(r["parts"] for r in selected) == fixture["count"] + fit_count
-    )
-    physical = [r for r in manifest if 1 <= int(r["plate"][:2]) <= 9]
-    assert set(r["name"] for r in physical) == set(fixture["contacts"])
-    with zipfile.ZipFile(
-        kit / f"Crabby-P1S-{material}.zip", "w", zipfile.ZIP_DEFLATED
-    ) as z:
-        for record in selected:
-            file = record["plate"] + ".3mf"
-            z.write(kit / material / file, "Plates/" + file)
-        for file in (
-            "Alignment.svg",
-            "Fixed.glb",
-            "Fixed.step",
-            "Ballast_deck.png",
-            "fixture.json",
-        ):
-            z.write(kit / file, file)
-        z.write(cad / "BUILD.md", "START-HERE.md")
-        z.writestr("slice-report.json", json.dumps(selected, indent=2))
-        z.writestr("parts.json", json.dumps(physical, indent=2))
-    print(
-        material, sum(r["seconds"] for r in selected), sum(r["grams"] for r in selected)
-    )
+fit_count = sum(1 for r in manifest if r["plate"].startswith("00"))
+# The moving cheeks and pivots (plates 10 and 11) are not part of the static rig.
+selected = [r for r in slices if int(r["plate"][:2]) <= 9]
+assert (
+    len(selected) == len({r["plate"] for r in manifest if int(r["plate"][:2]) <= 9})
+    and sum(r["parts"] for r in selected) == fixture["count"] + fit_count
+)
+physical = [r for r in manifest if 1 <= int(r["plate"][:2]) <= 9]
+assert set(r["name"] for r in physical) == set(fixture["contacts"])
+with zipfile.ZipFile(kit / "Crabby-P1S.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    for record in selected:
+        file = record["plate"] + ".3mf"
+        z.write(kit / "Projects" / file, f"Plates/{record['material']}-{file}")
+    for file in ("Alignment.svg", "Fixed.glb", "Fixed.step", "Ballast_deck.png", "fixture.json"):
+        z.write(kit / file, file)
+    z.write(cad / "BUILD.md", "START-HERE.md")
+    z.writestr("slice-report.json", json.dumps(selected, indent=2))
+    z.writestr("parts.json", json.dumps(physical, indent=2))
+for material in sorted({r["material"] for r in selected}):
+    rows = [r for r in selected if r["material"] == material]
+    print(material, sum(r["seconds"] for r in rows), "s", round(sum(r["grams"] for r in rows), 1), "g")
