@@ -81,7 +81,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         codes.update(dict.fromkeys(refs, code))
         bom.append([stock[code],','.join(refs),group['Footprint'].split(':')[1],code])
     assert {r[0] for r in manual} == {'J1','J2','J4','J6'}
-    assert len(fitted) == 116 and fitted == set(re.findall(r'%TO\.C,([^*]+)',paste.read_text()))
+    assert len(fitted) == 122 and fitted == set(re.findall(r'%TO\.C,([^*]+)',paste.read_text()))
     place = {p['Ref']:p for p in rows(here/'placement.csv')}
     assert fitted == set(place) - {r[0] for r in manual}
     run('kicad-cli','pcb','export','pos','--side','front','--format','csv','--units','mm',
@@ -128,7 +128,7 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
     assert {(r['LCSC'], r['MPN'], r['References'], int(r['Required_two_boards_before_attrition']))
             for r in inventory} == {(code, mpn, refs.replace(',', ' '), 2*len(refs.split(',')))
                                     for mpn, refs, _, code in bom}
-    assert sum(int(r['Required_two_boards_before_attrition']) for r in inventory) == 232
+    assert sum(int(r['Required_two_boards_before_attrition']) for r in inventory) == 244
     for r in inventory:
         if r['SMT_service'] not in {'Standard Only', 'Economic and Standard'}:
             raise ValueError(f"Standard PCBA eligibility unconfirmed for {r['MPN']}")

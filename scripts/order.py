@@ -40,7 +40,7 @@ COMMON = {
 }
 DESIGNS = {
     'A4': {
-        'folder': 'ecad-1s', 'stock': 'JLC_overseas_stock_snapshot', 'sides': 1, 'count': 116,
+        'folder': 'ecad-1s', 'stock': 'JLC_overseas_stock_snapshot', 'sides': 1, 'count': 122,
         'xray': ('U1', 'U3', 'U4', 'U5', 'U7'),
         'options': {
             'Dimensions': '81 x 79 mm panel, one 65 x 55 mm board', 'Layers': '6',

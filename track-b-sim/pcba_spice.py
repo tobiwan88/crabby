@@ -13,6 +13,7 @@ from pathlib import Path
 import tempfile
 
 import numpy as np
+from power_1s import HEAD_LIMIT
 
 LIB = os.environ.get('NGSPICE_LIB',
                      '/Applications/KiCad/KiCad.app/Contents/PlugIns/sim/libngspice.0.dylib')
@@ -22,6 +23,9 @@ POLY, ESR = 220e-6, 25e-3                    # 10TPE220ML
 L2, KCOMP, GM = 1e-6, 13.5, 180e-6           # TPS61288
 R41, R42, VREF = 73.2e3, 10e3, .6
 VOUT = VREF*(1 + R41/R42)
+# U11 BQ29700 lower limits. Q1 CSD87313DMS, both FETs in series, hot maximum.
+Q1_MAX = 8e-3
+OCD, OCD_DELAY, SCD, SCD_DELAY = 85e-3, 16e-3, .4, 125e-6
 
 
 def spice(netlist, analysis, names):
@@ -60,6 +64,52 @@ Rp vbat p {ESR}
 C31 p 0 {POLY}
 RL vbat 0 10k""", 'tran 50n 400u 0 50n uic', ['v(vbat)', 'i(vm)'])
     return f'battery plug-in, {lead*1e9:.0f} nH lead', f'VBAT peak {v.max():.2f} V, {i.max():.0f} A', v.max() < 5.0
+
+
+def longest(t, over):
+    """Longest uninterrupted time a condition holds."""
+    best, start = 0., None
+    for x, hit in zip(t, over):
+        start = (x if start is None else start) if hit else None
+        best = max(best, 0. if start is None else x - start)
+    return best
+
+
+def quiet(t, volts):
+    """U11 stays closed if no threshold is exceeded for its minimum delay."""
+    ocd, scd = longest(t, volts > OCD), longest(t, volts > SCD)
+    return (f'Q1 {volts.max()*1e3:.0f} mV peak, {ocd*1e6:.0f} us above OCD, {scd*1e6:.0f} us above SCD',
+            ocd < OCD_DELAY/2 and scd < SCD_DELAY/2)
+
+
+def protected_plug(volts):
+    """Contact closure while Q1 is already on, with C31 at the given voltage."""
+    t, (i,) = spice(f"""
+V1 cell 0 pwl(0 {volts} 1u {volts} 1.05u 4.2)
+R1 cell a 30m
+L1 a b 150n
+Vm b c 0
+RF c vbat {6.7e-3 + Q1_MAX}
+C1 vbat 0 {2*C10} ic={volts}
+Rp vbat p {ESR}
+C31 p 0 {POLY} ic={volts}
+RL vbat 0 10k""", 'tran 50n 2m 0 50n uic', ['i(vm)'])
+    text, ok = quiet(t, i*Q1_MAX)
+    return f'U11 at plug-in, Q1 on, C31 at {volts:.1f} V', text, ok
+
+
+def wake(args):
+    """Discharge FET off at first contact. R64 charges C31 until V- is 1.3 V below BAT."""
+    voc, leak = args
+    t, (v,) = spice(f"""
+V1 cell 0 {voc}
+R64 cell vbat 2.2k
+C1 vbat 0 {POLY + 2*C10} ic=0
+Rl vbat 0 {voc/leak}""", 'tran 1m 4 0 1m uic', ['v(vbat)'])
+    # Upper limit of the start voltage is not specified. Ask for 1.3 V plus half a volt.
+    on = v > 1.8
+    return (f'U11 wake-up through R64, {voc} V cell, {leak*1e6:.0f} uA leakage',
+            f'VBAT {v[-1]:.2f} V, 1.8 V after {t[np.argmax(on)]*1e3:.0f} ms', on[-1] and t[np.argmax(on)] < 1)
 
 
 def usb_plug(_):
@@ -104,7 +154,7 @@ Ch h 0 {POLY + C10} ic=0""", 'tran 1u 3m 0 1u uic', ['v(vbat)', 'i(vm)', 'v(sw)'
     dip = vbat.min()
     return (f'U7 turn-on {voc} V, {path*1e3:.0f} mOhm, {slew/1e3:.1f} V/ms',
             f'{i.max():.1f} A peak, VBAT dips to {dip:.2f} V' + ('' if dip > 3.08 else ', U8 resets'),
-            i.max() < 8 and (dip > 3.08 or voc < 3.5))
+            i.max() < 8 and (dip > 3.08 or voc < 3.5) and quiet(t, i*Q1_MAX)[1])
 
 
 def switch_off(qod):
@@ -186,7 +236,7 @@ def margin(args):
     # TPS61288 equation 12, which ignores ESR: the simulated value has to be in its range.
     rule = 100e3*vin/VOUT*VREF*GM*KCOMP/(2*np.pi*VOUT*(POLY + ceramic))
     assert .7 < f[k]/rule < 1.6, f'crossover {f[k]:.0f} Hz against {rule:.0f} Hz by datasheet'
-    return (f'boost loop {voc} V, {load} A, {ceramic*1e6:.0f} uF ceramic',
+    return (f'boost loop {voc} V, {load:.2f} A, {ceramic*1e6:.0f} uF ceramic',
             f'crossover {f[k]/1e3:.1f} kHz, phase margin {pm:.0f} deg, gain margin {gm:.0f} dB', pm > 45 and gm > 10)
 
 
@@ -195,7 +245,7 @@ def load_step(args):
     t, (vo, vin) = spice(boost(voc, path, base, 3*C22, step=step), 'tran 2u 7m 0 2u', ['v(vo)', 'v(vin)'])
     on = t > .9e-3
     assert abs(vo[on][0] - VOUT) < .05, 'not in regulation before the step'
-    return (f'5 V rail step {base} to {base + step} A at {voc} V, {path*1e3:.0f} mOhm',
+    return (f'5 V rail step {base:.2f} to {base + step:.2f} A at {voc} V, {path*1e3:.0f} mOhm',
             f'{vo[on].min():.2f} to {vo[on].max():.2f} V, U5 input {vin[on].min():.2f} V',
             vo[on].min() > 4.6 and vo[on].max() < 5.5 and vin[on].min() > 3.08)
 
@@ -215,9 +265,13 @@ JOBS = [
     (battery_plug, 150e-9), (battery_plug, 400e-9), (usb_plug, None),
     (switch_on, (4.2, .05, 6.6e3)), (switch_on, (4.2, .05, 13.2e3)),
     (switch_on, (3.7, .08, 6.6e3)), (switch_on, (3.5, .08, 6.6e3)), (switch_on, (3.3, .08, 6.6e3)),
+    (protected_plug, 0.), (protected_plug, 1.3),
+    (wake, (4.2, 50e-6)), (wake, (3.3, 50e-6)), (wake, (3.3, 300e-6)),
     (switch_off, True), (switch_off, False),
-    *[(margin, (voc, .05, load, cer)) for voc in (4.2, 3.7, 3.3) for load in (.5, 2.7) for cer in (30e-6, 66e-6)],
+    *[(margin, (voc, .05, load, cer)) for voc in (4.2, 3.7, 3.3) for load in (.5, 2.7, 2.7 + HEAD_LIMIT) for cer in (30e-6, 66e-6)],
     (load_step, (3.7, .05, .5, .6)), (load_step, (3.7, .05, .5, 1.5)), (load_step, (3.7, .08, 1., .6)),
+    # The same start and stop steps with the head drawing its limit.
+    (load_step, (3.7, .05, .5 + HEAD_LIMIT, 1.5)), (load_step, (3.7, .08, 1. + HEAD_LIMIT, .6)),
     (rise, ('mainboard bus', 4.7e3, 60e-12, 3.3/4.7e3)),
     (rise, ('ToF cable bus', 4.7e3, 70e-12, 3.3/4.7e3 + 1.8/2.2e3 + 3/4.7e3)),
 ]

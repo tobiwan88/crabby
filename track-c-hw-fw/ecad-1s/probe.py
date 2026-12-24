@@ -58,6 +58,6 @@ for number,(ref,pin,net) in enumerate(points,1):
                          (246,f'{(x-40)/12:.2f}'),(324,f'{(y-115)/12:.2f}')]:
         label(850+offset,line,value)
 label(850,741,'3V3 UART only. Cross RX and TX.',15)
-label(850,766,'G = system GND = J4.1 (pack return).',15)
+label(850,766,'G = system GND. Not J4.1 (pack -).',15)
 label(40,810,'FRONT     /     1S SIMULATOR ONLY     /     1 mm EXPOSED PADS     /     DO NOT INJECT POWER',14)
 Path(sys.argv[1]).write_text('\n'.join(svg+['</svg>']))

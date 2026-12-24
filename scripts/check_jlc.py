@@ -98,7 +98,7 @@ FACES = {'FACE': ('ecad-face', 43), 'FACE-D': ('ecad-face-d', 42)}
 def main():
     faces = sys.argv[1:] or list(FACES)
     common = 'B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts,F.Paste'
-    a = check('A4', 'ecad-1s', 'crabby', 116, 'F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,' + common)
+    a = check('A4', 'ecad-1s', 'crabby', 122, 'F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,' + common)
     for rev in faces:
         folder, count = FACES[rev]
         check_supply(rev, folder)

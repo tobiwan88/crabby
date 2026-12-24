@@ -22,10 +22,11 @@ PITCH = .1
 PACK, RAIL = 5.0, 2.7                       # A, input ceiling and 5 V rail of power_1s.py
 
 HEAD, BUCK = .9, 1.0                        # A, U10 maximum limit and 3V3 buck input ceiling
-MAIN = 7                                    # paths in the pack loop total
+MAIN = 8                                    # paths in the pack loop total
 
 SERVO = [(ref, str(3*i + 2)) for ref in ('J1', 'J2') for i in range(11)]
 SERVO_GND = [(ref, str(3*i + 1)) for ref in ('J1', 'J2') for i in range(11)]
+FET_GND = [('Q1', '7'), ('Q1', '8')]
 # name, net, current, source pads, sink pads
 PATHS = [
     ('pack + to fuse', '/VBAT_IN', PACK, [('J4', '2')], [('F1', '1')]),
@@ -33,8 +34,9 @@ PATHS = [
     ('U7 to L2', '/VBAT_SW', PACK, [('U7', p) for p in ('8', '9', '10')], [('L2', '1')]),
     ('L2 to U5', '/LX', PACK, [('L2', '2')], [('U5', '4'), ('U5', '9')]),
     ('U5 to 22 servo pins', '/5V_SERVO', RAIL, [('U5', '5')], SERVO),
-    ('servo return to pack -', '/GND', RAIL, SERVO_GND, [('J4', '1')]),
-    ('U5 return to pack -', '/GND', PACK - RAIL, [('U5', '3')], [('J4', '1')]),
+    ('servo return to Q1', '/GND', RAIL, SERVO_GND, FET_GND),
+    ('U5 return to Q1', '/GND', PACK - RAIL, [('U5', '3')], FET_GND),
+    ('Q1 to pack -', '/CELL_NEG', PACK, [('Q1', '5'), ('Q1', '6')], [('J4', '1')]),
     # Branches, not part of the pack loop total.
     ('U5 to head limiter', '/5V_SERVO', HEAD, [('U5', '5')], [('U10', '1')]),
     ('U10 to D6', '/HEAD_SW', HEAD, [('U10', '6')], [('D6', '2')]),

@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 enum { LEGS = 6, CHANNELS = 22 };
+enum { HEAD_STREAMING_MA = 350 };  // XIAO webcam peak (Seeed), not measured here
 enum leg { LF, LM, LR, RF, RM, RR };
 enum gait { TRIPOD, WAVE };
 typedef struct { double coxa, femur, tibia; } links_mm;
@@ -38,6 +39,11 @@ bool lease_tick(watchdog *wd, uint32_t now_ms, uint32_t timeout_ms, bool valid_f
 // Bench-only admission for new moves. Caller retains active reservations,
 // supplies the predicted minimum loaded input and handles faults by disabling outputs.
 // budget_ma is the validated 5 V rail limit. A zero budget forbids starts.
+// head_ma is the present draw of the head on J8, from the same rail. Pass
+// HEAD_STREAMING_MA while the camera streams, or while its state is unknown.
 uint32_t a1_grant_starts(uint32_t pending, uint32_t active, unsigned input_mv,
-                         unsigned budget_ma, bool armed);
+                         unsigned budget_ma, unsigned head_ma, bool armed);
+// Gait speed in percent of normal for the measured input voltage. Slower below
+// 3.7 V, down to 50 at 3.3 V. Zero below that: do not move.
+unsigned pace_percent(unsigned input_mv);
 #endif

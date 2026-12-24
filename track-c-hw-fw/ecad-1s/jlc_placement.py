@@ -23,6 +23,7 @@ corrections = {
     ('C147767', 'C22'): (270, 90, 0, 0),
     ('C147767', 'C25'): (0, 180, 0, 0),
     ('C147767', 'C31'): (180, 0, 0, 0),
+    ('C2863848', 'Q1'): (180, 90, .569, 0),    # EasyEDA origin sits off the body centre
     ('C165948', 'J3'): (180, 180, 0, -1.395),  # register both locating pegs
 }
 
@@ -51,7 +52,7 @@ def check(cpl):
     assert all(len(points) >= 2 for points in anchors.values())
     with Path(cpl).open() as source:
         items = list(csv.DictReader(source))
-    assert len(items) == len(codes) == 116 and {i['Designator'] for i in items} == set(codes)
+    assert len(items) == len(codes) == 122 and {i['Designator'] for i in items} == set(codes)
     count = 0
     for item in items:
         ref = item['Designator']

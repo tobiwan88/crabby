@@ -45,3 +45,8 @@ Qty,Ref,Value,Footprint,LCSC,Process,Catalog
 1,C21,47p,Capacitor_SMD:C_0603_1608Metric,C94904,Top SMT,https://jlcpcb.com/partdetail/C94904
 1,R53,47k,Resistor_SMD:R_0603_1608Metric,C25819,Top SMT,https://jlcpcb.com/partdetail/C25819
 1,R54,15k,Resistor_SMD:R_0603_1608Metric,C22809,Top SMT,https://jlcpcb.com/partdetail/C22809
+1,U11,BQ29700DSER,CRABBY:DSE0006A,C183096,Top SMT,https://jlcpcb.com/partdetail/C183096
+1,Q1,CSD87313DMS,CRABBY:CSD87313DMS,C2863848,Top SMT,https://jlcpcb.com/partdetail/C2863848
+1,R62,330,Resistor_SMD:R_0402_1005Metric,C25104,Top SMT,https://jlcpcb.com/partdetail/C25104
+2,R63 R64,2k2,Resistor_SMD:R_0402_1005Metric,C25879,Top SMT,https://jlcpcb.com/partdetail/C25879
+1,C34,100n,Capacitor_SMD:C_0402_1005Metric,C1525,Top SMT,https://jlcpcb.com/partdetail/C1525

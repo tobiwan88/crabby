@@ -74,8 +74,14 @@ for ref, expected in {
     "U9": "CHG_OUT GND USB_EN NC ILIM_USB HOLD",
     "U10": "5V_SERVO GND 5V_SERVO NC ILIM_HEAD HEAD_SW",
     "D4": "USB_P GND USB_N USB_N VBUS USB_P",
-    "J4": "GND VBAT_IN",
+    "J4": "CELL_NEG VBAT_IN",
     "F1": "VBAT_IN VBAT",
+    "U11": "NC CHG_GATE DSG_GATE CELL_NEG BAT_FILT PACK_SENSE",
+    "Q1": "CHG_GATE FET_MID FET_MID DSG_GATE CELL_NEG CELL_NEG GND GND",
+    "R62": "VBAT BAT_FILT",
+    "R63": "PACK_SENSE GND",
+    "R64": "FET_MID CELL_NEG",
+    "C34": "BAT_FILT CELL_NEG",
     "J6": "SW SW_FEED NTC GND",
     "J5": "GND 3V3_LOGIC SCL SDA GND",
     "J7": "GND 3V3_LOGIC TOF_SCL TOF_SDA TOF_INT TOF_LPN GND",
@@ -158,9 +164,15 @@ for ref, value in {"R33":"22k", "R35":"2k", "R36":"2k", "R37":"2k", "R38":"68k",
                    "L3":"4u7 2.5A", "F1":"S1206-FA-8.0A", "D1":"SMAJ6.0A",
                    "D2":"SS54", "D5":"SS54", "D6":"SS54", "D4":"USBLC6-2SC6", "U6":"AP63200WU-7", "U9":"TPS2553DBVR", "U10":"TPS2553DBVR", "J8":"SM04B-GHS-TB",
                    "C32":"100n", "C33":"22u",
+                   "U11":"BQ29700DSER", "Q1":"CSD87313DMS", "R62":"330", "R63":"2k2", "R64":"2k2", "C34":"100n",
                    "R31":"10k", "R25":"22", "R26":"22"}.items():
     assert parts[ref].findtext("value") == value, ref
 
-assert not {"Q1","Q2","C29","D3"}.intersection(parts)
-assert not {"TERM","CELL_NEG","CHG_GATE","DSG_GATE","FET_S1","BAT_FILT","PACK_SENSE"}.intersection(named)
+# Cell protection in the pack return. J4.1 must reach system ground only through both FETs of Q1.
+assert named["CELL_NEG"] == {"J4.1", "Q1.5", "Q1.6", "U11.4", "C34.2", "R64.2"}
+assert named["FET_MID"] == {"Q1.2", "Q1.3", "R64.1"}
+assert named["CHG_GATE"] == {"U11.2", "Q1.1"} and named["DSG_GATE"] == {"U11.3", "Q1.4"}
+assert named["BAT_FILT"] == {"U11.5", "C34.1", "R62.2"} and named["PACK_SENSE"] == {"U11.6", "R63.1"}
+assert not {"Q2","C29","D3"}.intersection(parts)
+assert not {"TERM","FET_S1"}.intersection(named)
 assert named["UART_RX"] == {"U1.36","TP2.1"} and named["UART_TX"] == {"U1.37","TP3.1"}
