@@ -1,5 +1,7 @@
 # Crabby assembly: glue-free design (v2)
 
+A German step-by-step version is in [assembly-manual/index.html](assembly-manual/index.html). Its pictures are rendered locally with [render_manual.py](../scripts/render_manual.py). It is partly stale (heat-set inserts, bearings, old part numbers), so this page wins.
+
 **FACE D** uses a soldered 0.70 mm flex and revised printed parts. Follow the [FACE D instructions](../track-c-hw-fw/ecad-face-d/README.md) instead of any ZIF steps for this variant.
 
 Design rule: **thread-forming screws and pegs, not glue, nuts or inserts.** Merge parts that never move relative to each other into one print. Small M1.6 and M2 hardware only. This page describes the powered robot. `track-a-cad/BUILD.md` still describes the older A0 static rig and uses the old part names.
@@ -60,6 +62,11 @@ Colours: mint for legs and arms, cream for chassis and canopy, peach for face, c
    * Leg: the Cheek tie column has one rounded corner, and the Drive plate only seats with its filled pocket corner over it. Blush pads have different peg spacings left and right. Shoulders are marked L / R underneath.
 6. **Cover:** push in the feelers and blush pads, put the bezel on from the front and secure it from inside, then fit the Faceboard. Lay the mainboard on the four columns, set the canopy on it and drive the four M2 × 10 screws up through the columns from below.
 
+## Head and battery leads
+
+* **Head (optional):** a 4-way JST-GH cable from A4 J8 (GND, 5V, TX, RX) to the XIAO, wired as in the [head README](../track-c-hw-fw/head-s3/README.md#wiring). J8 has power only while the 5 V servo rail runs, not from USB.
+* **Pack:** buy a protected pack until the [on-board protection](../track-c-hw-fw/ecad-1s/README.md#cell-protection) has passed its bench test. The pack negative on J4.1 is `CELL_NEG`, not ground. Never connect it to `GND`, the chassis wiring or a grounded clip.
+
 ## Bring-up and play
 
 1. Servos are already centred (assembly step 0). Re-check one leg at 90° before running the others.
@@ -77,7 +84,7 @@ Colours: mint for legs and arms, cream for chassis and canopy, peach for face, c
 
 Each feeler carries one warm-amber 0805 LED in its bud. The LED drops into a Ø3.1 × 3.0 pocket from the flat top (the face that prints on the bed), lens flush. Two 30 AWG wires run down a Ø1.8 bore in the stem and out of the Ø3.4 base peg (hole Ø3.5 in the canopy), then to the mainboard. The peg is wider than before because the bore needs wall. The bud prints face down, so the pocket opens at the bed. Print the feelers in natural or translucent PLA so the stem glows too.
 
-* **Drive (proposal, not built):** one spare GPIO per LED, for example IO21 and IO47 (both NC on the mainboard, neither a strap pin), each through 330 Ω to the LED, about 4 mA at 3.3 V. Amber (Vf about 2.0 V) works at 3.3 V, white (Vf about 2.9 V) does not. Use LEDC PWM for a breathing glow. The mainboard is frozen, so hand-wire from the module pads first and add a 4-pin header on the next board revision.
+* **Drive (proposal, not built):** one spare GPIO per LED, for example IO38 and IO47 (both NC on the A4 [pinout](../track-c-hw-fw/ecad-1s/pinout.csv), neither a strap pin; IO21 is `CHG_N` and IO41/IO42 feed the head), each through 330 Ω to the LED, about 4 mA at 3.3 V. Amber (Vf about 2.0 V) works at 3.3 V, white (Vf about 2.9 V) does not. Use LEDC PWM for a breathing glow. The mainboard is frozen, so hand-wire from the module pads first and add a 4-pin header on the next board revision.
 * **Fit steps:** thread the wires down the bore from the top, solder them to the LED, pull the slack down and seat the LED. Press the peg into the canopy and dress both pairs along the canopy wall to the mainboard.
 * **Not verified:** wall around the bore is 1.1 mm in the stem and 0.8 mm around the peg. Print one feeler first and check that the wires pass.
 
@@ -91,4 +98,4 @@ The display and the VL53L8CX sit on one 36 × 24 × 1.6 mm Faceboard Rev C ([des
 * **Order** — Secure the bezel and insert the Winstar WEO012864DWPP3N00F00. With power off and the PCB loose, connect the flex before mounting the Faceboard.
 * **ToF window:** 12 × 4.6 mm slot in the canopy at Z 78, just above the bezel (top Z 75). Check the field of view with the real sensor and chamfer the slot inside if the corners clip.
 * **OLED flex** — Use factory-fitted J2 on the front. Make a smooth untwisted U below the bezel. Slide the lock open evenly, insert the 15.5 mm tail from below, contacts away from the board and pin 1 left, then close it. Keep the loop clear of the arms. Verify [fit and retention](../track-c-hw-fw/ecad-face/JLCPCB.md) before power.
-* **Cable** — Fit a pre-crimped 6-pin JST-SH harness from FACE J1 to A3 J7. Check continuity by number 1→1 through 6→6. J5 has four positions. Neither display cable requires hand soldering.
+* **Cable** — Fit a pre-crimped 6-pin JST-SH harness from FACE J1 to A4 J7. Check continuity by number 1→1 through 6→6. J5 has four positions. Neither display cable requires hand soldering.

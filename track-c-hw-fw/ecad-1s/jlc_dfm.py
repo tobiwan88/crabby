@@ -40,7 +40,7 @@ def gap(a,b):
 
 print('Pairs below 1 mm near QFN or similar leadless packages (advisory proxy)')
 for a,b in combinations(lands,2):
-    if not {a,b}.intersection({'U3','U4','U5','U7'}):
+    if not {a,b}.intersection({'U3','U4','U5','U7','U11','Q1'}):
         continue
     distance = min(gap(x,y) for x in lands[a] for y in lands[b])
     if distance < .99999:

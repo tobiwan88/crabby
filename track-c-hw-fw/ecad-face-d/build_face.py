@@ -442,24 +442,24 @@ def build_schematic():
     text(240, 164, 'Pull-ups per ST DS14161 fig. 5: 2.2k on SDA/SCL, 47k on GPIO1 (INT), GPIO2 (SYNC) and LPn. AVDD bulk 10uF >= ST 4.7uF.', 1.4)
 
     # ---- OLED (bottom)
-    text(10, 170, '5. Hand solder J2 after reflow. HOLD: confirm panel rails, contact face and IREF.', 2.2, True)
+    text(10, 170, '5. Hand solder J2 after reflow. SSD1315 panel, 30 contacts at 0.70 mm.', 2.2, True)
     place('OLED_FLEX_30', 'J2', 'OLED_FPC_30_P0.70', f'{LIB}:OLED_FPC_30_P0.70', 100.0, 225.0,
           {'1': 'GND', '2': 'C2P', '3': 'C2N', '4': 'C1P', '5': 'C1N', '6': '3V6', '8': 'GND', '9': '3V0',
            '10': 'GND', '11': '3V0', '12': 'GND', '13': 'GND', '14': 'OLED_RES', '15': 'GND', '16': 'GND', '17': 'GND',
            '18': 'SCL_O', '19': 'SDA_O', '20': 'SDA_O', '21': 'GND', '22': 'GND', '23': 'GND', '24': 'GND', '25': 'GND',
            '26': 'IREF', '27': 'VCOMH', '28': 'VCC_OLED', '29': 'GND', '30': 'GND'},
           dict(Process='Manual flex after reflow'))
-    place('R', 'R14', 'TBD', f'{LIB}:R_0603_Manual', 232, 226, {'1':'IREF', '2':'GND'},
-          dict(Process='DNP until panel confirmed'), dnp=True)
+    place('R', 'R14', 'DNP', f'{LIB}:R_0603_Manual', 232, 226, {'1':'IREF', '2':'GND'},
+          dict(Process='Not fitted, SSD1315 internal IREF'), dnp=True)
     place('C', 'C10', '2.2uF', FP_C, 180.0, 190.0, {'1': 'C1P', '2': 'C1N'}, c2u2)
     place('C', 'C11', '2.2uF', FP_C, 190.0, 190.0, {'1': 'C2P', '2': 'C2N'}, c2u2)
     place('C', 'C12', '1uF', FP_C, 200.0, 190.0, {'1': '3V6', '2': 'GND'}, c1u)
     place('C', 'C13', '1uF', FP_C, 210.0, 190.0, {'1': '3V0', '2': 'GND'}, c1u)
-    place('C', 'C14', '1uF', FP_C, 220.0, 190.0, {'1': 'VCOMH', '2': 'GND'}, c1u)
-    place('C', 'C15', '1uF', FP_C, 230.0, 190.0, {'1': 'VCC_OLED', '2': 'GND'}, c1u)
+    place('C', 'C14', '2.2uF', FP_C, 220.0, 190.0, {'1': 'VCOMH', '2': 'GND'}, c2u2)
+    place('C', 'C15', '2.2uF', FP_C, 230.0, 190.0, {'1': 'VCC_OLED', '2': 'GND'}, c2u2)
     place('R', 'R11', '10k', FP_R, 195.58, 226.0, {'1': '3V0', '2': 'OLED_RES'}, r10k)
     place('C', 'C16', '1uF', FP_C, 205.74, 226.0, {'1': 'OLED_RES', '2': 'GND'}, c1u)
-    text(175, 245, 'C10/C11 flying caps 2.2uF, C12 VBAT, C13 VDD, C14 VCOMH, C15 VCC (1uF, 50 V rated), verify IREF before power.', 1.4)
+    text(175, 245, 'C10/C11 flying caps 2.2uF, C12 VBAT, C13 VDD, C14 VCOMH, C15 VCC 2.2uF 16V (SSD1315 fig. 10-2, VCC 7.5V). R14 only for external IREF.', 1.4)
     text(175, 249, 'I2C mode: BS0=0, BS1=1, BS2=0; D1 and D2 tied to SDA, D0 = SCL, D/C#=SA0=0 -> 0x3C, CS#, R/W#, E/RD# low. RES# = 10k/1uF power-on reset.', 1.4)
     text(175, 253, 'Pins 1 and 30 are mechanical support pins and must go to GND. Pin 7 is NC.', 1.4)
 

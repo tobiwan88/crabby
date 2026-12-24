@@ -32,10 +32,10 @@ CR-3008,Display lens,Lens,buy,,,Glass,0,Envelope only
 CR-3009,Screw thread-forming M2 x 10 countersunk,M2x10 90 deg,buy,,,,6,"Deck screws. Head up to 3.8 mm, pilot 1.65 mm"
 CR-3010,Screw thread-forming M2 x 6 pan head,M2x6 plastic,buy,,,,14,"Leg tie screws. Pilot 1.65 mm, no insert"
 CR-4001,Mainboard PCBA,ecad-1s Rev A4,pcba,JLCPCB,,PCB,1,Includes hand-soldered fittings. Electronic BOM: track-c-hw-fw/ecad-1s/bom.csv
-CR-4002,Faceboard PCBA,FACE Rev C,pcba,JLCPCB,,Faceboard,1,Electronic BOM: track-c-hw-fw/ecad-face/bom.csv
+CR-4002,Faceboard PCBA,FACE Rev C,pcba,JLCPCB,,Faceboard,1,Electronic BOM: track-c-hw-fw/ecad-face/bom.csv. SSD1315 panels use FACE D instead (ecad-face-d)
 CR-4003,OLED display,Winstar WEO012864DWPP3N00F00,buy,,,OLED,1,Qualify 40 mm tail with FACE C J2 before ordering
 CR-4004,LED 0805 warm amber,0805 amber,buy,,,AntennaLED-?1,2,"Antenna light, wiring is a proposal"
-CR-5001,"LiPo 1S 2000 mAh, protected",103450,buy,,,Pack_103450,1,Factory PCM required. Verify PH2 leads and current rating
+CR-5001,"LiPo 1S 2000 mAh, protected",103450,buy,,,Pack_103450,1,Factory PCM until the on-board U11/Q1 protection passes its bench test. Verify PH2 leads and current rating
 CR-5002,Pack foam pad,Foam,buy,,,Foam,0,With dielectric guard film
 CR-5003,NTC thermistor,Semitec 103AT-2,buy,Digi-Key,https://www.digikey.de/en/products/detail/semitec-usa-corp/103AT-2/16579059,,1,"Bonded to pack, J6 pins 3 and 4"
 CR-5004,Temperature interlock,TBD,buy,,,,0,Verify fail-off before live charging
@@ -45,3 +45,4 @@ CR-6002,Captive simulator lead pair,See bench-bom.csv,buy,,,,1,Bench fixture
 CR-7001,Head computer (optional),Seeed XIAO ESP32S3 Sense,buy,,,,0,Camera and microphone
 CR-7002,Audio amplifier (optional),MAX98357A module,buy,,,,0,
 CR-7003,Speaker 4 ohm (optional),TBD,buy,,,,0,
+CR-7004,"Cable JST-GH 4-way (optional)",JST-GH 4p,buy,,,,0,"A4 J8 to head: GND, 5V, TX to D7, RX from D6"

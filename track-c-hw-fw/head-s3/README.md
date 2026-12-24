@@ -16,8 +16,9 @@ The head and the language model can only request the acts in [acts.h](../persona
 | XIAO | To |
 |---|---|
 | D0, D1, D2 | MAX98357A BCLK, LRC, DIN |
-| D6 (TX), D7 (RX) | Mainboard UART RX, TX and GND. test pads TP2, TP3 and TP1, see [pinout](../ecad-1s/pinout.csv). Mainboard firmware is still missing |
-| 5V, GND | USB on the desk. Measure the current before using a mainboard rail. |
+| D7 (RX) | Mainboard J8.3 TX (GPIO41), see [pinout](../ecad-1s/pinout.csv) |
+| D6 (TX) | Mainboard J8.4 RX (GPIO42). Mainboard firmware is still missing |
+| 5V, GND | J8.2 and J8.1, or USB on the desk. J8 is switched from the servo rail and limited to about 0.8 A. Measure the current on the first board. |
 
 The amplifier takes 5 V. Leave the microSD slot empty.
 

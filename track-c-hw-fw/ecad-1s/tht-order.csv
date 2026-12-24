@@ -1,0 +1,3 @@
+LCSC Part Number,Quantity,MPN,References,Note
+C2337,5,2.54-1*40P Straight pin,J1 J2 J6,Pin strips for two boards. Cut 3 rows of 11 per J1 and J2 and one row of 4 per J6. Includes one spare
+C428721,2,XT30UPB-M,J4,Battery connector for two boards. Do not solder before the bench test is passed

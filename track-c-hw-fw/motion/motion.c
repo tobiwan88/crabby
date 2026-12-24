@@ -90,7 +90,7 @@ bool lease_tick(watchdog *wd, uint32_t now, uint32_t timeout, bool valid) {
 // Call after frame validation and lease_tick. Keep every moving or loaded channel
 // reserved until the host explicitly reports that its current has settled.
 uint32_t a1_grant_starts(uint32_t pending, uint32_t active, unsigned input_mv,
-                         unsigned budget_ma, bool armed) {
+                         unsigned budget_ma, unsigned head_ma, bool armed) {
     const uint32_t mask = (UINT32_C(1) << CHANNELS) - 1;
     if (!armed || input_mv < 3300 || input_mv > 4250 ||
         ((pending | active) & ~mask) || (pending & active)) return 0;
@@ -101,6 +101,11 @@ uint32_t a1_grant_starts(uint32_t pending, uint32_t active, unsigned input_mv,
     // Bench profile allows one loaded channel across both PWM controllers.
     // 500 mA logic, 50 mA idle per servo and 600 mA starting are estimates.
     const unsigned ma = 500 + (CHANNELS - 1) * 50 + 600;
-    if (active || ma * 5 > cap * 4) return 0;
+    if (active || head_ma > cap || (ma + head_ma) * 5 > cap * 4) return 0;
     return pending & (0u - pending);  // lowest pending bit only
+}
+
+unsigned pace_percent(unsigned input_mv) {
+    if (input_mv < 3300) return 0;
+    return input_mv >= 3700 ? 100 : 50 + (input_mv - 3300) / 8;
 }

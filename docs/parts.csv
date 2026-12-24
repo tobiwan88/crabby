@@ -6,6 +6,7 @@ Servo PWM alternate / review before substitution,C2678753,"PCA9685PW,118",TSSOP-
 IMU,C967633,LSM6DS3TR-C,LGA-14(2.5x3),InStock,Extended,Standard Only,4130,https://jlcpcb.com/partdetail/C967633,https://www.lcsc.com/product-detail/C967633.html
 USB-C / slotted shell stakes,C165948,TYPE-C-31-M-12,SMD,InStock,Extended,Economic and Standard,191780,https://jlcpcb.com/partdetail/C165948,https://www.lcsc.com/product-detail/C165948.html
 4 contact JST SH,C160404,SM04B-SRSS-TB(LF)(SN),"SMD,P=1mm,Surface Mount,Right Angle",InStock,Extended,Economic and Standard,4390,https://jlcpcb.com/partdetail/C160404,https://www.lcsc.com/product-detail/C160404.html
+A4 head plug 4 contact JST GH,C189895,SM04B-GHS-TB(LF)(SN),"SMD,P=1.25mm,Surface Mount,Right Angle",InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C189895,https://www.lcsc.com/product-detail/C189895.html
 Catch and blocking diodes,C22452,SS54,SMA(DO-214AC),InStock,Basic,Economic and Standard,803450,https://jlcpcb.com/partdetail/C22452,https://www.lcsc.com/product-detail/C22452.html
 3V3 LDO,C51118,AP2112K-3.3TRG1,SOT-25-5,InStock,Extended,Economic and Standard,7445,https://jlcpcb.com/partdetail/C51118,https://www.lcsc.com/product-detail/C51118.html
 330uF 6.3V polymer,C133476,APXF6R3ARA331MF61G,"SMD,D6.3xL5.8mm",InStock,Extended,Economic and Standard,985,https://jlcpcb.com/partdetail/C133476,https://www.lcsc.com/product-detail/C133476.html
@@ -64,3 +65,8 @@ ToF sensor ref (Pololu #3419 breakout),C7386355,VL53L8CXV0GC/1,LGA-16,InStock,Ex
 3V3 divider upper 47k 1%,C25819,0603WAF4702T5E,0603,InStock,Basic,Economic and Standard,,https://jlcpcb.com/partdetail/C25819,https://www.lcsc.com/product-detail/C25819.html
 3V3 divider lower 15k 1%,C22809,0603WAF1502T5E,0603,InStock,Basic,Economic and Standard,,https://jlcpcb.com/partdetail/C22809,https://www.lcsc.com/product-detail/C22809.html
 A4 U7 load switch without output discharge,C2150113,TPS22990NDMLT,WSON-10,InStock,Extended,Standard Only,,https://jlcpcb.com/partdetail/C2150113,https://www.lcsc.com/product-detail/C2150113.html
+A4 1S cell protector 4.275 V 2.8 V,C183096,BQ29700DSER,WSON-6(1.5x1.5),InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C183096,https://www.lcsc.com/product-detail/C183096.html
+A4 dual common-drain protection FET,C2863848,CSD87313DMS,WSON-8(3.3x3.3),InStock,Extended,Economic and Standard,,https://jlcpcb.com/partdetail/C2863848,https://www.lcsc.com/product-detail/C2863848.html
+330R 1% protector supply,C25104,0402WGF3300TCE,0402,InStock,Basic,Economic and Standard,,https://jlcpcb.com/partdetail/C25104,https://www.lcsc.com/product-detail/C25104.html
+2k2 1% protector sense and wake-up,C25879,0402WGF2201TCE,0402,InStock,Basic,Economic and Standard,,https://jlcpcb.com/partdetail/C25879,https://www.lcsc.com/product-detail/C25879.html
+100nF 16V X7R protector supply,C1525,CL05B104KO5NNNC,0402,InStock,Basic,Economic and Standard,,https://jlcpcb.com/partdetail/C1525,https://www.lcsc.com/product-detail/C1525.html

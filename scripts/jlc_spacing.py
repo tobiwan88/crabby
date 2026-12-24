@@ -37,8 +37,8 @@ def screen(project, ic_sizes):
             pattern = fp.GetFPIDAsString()
             if pattern == 'CRABBY:POSCAP_D3L_7343-28':
                 continue  # polarized polymer package, outside the chip class
-            if '0603' in pattern or '0805' in pattern:
-                size = ENV['C0805' if '0805' in pattern else 'C']
+            if any(code in pattern for code in ('0402', '0603', '0805')):
+                size = ENV['C0402' if '0402' in pattern else 'C0805' if '0805' in pattern else 'C']
                 chips[ref] = box(fp, size)
             else:
                 raise ValueError(f'No chip dimensions for {ref} {pattern}')
@@ -67,7 +67,7 @@ def screen(project, ic_sizes):
 
 
 if __name__ == '__main__':
-    main_ok = screen('ecad-1s/crabby.kicad_pcb', {r: ENV[r] for r in ('U3', 'U4', 'U5', 'U7')})
+    main_ok = screen('ecad-1s/crabby.kicad_pcb', {r: ENV[r] for r in ('U3', 'U4', 'U5', 'U7', 'U11', 'Q1')})
     x, _, z = CONFIG['face']['ic']
     face_ok = screen('ecad-face/crabby-face.kicad_pcb', {'U1': (x, z), 'U6': (2, 2)})
     if not (main_ok and face_ok):

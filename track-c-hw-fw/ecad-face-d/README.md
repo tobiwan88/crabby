@@ -1,23 +1,35 @@
-# Crabby FACE D · soldered OLED · engineering hold
+# Crabby FACE D · soldered SSD1315 OLED
 
-Use this variant for the supplied 19 December drawing only. FACE C, its ZIF socket, the Winstar shopping list and the old placement screenshots are incompatible with D. The A4 cable and mounting pattern are unchanged.
+For the 0.96" 128 × 64 **SSD1315** panel with a 30-contact solder tail at 0.70 mm pitch and 24.74 × 16.90 mm glass. FACE C, its ZIF socket and the Winstar panel do not mix with D. The A4 cable and mounting pattern are the same.
 
-## Before ordering or applying power
+## Match with the controller
 
-1. Obtain the actual panel part number or test a sample. The screenshots do not identify the controller, rail limits, initialization or external reference circuit. Confirm pin 9 accepts 3.0 V, pin 6 accepts the measured 3.6 V rail including ripple and startup, and the charge pump, capacitor values and I²C straps match the module. R14 is an empty 0603 site from IREF (26) to GND. Determine whether an external resistor is required and its value before powering. No resistor value is implied by DNP.
-2. Check the glass and tail against the sample. In front view, with the key on the right, pin 1 is left at X 7.85 and pin 30 right at X 28.15. The exposed fingers must touch the PCB after folding without twisting. Verify pads 2 and 3 with the artwork, since both end pins are grounded. The new panel has 2 C2P and 3 C2N. Pin 7 floats.
-3. Dry fit before soldering. Align the 22 mm tail centrally. The 30 manual lands are 0.45 × 2.50 mm on 0.70 mm pitch, Y 0.85–3.35 from the lower edge. Aim for the free tip at Y 3.10, nominal finger length 2.00. Inspect all joints, shorts and retention under magnification. Neither J2 nor R14 gets stencil paste. Check solder access, bend protection and strain relief on a sample.
-4. Use the D fit build below. The drawing gives 24.74 × 16.90 glass and 13.76 ±0.30 tail length. Glass thickness 1.26 and film thickness 0.13 are inherited estimates. The assumed 1.65 centreline radius gives 1.585 inside, 2.056 straight at the bond, 4.456 on return. A 0.30 shorter tail alone reduces the first straight to 1.906. Verify the actual bend rating, straight length and bond exit. The simplified 22 mm envelope does not model adhesive, solder fillets, harness motion or fatigue.
+| Panel | FACE D | [SSD1315](https://cursedhardware.github.io/epd-driver-ic/SSD1315.pdf) |
+|---|---|---|
+| VDD, pin 9 | 3.0 V, up first | 1.65–3.5 V |
+| VBAT, pin 6 | 3.6 V, enabled by 3V0 | 3.0–4.5 V |
+| BS2 BS1 BS0 | 0 1 0 | I²C, address 0x3C with D/C# low |
+| IREF, pin 26 | open, R14 not fitted | internal 30 µA by `AD 30`, sent by [face_init](../motion/face.c) |
+| VCC, VCOMH | C15, C14 2.2 µF 16 V | 2.2 µF, VCC 7.5 V by `8D 14` |
+| Flying capacitors | C10, C11 2.2 µF | ≥1 µF |
+| RES# | 10 kΩ and 1 µF from 3V0 | ≥3 µs low. The advised 20 ms wait before it is not met, so test cold starts |
 
-## Build and verify
+All 30 pins follow the panel listing. They also match the [DLO12864PK-096B](https://www.display-zone.com/wp-content/uploads/sites/22/2026/04/DLO12864PK-096B-01-manual.pdf), an SSD1315 module with the same tail.
 
-Use KiCad 10 with kicad-cli on PATH and KiCad Python as PY. Run in this directory.
+## Check on the real panel
 
-    python3 build_face.py
-    python3 export_tables.py
-    "$PY" build_pcb.py
+1. **Before ordering:** hold the screen towards you with the tail down. Pin 1 is on the left and bare contacts are visible on this side.
+2. **Before soldering:** fold the tail back under the glass without a twist. Pin 1 lands at X 7.85, pin 30 at X 28.15, the tip at about Y 3.10. The lands are 0.45 × 2.50 mm, Y 0.85–3.35 from the lower edge. The fold assumes a 1.65 mm centreline radius, 1.26 mm glass and 0.13 mm film. Do not crease the tail.
+3. **Before power:** inspect all 30 joints for shorts. Check 3.0 V at C13 and 3.6 V at C12 before fitting the panel.
+
+## Build
+
+KiCad 10 with kicad-cli on PATH and KiCad Python as PY, in this directory:
+
+    python3 build_face.py && python3 export_tables.py && "$PY" build_pcb.py
+    python3 ../ecad-face/jlc_stock.py .
     "$PY" export_jlc.py
 
-The SES is a partial route completed by build_pcb.py. Retain the matching pair. Export checks parity, pin order, pad positions, DNP, stencil contents, placement anchors and via clearance. The availability file is the 18 December C snapshot filtered to retained parts. Refresh stock before ordering.
+The SES is a partial route completed by build_pcb.py. Retain the matching pair. Export checks parity, pin order, pad positions, unfitted parts, stencil contents, placement anchors and via clearance.
 
-From track-a-cad with existing SolidCraft STEP inputs run ../.venv/bin/python assembly.py --face-d. The optional D fit study raises the panel 1.15 mm, changes the bezel and cuts a bottom relief in the canopy. Default assembly stays C. Use the separate out/face-d directory. No D print release.
+The printed parts differ from FACE C. In track-a-cad, `../.venv/bin/python assembly.py --face-d` raises the panel 1.15 mm, changes the bezel and relieves the canopy into out/face-d. It is a fit study, not a print release.

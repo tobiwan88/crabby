@@ -5,14 +5,16 @@ from pathlib import Path
 
 VOUT = .6 * (1 + 73.2 / 10)
 EFF = .90
-UV = 3.08  # TLV803EA30 typical falling threshold at J4
+UV = 3.08  # TLV803EA30 typical falling threshold at VBAT
+# Head on J8, fed from the 5 V rail: XIAO webcam peak (Seeed) and U10 limiter upper value.
+HEAD_PEAK, HEAD_LIMIT = .35, .86
 
 
-def pulse(voc, ohms, starts, margin=1., rail=VOUT, efficiency=EFF):
+def pulse(voc, ohms, starts, margin=1., rail=VOUT, efficiency=EFF, head=0.):
     # Lump cell + PCM + wiring + board path at boost input. This pessimistically
     # applies board drop to the supervisor as well. Choose the high voltage root.
     load = .50 + (22-starts)*.05 + starts*.60
-    load *= margin
+    load = load*margin + head
     watts = rail * load / efficiency
     disc = voc*voc - 4*ohms*watts
     if disc < 0:
@@ -29,8 +31,8 @@ def pulse(voc, ohms, starts, margin=1., rail=VOUT, efficiency=EFF):
     return load, vin, amps, peak, '+'.join(flags) or 'screen'
 
 
-def buffered(voc, path, count):
-    load, vin, amps, peak, flag = pulse(voc, path, count, 1.25, 5.19, .85)
+def buffered(voc, path, count, head=0.):
+    load, vin, amps, peak, flag = pulse(voc, path, count, 1.25, 5.19, .85, head)
     if vin is None:
         return 'collapse'
     ok = flag == 'screen' and vin >= 3.30 and amps <= 5.0
@@ -38,11 +40,28 @@ def buffered(voc, path, count):
         'candidate' if ok else 'reject')
 
 
+# Q1 CSD87313DMS, both FETs in series. Typical 25 C at 3.5 V gate, maximum hot.
+Q1_TYP, Q1_MAX = .0052, .0080
+OCD_MIN, OCD_TYP, OCD_MAX = .085, .100, .115  # U11 BQ29700 over-current threshold
+
+
+def protection():
+    print(f'U11 discharge trip {OCD_MIN/Q1_MAX:.0f} A worst case, {OCD_TYP/Q1_TYP:.0f} A typical, '
+          f'{OCD_MAX/.0046:.0f} A at most, 16 to 24 ms')
+    for amps in (5., 7., 8.):
+        for ohms in (Q1_TYP, Q1_MAX):
+            loss = ohms*amps**2
+            print(f'Q1 {amps:.0f} A at {ohms*1e3:.1f} mOhm: {amps*ohms*1e3:.0f} mV, {loss:.2f} W, '
+                  f'+{45*loss:.0f} K on 1 in2 copper to +{125*loss:.0f} K on minimum pads')
+    # 8 A has to stay below the lowest threshold, also hot.
+    assert 8*Q1_MAX < .8*OCD_MIN
+
+
 def thermal():
     # Steady-state sensitivity only. Two TI reference boards, no enclosure model.
     # Assigning ALL converter losses to U5 is a conservative screening case.
     print('Thermal screen at 40 C local ambient, 3.3 V loaded input, 4.992 V output')
-    for load in (1., 1.6, 2.15, 2.7, 4.0):
+    for load in (1., 1.6, 2.15, 2.7, 2.7+HEAD_PEAK, 2.7+HEAD_LIMIT, 4.0):
         for eta in (.85, .90, .95):
             current = VOUT*load/(3.3*eta)
             loss = VOUT*load*(1/eta-1)
@@ -82,8 +101,17 @@ if __name__ == '__main__':
         for path in (.05, .08):
             for count in (0,1,2,3,6):
                 print(voc, path, count, buffered(voc,path,count))
+    print('One servo start with the head on J8, same margins as above')
+    for voc in (4.2, 3.7, 3.5):
+        for path in (.05, .08):
+            for head in (0., HEAD_PEAK, HEAD_LIMIT):
+                print(voc, path, f'head {head:.2f} A', buffered(voc, path, 1, head))
     thermal()
+    protection()
     assert buffered(3.7,.08,1).endswith('candidate')
+    # Open finding: with the head streaming, a start exceeds the 5 A ceiling below a full cell.
+    assert buffered(4.2,.05,1,HEAD_PEAK).endswith('candidate')
+    assert buffered(3.7,.05,1,HEAD_PEAK).endswith('reject')
     assert buffered(3.7,.08,2).endswith('reject')
     assert buffered(3.5,.08,1).endswith('reject')
     assert pulse(3.7,.05,3)[-1] == 'screen'

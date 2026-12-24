@@ -1,4 +1,4 @@
-"""Check Crabby Faceboard Rev D and write manufacturing/JLCPCB-FACE-D-HOLD.
+"""Check Crabby Faceboard Rev D and write manufacturing/JLCPCB-FACE-D.
 
 Run with KiCad's Python (it needs pcbnew):
     $KICAD_PY export_jlc.py
@@ -36,7 +36,7 @@ import pcbnew as P
 
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
-out = repo / 'manufacturing/JLCPCB-FACE-D-HOLD'
+out = repo / 'manufacturing/JLCPCB-FACE-D'
 CLI = shutil.which('kicad-cli') or '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli'
 BOARD, SCH = 'crabby-face.kicad_pcb', 'crabby-face.kicad_sch'
 LAYERS = ('F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,'
