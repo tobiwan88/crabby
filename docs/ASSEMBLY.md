@@ -1,5 +1,7 @@
 # Crabby assembly: glue-free design (v2)
 
+A German step-by-step version is in [assembly-manual/index.html](assembly-manual/index.html). Its pictures are rendered locally with [render_manual.py](../scripts/render_manual.py). It is partly stale (heat-set inserts, bearings, old part numbers), so this page wins.
+
 **FACE D** uses a soldered 0.70 mm flex and revised printed parts. Follow the [FACE D instructions](../track-c-hw-fw/ecad-face-d/README.md) instead of any ZIF steps for this variant.
 
 Design rule: **thread-forming screws and pegs, not glue, nuts or inserts.** Merge parts that never move relative to each other into one print. Small M1.6 and M2 hardware only. This page describes the powered robot. `track-a-cad/BUILD.md` still describes the older A0 static rig and uses the old part names.
