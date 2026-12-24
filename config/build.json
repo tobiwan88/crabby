@@ -1,7 +1,7 @@
 {
  "_": "Assembly steps for scripts/parts.py. Quantities of CAD parts must add up to the CAD count.",
  "cad_ignore": {
-  "parts inside a PCBA": "(C|D|F|J|L|R|SW|U)\\d+|Polymer\\d|WROOM|Shield|IMU|USB|XT30|[LR]Header|[LR]Pins|FaceJ\\d|ToFSensor",
+  "parts inside a PCBA": "(C|D|F|J|L|Q|R|SW|U)\\d+|Polymer\\d|WROOM|Shield|IMU|USB|XT30|[LR]Header|[LR]Pins|FaceJ\\d|ToFSensor",
   "supplied with a servo": "([LR][FMR]_)?Horn.*|[LR]Horn(Yaw|Pitch)|[LR]JR\\d\\d|[LR][FMR]_Hub(Hip|Knee)",
   "supplied with the display": "Panel|OLEDFlex",
   "drawing only": "(Eye|Smile)-?\\d|[LR][FMR]_(Button|Dot)-?1_\\d",
@@ -113,7 +113,8 @@
    "parts": {
     "CR-7001": 1,
     "CR-7002": 1,
-    "CR-7003": 1
+    "CR-7003": 1,
+    "CR-7004": 1
    }
   }
  ]
