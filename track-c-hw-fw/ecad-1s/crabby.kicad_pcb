@@ -7184,7 +7184,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "2k"
 			(at 0 1.43 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -7230,7 +7230,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25803"
+		(property "LCSC" "C22975"
 			(at 0 0 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -15193,7 +15193,7 @@
 				)
 			)
 		)
-		(property "Value" "10n"
+		(property "Value" "100n"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -15239,7 +15239,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C57112"
+		(property "LCSC" "C14663"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -22242,7 +22242,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "2k"
 			(at 0 1.43 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -22288,7 +22288,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25803"
+		(property "LCSC" "C22975"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)

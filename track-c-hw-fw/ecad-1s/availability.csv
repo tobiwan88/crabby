@@ -20,10 +20,10 @@ Checked,LCSC,MPN,References,Required_two_boards_before_attrition,JLC_overseas_st
 2026-12-25,C23345,0603WAF220JT5E,R25 R26,4,5904865,InStock,https://jlcpcb.com/partdetail/C23345,Economic and Standard,Unspecified,Basic,0.0014
 2026-12-25,C25804,0603WAF1002T5E,R27 R28 R31 R39 R42 R50,12,53987702,InStock,https://jlcpcb.com/partdetail/C25804,Economic and Standard,Unspecified,Basic,0.0014
 2026-12-25,C23162,0603WAF4701T5E,R29 R30 R51 R52,8,21085411,InStock,https://jlcpcb.com/partdetail/C23162,Economic and Standard,Unspecified,Basic,0.0014
-2026-12-25,C25803,0603WAF1003T5E,R32 R44 R45 R46 R47 R48 R49 R34 R40 R43 R56 R57,24,15816416,InStock,https://jlcpcb.com/partdetail/C25803,Economic and Standard,Unspecified,Basic,0.0015
+2026-12-25,C25803,0603WAF1003T5E,R32 R44 R45 R46 R47 R48 R49 R34 R40 R43,20,15816416,InStock,https://jlcpcb.com/partdetail/C25803,Economic and Standard,Unspecified,Basic,0.0015
 2026-12-25,C31850,0603WAF2202T5E,R33,2,2787744,InStock,https://jlcpcb.com/partdetail/C31850,Economic and Standard,Unspecified,Basic,0.0019
 2026-12-25,C4216,0603WAF3302T5E,R55 R58,4,1729414,InStock,https://jlcpcb.com/partdetail/C4216,Economic and Standard,Unspecified,Basic,0.0018
-2026-12-25,C14663,CC0603KRX7R9BB104,C1 C4 C5 C6 C7 C8 C15 C18 C30 C32,20,31073141,InStock,https://jlcpcb.com/partdetail/C14663,Economic and Standard,Unspecified,Basic,0.0042
+2026-12-25,C14663,CC0603KRX7R9BB104,C1 C4 C5 C6 C7 C8 C12 C15 C18 C30 C32,22,31073141,InStock,https://jlcpcb.com/partdetail/C14663,Economic and Standard,Unspecified,Basic,0.0042
 2026-12-25,C15850,CL21A106KAYNNNE,C26 C10 C11 C17 C28,10,8848620,InStock,https://jlcpcb.com/partdetail/C15850,Economic and Standard,Unspecified,Basic,0.0221
 2026-12-25,C15849,CL10A105KB8NNNC,C3 C9,4,11928865,InStock,https://jlcpcb.com/partdetail/C15849,Economic and Standard,Unspecified,Basic,0.0087
 2026-12-25,C147767,10TPE220ML,C25 C22 C31,6,2398,InStock,https://jlcpcb.com/partdetail/C147767,Economic and Standard,Unspecified,Extended,1.4121
@@ -32,10 +32,9 @@ Checked,LCSC,MPN,References,Required_two_boards_before_attrition,JLC_overseas_st
 2026-12-25,C5219223,TPS61288RQQR,U5,2,5713,InStock,https://jlcpcb.com/partdetail/C5219223,Economic and Standard,Unspecified,Extended,1.958
 2026-12-25,C2150113,TPS22990NDMLT,U7,2,138,InStock,https://jlcpcb.com/partdetail/C2150113,Standard Only,Unspecified,Extended,1.7619
 2026-12-25,C5218924,TLV803EA30DBZR,U8,2,11344,InStock,https://jlcpcb.com/partdetail/C5218924,Economic and Standard,Unspecified,Extended,0.4054
-2026-12-25,C22975,0603WAF2001T5E,R35 R36 R37,6,7950631,InStock,https://jlcpcb.com/partdetail/C22975,Economic and Standard,Unspecified,Basic,0.0016
+2026-12-25,C22975,0603WAF2001T5E,R35 R36 R37 R56 R57,10,7950631,InStock,https://jlcpcb.com/partdetail/C22975,Economic and Standard,Unspecified,Basic,0.0016
 2026-12-25,C23231,0603WAF6802T5E,R38,2,695843,InStock,https://jlcpcb.com/partdetail/C23231,Economic and Standard,Unspecified,Basic,0.0016
 2026-12-25,C14890,0603WAF7322T5E,R41,2,140691,InStock,https://jlcpcb.com/partdetail/C14890,Economic and Standard,Unspecified,Extended,0.0019
-2026-12-25,C57112,0603B103K500NT,C12,2,6917835,InStock,https://jlcpcb.com/partdetail/C57112,Economic and Standard,Unspecified,Basic,0.0046
 2026-12-25,C19666,CL10A475KO8NNNC,C16,2,2876279,InStock,https://jlcpcb.com/partdetail/C19666,Economic and Standard,Unspecified,Basic,0.0114
 2026-12-25,C302028,0603B332K500CT,C20,2,4765,InStock,https://jlcpcb.com/partdetail/C302028,Economic and Standard,Unspecified,Extended,0.0072
 2026-12-25,C94904,0603CG470J500NT,C21,2,253633,InStock,https://jlcpcb.com/partdetail/C94904,Economic and Standard,Unspecified,Extended,0.0043

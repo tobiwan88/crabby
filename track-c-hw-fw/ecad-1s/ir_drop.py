@@ -46,11 +46,11 @@ PATHS = [
 ]
 
 
-def export(path):
+def export(path, everything=False):
     import pcbnew as pcb
     board = pcb.LoadBoard(str(here / 'crabby.kicad_pcb'))
     ids = {name: board.GetLayerID(name) for name in LAYERS}
-    wanted = {p[1] for p in PATHS}
+    wanted = {str(n) for n in board.GetNetsByName()} if everything else {p[1] for p in PATHS}
     out = {net: {'poly': [], 'via': [], 'pad': []} for net in wanted}
 
     def outlines(shape):
@@ -222,4 +222,4 @@ def main():
 
 
 if __name__ == '__main__':
-    export(sys.argv[2]) if '--export' in sys.argv else main()
+    export(sys.argv[2], '--all' in sys.argv) if '--export' in sys.argv else main()

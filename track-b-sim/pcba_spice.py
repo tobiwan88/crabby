@@ -119,8 +119,8 @@ V1 src 0 pwl(0 0 1u 0 1.1u 5.5)
 R1 src a 150m
 L1 a vbus 1u
 C9 vbus 0 0.8u
-R57 vbus en 100k
-R56 en 0 100k
+R57 vbus en 2k
+R56 en 0 2k
 RL vbus 0 1k""", 'tran 20n 100u 0 20n uic', ['v(vbus)', 'v(en)'])
     return ('USB plug-in at 5.5 V, 1 uH cable', f'VBUS {v.max():.1f} V (U4 IN 28 V), '
             f'USB_EN {en.max():.1f} V (U9 7 V)', v.max() < 26 and en.max() < 6.5)
@@ -150,7 +150,7 @@ C5 v5 0 {3*C22} ic=0
 R5 v5 0 50
 D2 v5 hold sch
 Rh hold h {ESR}
-Ch h 0 {POLY + C10} ic=0""", 'tran 1u 3m 0 1u uic', ['v(vbat)', 'i(vm)', 'v(sw)'])
+Ch h 0 {POLY + C10} ic=0""", 'tran 2u 12m 0 2u uic', ['v(vbat)', 'i(vm)', 'v(sw)'])
     dip = vbat.min()
     return (f'U7 turn-on {voc} V, {path*1e3:.0f} mOhm, {slew/1e3:.1f} V/ms',
             f'{i.max():.1f} A peak, VBAT dips to {dip:.2f} V' + ('' if dip > 3.08 else ', U8 resets'),
@@ -263,8 +263,9 @@ def run(job):
 
 JOBS = [
     (battery_plug, 150e-9), (battery_plug, 400e-9), (usb_plug, None),
-    (switch_on, (4.2, .05, 6.6e3)), (switch_on, (4.2, .05, 13.2e3)),
-    (switch_on, (3.7, .08, 6.6e3)), (switch_on, (3.5, .08, 6.6e3)), (switch_on, (3.3, .08, 6.6e3)),
+    # C12 = 100 nF gives 0.7 V/ms (TPS22990 equation 1). Twice that covers tolerance.
+    (switch_on, (4.2, .05, .7e3)), (switch_on, (4.2, .05, 1.4e3)),
+    (switch_on, (3.7, .08, .7e3)), (switch_on, (3.5, .08, .7e3)), (switch_on, (3.3, .08, .7e3)),
     (protected_plug, 0.), (protected_plug, 1.3),
     (wake, (4.2, 50e-6)), (wake, (3.3, 50e-6)), (wake, (3.3, 300e-6)),
     (switch_off, True), (switch_off, False),
