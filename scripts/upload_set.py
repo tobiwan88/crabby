@@ -91,6 +91,7 @@ def panelize(board, d):
         fp.Reference().SetVisible(False)
         fp.Value().SetVisible(False)
         fp.SetAttributes(P.FP_EXCLUDE_FROM_BOM | P.FP_EXCLUDE_FROM_POS_FILES | P.FP_BOARD_ONLY)
+        fp.SetAllowMissingCourtyard(True)
         fp.SetPosition(at(x, y))
         pad = P.PAD(fp)
         pad.SetShape(P.PAD_SHAPE_CIRCLE)

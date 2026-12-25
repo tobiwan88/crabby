@@ -34,12 +34,12 @@ pinout = rows("pinout.csv")
 expected = {(r["Ref"], r["Pin"]): r["Net"] for r in pinout}
 assert len(expected) == len(pinout)
 assert nets == expected, nets.items() ^ expected.items()
-source = {row["code"] for row in rows("../../docs/parts.csv")}
+source = {row["code"] for row in rows("../../docs/parts.csv")} | {row["LCSC Part Number"] for row in rows("tht-order.csv")}
 seen = set()
 for line in rows("bom.csv"):
     refs = line["Ref"].split()
     assert len(refs) == int(line["Qty"])
-    assert line["LCSC"] in source or set(refs) <= {"J1", "J2", "J6"}
+    assert line["LCSC"] in source
     for ref in refs:
         comp = parts[ref]
         assert ref not in seen
@@ -135,6 +135,8 @@ assert named["HOLD"] == {"C25.1", "C26.1", "D2.1", "TP15.1", "U6.2", "U6.3", "U9
 assert named["USB_EN"] == {"U9.3", "R56.1", "R57.2"}
 # Open-drain charger status. Firmware must enable the internal pull-ups.
 assert named["USB_PG_N"] == {"U4.7", "U1.7"} and named["CHG_N"] == {"U4.9", "U1.23"}
+# U6 needs 2 x 22 uF at its output, U1 needs 22 uF. C2 does both.
+assert nets["C2", "1"] == nets["C27", "1"] == "3V3_LOGIC"
 assert all(nets["R"+str(i),"2"]=="GND" for i in (33,34,36,37,38,54,55,56))
 assert named["LX"] == {"U5.4","U5.9","C15.2","L2.2"}
 
@@ -160,7 +162,7 @@ for ref, value in {"R33":"22k", "R35":"2k", "R36":"2k", "R37":"2k", "R38":"68k",
                    "R53":"47k", "R54":"15k", "R55":"33k", "R58":"33k", "R60":"470", "R61":"470", "R56":"100k", "R57":"100k",
                    "C10":"10u", "C12":"10n", "C20":"3n3",
                    "C21":"47p", "C16":"4u7", "C22":"220u 10V", "C25":"220u 10V", "C31":"220u 10V",
-                   "C26":"10u", "C27":"22u", "C28":"10u", "C30":"100n", "L2":"1uH 13A",
+                   "C26":"10u", "C2":"22u", "C27":"22u", "C28":"10u", "C30":"100n", "L2":"1uH 13A",
                    "L3":"4u7 2.5A", "F1":"S1206-FA-8.0A", "D1":"SMAJ6.0A",
                    "D2":"SS54", "D5":"SS54", "D6":"SS54", "D4":"USBLC6-2SC6", "U6":"AP63200WU-7", "U9":"TPS2553DBVR", "U10":"TPS2553DBVR", "J8":"SM04B-GHS-TB",
                    "C32":"100n", "C33":"22u",

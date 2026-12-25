@@ -97,4 +97,11 @@ python = os.environ.get("KICAD_PYTHON", str(bundled) if bundled.is_file() else s
 execute(python, here / "audit_board.py")
 execute(python, here / "returns.py")
 execute(python, here / "probe.py", run / "probe.svg")
+gate = [sys.executable, skill.with_name("pcba_gate.py")]
+execute(*gate, "--selftest")
+for name in ("erc", "drc"):  # no rule may be silenced in crabby.kicad_pro
+    execute(*gate, "--report", report / f"{name}.json")
+# placement.csv lists the hand-soldered parts too. quote.py checks the CPL and the paste layer.
+execute(*gate, "--xml", report / "netlist.xml", "--cpl", here / "placement.csv", "--required-fields", "LCSC",
+        "--pcb", here / "crabby.kicad_pcb", "--profile", "6layer_1oz")
 print("ESP32 design checks complete. Bench qualification pending.")

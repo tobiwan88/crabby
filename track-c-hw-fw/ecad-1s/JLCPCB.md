@@ -14,7 +14,7 @@ U7 is [TPS22990NDMLT, C2150113](https://jlcpcb.com/partdetail/C2150113). C265378
 
 ## Assembly review required
 
-Please review the footprints in DFM.txt against the [general 0.25 × 0.25 mm SMD pad guidance](https://jlcpcb.com/capabilities/Capabilities). U7 includes joined 0.125 mm extensions on pins 9 and 10; U5 has 0.225 mm switch pad sections. Review the merged lands. The [spacing recommendations](https://jlcpcb.com/help/article/minimum-spacing-for-smd-components) use component extremities. DFM.txt flags nearby rectangular pad bounds using 1 mm as a conservative QFN proxy (`C9/C28/R37/R38 near U4`, `C11/C12/U7`, `C16/C17/U5`, `C34/U11`, `R63/R64/D4/U11 near Q1`). The nearest nominal chip-to-body gap in the U3/U4/U5/U7 screen is 1.031 mm (U7 to C8). U11 and Q1 are placed at 1.0 mm or more from every chip. Check actual component clearance and rework access. Confirm X-ray inspection for `U1`, `U3`, `U4` and `Q1`.
+Please review the footprints in DFM.txt against the [general 0.25 × 0.25 mm SMD pad guidance](https://jlcpcb.com/capabilities/Capabilities). U7 includes joined 0.125 mm extensions on pins 9 and 10; U5 has 0.225 mm switch pad sections. Review the merged lands. The [spacing recommendations](https://jlcpcb.com/help/article/minimum-spacing-for-smd-components) use component extremities. DFM.txt flags nearby rectangular pad bounds using 1 mm as a conservative QFN proxy (`C9/C28/R37/R38 near U4`, `C11/C12/U7`, `C16/C17/U5`, `C34/U11`, `R63/R64/D4/U11 near Q1`). The nearest nominal chip-to-body gap in the U3/U4/U5/U7 screen is 1.031 mm (U7 to C8). U11 and Q1 are placed at 1.0 mm or more from every chip. Check actual component clearance and rework access. Confirm X-ray inspection for `U1`, `U3`, `U4`, `U5`, `U7` and `Q1`.
 
 ## DFM questions
 

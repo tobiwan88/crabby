@@ -32,7 +32,7 @@ Before any live pack, provide a physically incompatible 1S connection, upstream 
 
 ## Quote and placement controls
 
-Select **2 assembled boards** (`244` total SMT placements before attrition across 47 unique BOM lines) independently of the bare-board lot. Confirm selected quantity, feeder fees and actual attrition in checkout before paying. Retain the specified parts and check X-ray inspection line items for `U1`, `U3` and `U4` QFN-16.
+Select **2 assembled boards** (`244` total SMT placements before attrition across 47 unique BOM lines) independently of the bare-board lot. Confirm selected quantity, feeder fees and actual attrition in checkout before paying. Retain the specified parts and check X-ray inspection line items for `U1`, `U3`, `U4`, `U5`, `U7` and `Q1`.
 
 Reimport the generated CPL without previous manual rotations. Review the [top placement checklist](JLCPCB.md#top-placement-approval) before payment. The original KiCad position export uses different origins and orientations.
 

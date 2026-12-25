@@ -53,13 +53,14 @@ def check(cpl):
     with Path(cpl).open() as source:
         items = list(csv.DictReader(source))
     assert len(items) == len(codes) == 122 and {i['Designator'] for i in items} == set(codes)
-    count = 0
-    for item in items:
+    def register(item, turn=0):
+        """Project the supplier's points onto the lands. Returns their number."""
         ref = item['Designator']
         fp = footprints[ref]
         assert item['Layer'] == 'Top' and not fp.IsFlipped(), ref
         x, y, angle = (float(item[k]) for k in ('Mid X', 'Mid Y', 'Rotation'))
         assert 0 <= x <= 65 and 0 <= y <= 55 and angle in (0, 90, 180, 270), ref
+        angle += turn
         c, s = cos(radians(angle)), sin(radians(angle))
         # Supplier coordinates are screen-style Y down. KiCad board Y also
         # increases downwards, while the assembly file measures Y upwards.
@@ -70,7 +71,16 @@ def check(cpl):
             pads = [p for p in fp.Pads() if p.GetNumber() == pin]
             if not any(p.HitTest(point) for p in pads):
                 raise ValueError(f'{ref} {pin} misses land at {pcb.ToMM(point)}')
-            count += 1
+        return len(anchors[codes[ref]])
+
+    count = sum(register(item) for item in items)
+    for item in items:  # the check itself has to notice every wrong rotation
+        for turn in (90, 180, 270):
+            try:
+                register(item, turn)
+            except ValueError:
+                continue
+            raise AssertionError(f"{item['Designator']} passes when turned by {turn} degrees")
     print(f'JLCPCB: {len(items)} placements, {len(anchors)} parts, {count} alignment points')
 
 
