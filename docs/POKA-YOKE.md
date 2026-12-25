@@ -4,7 +4,7 @@ Goal: assembly like Lego or IKEA. One possible way round per step, a tool-free c
 
 ## Rules
 1. **Shape first, labels second.** Where two parts can swap or flip, give them different keys. Embossed IDs (0.4 mm deep, 3 mm text) on a hidden face of every part.
-2. **One screw length per stage.** Servo ears, shin blades and Faceboard: M1.6×4. Bezel: M1.6×3. Leg ties: thread-forming M2×6. Deck: countersunk M2×10 from below. Keep the horn M2×6 in the servo bags, they look like the tie screws.
+2. **No look-alike screws.** Servo ears, shin blades, bezel, wrists and Faceboard: M1.6×4. Leg ties: thread-forming M2×10 pan head. Deck: countersunk M2×10 from below. The M2×6 horn screws stay in the servo bags.
 3. **No glue, no loose small parts.** No nuts, spacers or inserts. Pegs and tenons hold parts for the next step.
 4. **Feel a stop.** Joints end on a face. The tie column sets the pivot gap, so no screw can bind a joint.
 5. **Test at the end of every stage** (pass/fail box in the guide).
@@ -45,7 +45,7 @@ Numbers come from `config/crabby.json` → `print` and `track-a-cad/keys.py`.
    * Mainboard post offset: **skipped.** The Rev A4 PCB exists with a symmetric 59 × 49 mm hole pattern, and the posts must match its holes. Orientation is already fixed by USB-to-canopy-port and the XT30 position. The four posts are now chassis columns.
    * Feeler D-flat: **skipped.** The feeler is axisymmetric, so any rotation is correct. A 0.4 mm flat would thin the 0.8 mm wall around the LED wire bore to 0.4 mm.
    * Blush: done. Peg pitch 3.2 mm (right, x < 0) and 4.0 mm (left), with canopy holes to match. No L/R emboss: the blush has no flat hidden face, only its curved shell contact.
-   * Shoulder: "L" / "R" debossed 0.4 mm on the hidden underside between the bores (the face that is up when printing).
+   * Shoulder: "L" / "R" debossed 0.4 mm on the hidden underside between the horn pocket and the hanger (the face that is up when printing).
    * Claw (Mitten): emboss **skipped.** The only flat faces are the bed face (text would need bridging) and the visible front. The mirror shape (thumb side) is the key.
 4. **Station IDs: done.** L1–L3 and R1–R3 (front to rear), AL and AR, debossed 0.4 mm on the label shelf of each saddle, plus a lead arrow pointing at the tunnel. Stroke glyphs built from boxes (no fonts), 3.0 mm high, 0.6 mm stroke.
 5. **Lead channel: done.** The tunnel is 8.1 mm wide (plug 7.5 + 2 × 0.3) and 3.05 mm high under a 50° gabled roof (prints without support). Its apex stays 0.6 mm under the pilot tips, with 1.2 mm side walls (pillars widened to 10.5 mm). The estimated JR plug (7.5 × 2.45) passes flat. Asserted in `saddle()`. The harness exit segment follows the longer tunnel.

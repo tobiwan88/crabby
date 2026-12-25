@@ -20,7 +20,16 @@ assert (
     and not fixture["intersections"]
     and len(fixture["connected_soles"]) == 6
 )
-assert fixture["fasteners"] == 56
+counts = fixture["hardware_counts"]
+assert fixture["fasteners"] == sum(counts.values()) == 64
+hardware = [
+    dict(kind=kind, quantity=qty, diameter_mm=p.hardware[kind][0],
+         length_mm=p.hardware[kind][1], max_head_diameter_mm=p.hardware[kind][2],
+         max_head_height_mm=p.hardware[kind][3])
+    for kind, qty in sorted(counts.items())
+]
+hardware.append(dict(kind="nut", quantity=counts["through"], diameter_mm=p.hardware["through"][0],
+                     max_corners_mm=p.hardware["nut_d"], max_height_mm=p.hardware["nut_h"]))
 assert all(not x["warning"] for x in slices)
 paper = [
     '<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297"><rect width="210" height="297" fill="white"/>'
@@ -120,6 +129,7 @@ with zipfile.ZipFile(kit / "Crabby-P1S.zip", "w", zipfile.ZIP_DEFLATED) as z:
     for file in ("Alignment.svg", "Fixed.glb", "Fixed.step", "Ballast_deck.png", "fixture.json"):
         z.write(kit / file, file)
     z.write(cad / "BUILD.md", "START-HERE.md")
+    z.writestr("hardware.json", json.dumps(hardware, indent=2))
     z.writestr("slice-report.json", json.dumps(selected, indent=2))
     z.writestr("parts.json", json.dumps(physical, indent=2))
 for material in sorted({r["material"] for r in selected}):

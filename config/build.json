@@ -2,7 +2,7 @@
  "_": "Assembly steps for scripts/parts.py. Quantities of CAD parts must add up to the CAD count.",
  "cad_ignore": {
   "parts inside a PCBA": "(C|D|F|J|L|Q|R|SW|U)\\d+|Polymer\\d|WROOM|Shield|IMU|USB|XT30|[LR]Header|[LR]Pins|FaceJ\\d|ToFSensor",
-  "supplied with a servo": "([LR][FMR]_)?Horn.*|[LR]Horn(Yaw|Pitch)|[LR]JR\\d\\d|[LR][FMR]_Hub(Hip|Knee)",
+  "supplied with a servo": "([LR][FMR]_)?Horn.*|[LR]Horn(Yaw|Pitch)|[LR]JR\\d\\d",
   "supplied with the display": "Panel|OLEDFlex",
   "drawing only": "(Eye|Smile)-?\\d|[LR][FMR]_(Button|Dot)-?1_\\d",
   "no XT30 on the A4 bench": "XT30Mate"
@@ -14,7 +14,8 @@
     "CR-1901": 2,
     "CR-1902": 1,
     "CR-1903": 1,
-    "CR-1904": 1
+    "CR-1904": 1,
+    "CR-1906": 1
    }
   },
   {
@@ -28,12 +29,11 @@
    }
   },
   {
-   "title": "Hip brackets: horn to bridge, servo to cleat",
+   "title": "Hip brackets: hip servo to cleat",
    "parts": {
     "CR-1008": 6,
     "CR-2001": 6,
-    "CR-3001": 6,
-    "CR-3003": 6
+    "CR-3001": 6
    }
   },
   {
@@ -42,16 +42,17 @@
     "CR-1013": 6,
     "CR-1010": 6,
     "CR-1009": 6,
-    "CR-3010": 6
+    "CR-3011": 6
    }
   },
   {
-   "title": "Chassis: yaw and arm servos, fit legs",
+   "title": "Chassis: yaw and arm servos, fit legs, yaw horn screws",
    "parts": {
     "CR-1001": 1,
     "CR-2001": 6,
     "CR-2003": 2,
-    "CR-3001": 16
+    "CR-3001": 16,
+    "CR-3003": 6
    }
   },
   {
@@ -63,19 +64,29 @@
     "CR-1018": 1,
     "CR-1019": 1,
     "CR-2003": 2,
-    "CR-3001": 2,
+    "CR-3001": 4,
     "CR-3003": 2
    }
   },
   {
-   "title": "Power: pack, guard, switch, sensor",
+   "title": "Pack dummy and guard",
    "parts": {
-    "CR-5001": 1,
+    "CR-1905": 1,
     "CR-5002": 1,
-    "CR-1003": 1,
-    "CR-5003": 1,
-    "CR-5004": 1,
-    "CR-5005": 1
+    "CR-1003": 1
+   }
+  },
+  {
+   "title": "Cover: canopy, bezel, lens, display, blush, feelers",
+   "parts": {
+    "CR-1002": 1,
+    "CR-1004": 1,
+    "CR-3008": 1,
+    "CR-4003": 1,
+    "CR-3001": 2,
+    "CR-1005": 1,
+    "CR-1006": 1,
+    "CR-1007": 2
    }
   },
   {
@@ -84,21 +95,12 @@
     "CR-4001": 1,
     "CR-4002": 1,
     "CR-3001": 2,
-    "CR-4003": 1,
     "CR-6001": 1
    }
   },
   {
-   "title": "Cover: canopy, bezel, lens, blush, feelers",
+   "title": "Close: canopy onto the chassis",
    "parts": {
-    "CR-1002": 1,
-    "CR-1004": 1,
-    "CR-3008": 1,
-    "CR-3002": 2,
-    "CR-1005": 1,
-    "CR-1006": 1,
-    "CR-1007": 2,
-    "CR-4004": 2,
     "CR-3009": 4
    }
   },
@@ -115,6 +117,16 @@
     "CR-7002": 1,
     "CR-7003": 1,
     "CR-7004": 1
+   }
+  },
+  {
+   "title": "On hold, not fitted in the dry fit",
+   "parts": {
+    "CR-5001": 1,
+    "CR-5003": 1,
+    "CR-5004": 1,
+    "CR-5005": 1,
+    "CR-4004": 2
    }
   }
  ]

@@ -241,11 +241,11 @@ op("box", "Tie", length="print_tie_width", width="print_tie_height", height=_col
 op("fillet", "TenonKey", edges=[["print_tie_width/2", "print_tie_height/2", "-(" + _col + ")/2"]],
    radius="print_tenon_key_r")
 op("cylinder", "TiePilot", diameter="print_m2_pilot", base=[0, 0, "-(" + _col + ")-1 mm"],
-   height="print_m2_pilot_depth+1 mm", operation="cut")
+   height="print_tie_pilot_depth+1 mm", operation="cut")
 op("chamfer", "TieEntry", edges=[["print_m2_pilot/2", 0, "-(" + _col + ")"]], distance="print_m2_entry")
 save(
     "FemurCheek",
-    "leg.femur leg.width leg.cheek leg.seat leg.gap pivot.cap_room pivot.bed_chamfer print.tie_width print.tie_height print.tenon print.m2_pilot print.m2_pilot_depth print.m2_entry print.tenon_key_r",
+    "leg.femur leg.width leg.cheek leg.seat leg.gap pivot.cap_room pivot.bed_chamfer print.tie_width print.tie_height print.tenon print.m2_pilot print.tie_pilot_depth print.m2_entry print.tenon_key_r",
     [["span", "leg_femur+leg_width"]],
     gaps=[
         dict(name="Pilot wall", value="(print_tie_height-print_m2_pilot)/2", min="2.3 mm"),

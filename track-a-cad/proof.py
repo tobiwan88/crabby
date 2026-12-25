@@ -1,11 +1,13 @@
 """Fixed neutral substitutes for all 22 axes. For deadweight testing only."""
 
+from collections import Counter
 from types import SimpleNamespace
 import json
 import cadquery as cq
 import math
 from itertools import combinations
 from functools import cache
+from keys import stack
 
 
 def proof_fixture(cfg, parts, printed, out, sc):
@@ -22,6 +24,7 @@ def proof_fixture(cfg, parts, printed, out, sc):
             "print",
         )
     )
+    st = stack(cfg)
     servo_for = {
         "Yaw": s,
         "Hip": s,
@@ -45,7 +48,12 @@ def proof_fixture(cfg, parts, printed, out, sc):
             (0, 0, sv.seat_z + p.stub_tab / 2)
         )
         span = {"Hip": l.gap, "Knee": sv.overall + 2 * l.axial_clearance}.get(kind)
-        high = (sv.overall + span) / 2 if span else sv.overall + l.axial_clearance
+        # Stub reaches the face of the part that the real horn drives.
+        high = (sv.overall + span) / 2 if span else {
+            "Yaw": st.bridge_z - st.floor_z,
+            "ArmYaw": st.bridge_z - st.arm_floor_z,
+            "Arm": asv.height + asv.boss_h_est + st.arm_room,
+        }[kind]
         low = (sv.overall - span) / 2 if span else 0
         block = body.fuse(
             tabs,
@@ -95,9 +103,11 @@ def proof_fixture(cfg, parts, printed, out, sc):
     # Head and nut envelopes are conservative cylinders. In tapped plastic
     # only the pilot core is probed, excluding intended thread engagement.
     bolts = {}
+    hardware_counts = Counter()
     f = p.hardware
 
-    def bolt(name, kind, seat, axis, stack):
+    def bolt(name, kind, seat, axis, stack, tapped=None):
+        hardware_counts[kind] += 1
         diameter, length, head_d, head_h = f[kind]
         root = cq.Vector(*seat)
         v = cq.Vector(*axis)
@@ -105,7 +115,7 @@ def proof_fixture(cfg, parts, printed, out, sc):
             head = cq.Solid.makeCone(head_d / 2, diameter / 2, head_h, root, v)
             shank = cq.Solid.makeCylinder(diameter / 2, stack, root, v)
             bite = length - stack
-            assert 0 < bite <= p.column["boss_pilot_depth"]
+            assert 0 < bite < p.column["boss_pilot_depth"]
             end = cq.Solid.makeCylinder(p.m2_pilot / 2, bite, root + v * stack, v)
             bolts["Fastener_" + name] = head.fuse(shank, end).clean()
             return
@@ -120,14 +130,16 @@ def proof_fixture(cfg, parts, printed, out, sc):
                 cq.Solid.makeCylinder(f["nut_d"] / 2, f["nut_h"], root + v * stack, v)
             )
         else:
-            pilot = p.pilot if kind == "ear" else p.m2_pilot
-            assert 0 < length - stack <= (p.pilot_depth if kind == "ear" else p.m2_pilot_depth)
+            pilot, depth = tapped or (
+                (p.pilot, p.pilot_depth) if kind == "ear" else (p.m2_pilot, p.m2_pilot_depth)
+            )
+            assert 0 < length - stack < depth
             end = cq.Solid.makeCylinder(pilot / 2, length - stack, root + v * stack, v)
         bolts["Fastener_" + name] = head.fuse(shank, end).clean()
 
-    bridge_z = l.yaw_z - s.height / 2 + s.overall + l.axial_clearance
+    bridge_z = st.bridge_z
     ztop = bridge_z + l.cheek
-    arm_floor_z = bridge_z - asv.overall - l.axial_clearance
+    arm_floor_z = st.arm_floor_z
     arm_yaw_z = arm_floor_z + asv.height / 2
 
     def station(key, origin, angle, reach, z, pitch_axis):
@@ -175,9 +187,9 @@ def proof_fixture(cfg, parts, printed, out, sc):
             bolt(
                 key + "arm",
                 "bridge",
-                (pivot + v * (asv.overall / 2 + l.axial_clearance + l.web)).toTuple(),
+                (pivot + v * (st.forearm_x - a.x + a.web / 2)).toTuple(),
                 (-v).toTuple(),
-                l.web,
+                a.web,
             )
         else:
             for j in (0, 1):
@@ -190,6 +202,16 @@ def proof_fixture(cfg, parts, printed, out, sc):
                     v.toTuple(),
                     stack,
                 )
+            bolt(
+                key + "Blade1",
+                "ear",
+                (center + u * l.blade_screw_x
+                 + v * (ks.overall / 2 + l.axial_clearance + l.web)
+                 + cq.Vector(0, 0, l.blade_screw_z - l.tibia)).toTuple(),
+                (-v).toTuple(),
+                l.web,
+                (p.shin_pilot, p.shin_pilot_depth),
+            )
             k_off = ks.length / 2 - ks.offset_est
             bolt(
                 key + "lower",
@@ -245,6 +267,15 @@ def proof_fixture(cfg, parts, printed, out, sc):
                         )
                     ),
                 )
+        bolt(
+            side + "Bezel",
+            "ear",
+            (sign * p.bezel_screw_x, -b.cap_y / 2 + b.cap_wall,
+             b.floor + b.height - b.lid + b.eye_z + p.bezel_screw_dz),
+            (0, -1, 0),
+            b.cap_wall,
+            (p.shin_pilot, p.bezel_pilot_depth),
+        )
         for row in (-1, 1):
             seat = p.column["seat"]
             bolt(
@@ -282,7 +313,7 @@ def proof_fixture(cfg, parts, printed, out, sc):
             vol = bodies[i].intersect(bodies[j]).Volume()
             if vol > 0.01:
                 hits[i + " / " + j] = vol
-    assert len(bolts) == 64 - 8  # eight bridge-to-cleat screws removed
+    assert len(bolts) == 64
     for name, obj in bolts.items():
         u = obj.BoundingBox()
         for other, part in {**bodies, **bolts}.items():
@@ -311,6 +342,7 @@ def proof_fixture(cfg, parts, printed, out, sc):
     report = dict(
         count=len(bodies),
         fasteners=len(bolts),
+        hardware_counts=hardware_counts,
         intersections=hits,
         disconnected=isolated,
         connected_soles=soles,

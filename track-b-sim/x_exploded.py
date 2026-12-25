@@ -111,7 +111,7 @@ def run_blender(samples: int, frames_dir=None, n_frames=0, res=(1280, 720)):
             return mats["sky"]
         if name in ("LClaw", "RClaw", "Bezel", "Foam") or name.startswith(("Blush", "Feeler")) or name.endswith(("ServoHip", "ServoKnee", "ServoPitch")):
             return mats["coral"]
-        if "Horn" in name or "Hub" in name or "Pin" in name or name in ("XT30", "XT30Mate", "LPins", "RPins") or name.endswith("Bridge"):
+        if "Horn" in name or "Pin" in name or name in ("XT30", "XT30Mate", "LPins", "RPins") or name.endswith("Bridge"):
             return mats["marigold"]
         if name in ("Shield", "USB", "Polymer0", "Polymer1"):
             return mats["metal"]
@@ -156,7 +156,7 @@ def run_blender(samples: int, frames_dir=None, n_frames=0, res=(1280, 720)):
                 return r * 10
             if part in ("Bridge", "ServoHip", "HornYaw", "Hanger", "Drive"):
                 return r * 26
-            if part.startswith(("Blade", "Cuff", "Foot", "ServoKnee", "HornKnee", "HubKnee", "PinKnee")):
+            if part.startswith(("Blade", "Cuff", "Foot", "ServoKnee", "HornKnee", "PinKnee")):
                 return r * 72 + Vector((0, 0, -8 if part == "Foot" else 0))
             return r * 48
         if n[0] in "LR" and n[1:].startswith(("Servo", "Shoulder", "Horn", "Riser", "Hanger", "Pedestal", "Rail", "Arm", "Claw")):

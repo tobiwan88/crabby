@@ -10,6 +10,8 @@ import tempfile
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
 skill = repo / ".agents/skills/kicad-review/scripts/review.py"
+# kcr and the review tools live in the project venv.
+os.environ["PATH"] = f"{repo / '.venv-ecad/bin'}{os.pathsep}{os.environ['PATH']}"
 evidence = repo / ".artifacts/ecad"
 evidence.mkdir(parents=True, exist_ok=True)
 run = Path(tempfile.mkdtemp(prefix="esp32-1s-", dir=evidence))

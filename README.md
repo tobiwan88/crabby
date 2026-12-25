@@ -51,7 +51,8 @@ Quotation packages are build output and are not in git. See [how to build them](
 ```sh
 git submodule update --init
 bash scripts/check.sh --render      # host tests, CAD checks, renders
-bash scripts/check.sh --plates      # printable kits
+bash scripts/check.sh --plates      # static fixture and fit checks
+bash scripts/manual.sh --pdf        # after CAD build, German A4 / FACE C guide in track-a-cad/out/manual
 bash scripts/render_pcb.sh          # board images into .artifacts/renders
 python3 scripts/check_repo.py       # no build output in git, no broken links
 python3 track-c-hw-fw/ecad-1s/verify.py

@@ -47,11 +47,35 @@ def saddle_dims(sv, pr, plug, wire_r=0.85):
     )
 
 
+def stack(cfg):
+    """Heights and offsets that follow the horn couplings. Shared by CAD, harness, rig and manual."""
+    leg, arm, s, asv, horn = (cfg[k] for k in ("leg", "arm", "afrc", "arm_servo", "horn"))
+    floor_z = leg["yaw_z"] - s["height"] / 2
+    bridge_z = floor_z + s["overall"] + leg["axial_clearance"]
+    # Arm servo: boss face to the face of the printed part that the horn arm drives.
+    h = horn["arm"]
+    arm_room = h["slip"] + h["hub_h"] - (h["pocket_depth"] - h["slip"])
+    arm_floor_z = bridge_z - asv["height"] - asv["boss_h_est"] - arm_room
+    boss = asv["height"] + asv["boss_h_est"] - asv["overall"] / 2  # from the middle of the pitch servo
+    return SimpleNamespace(
+        floor_z=floor_z,
+        bridge_z=bridge_z,
+        arm_floor_z=arm_floor_z,
+        arm_room=arm_room,
+        forearm_x=arm["x"] + boss + arm_room + arm["web"] / 2,
+    )
+
+
 # Stroke glyphs on a 2 x 4 grid (x right, y up). Each stroke becomes a square-capped bar.
 STROKES = {
     "L": [((0, 4), (0, 0)), ((0, 0), (2, 0))],
     "R": [((0, 0), (0, 4)), ((0, 4), (2, 4)), ((2, 4), (2, 2)), ((2, 2), (0, 2)), ((0.7, 2), (2, 0))],
+    "V": [((0, 4), (1, 0)), ((1, 0), (2, 4))],
+    "O": [((0, 0), (0, 4)), ((0, 4), (2, 4)), ((2, 4), (2, 0)), ((2, 0), (0, 0))],
+    "N": [((0, 0), (0, 4)), ((0, 4), (2, 0)), ((2, 0), (2, 4))],
+    "E": [((2, 4), (0, 4)), ((0, 4), (0, 0)), ((0, 0), (2, 0)), ((0, 2), (1.4, 2))],
     "A": [((0, 0), (0, 4)), ((0, 4), (2, 4)), ((2, 4), (2, 0)), ((0, 2), (2, 2))],
+    "Y": [((0, 4), (1, 2)), ((2, 4), (1, 2)), ((1, 2), (1, 0))],
     "H": [((0, 0), (0, 4)), ((2, 0), (2, 4)), ((0, 2), (2, 2))],
     "K": [((0, 0), (0, 4)), ((0, 2), (2, 4)), ((0, 2), (2, 0))],
     "1": [((1, 0), (1, 4)), ((0.2, 3.2), (1, 4))],

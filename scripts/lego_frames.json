@@ -1,0 +1,69 @@
+{
+  "intro": [
+    ["c_leg", "Antriebsplatte: Hüft- und Kniehorn greifen in zwei Taschen", {}],
+    ["c_yaw", "Hüftbrücke: Tasche unten für das Drehhorn", {}],
+    ["c_shoulder", "Schulter: Tasche unten für das Armhorn", {}],
+    ["c_arm", "Unterarm: Tasche innen für das Armhorn", {}]
+  ],
+  "horns": [
+    ["center", "Alle Servos mit Tester zentrieren", {}],
+    ["horn_hip", "Sechs Hüftservos: Horn aufstecken, Zentralschraube eindrehen", {}],
+    ["horn_pitch", "Zwei Hebeservos: Horn schräg oben", {}]
+  ],
+  "shins": [
+    ["pin", "Kniezapfen von innen einsetzen", {}],
+    ["knee", "Knieservo seitlich einschieben", {}],
+    ["ear", "Untere Servolasche festschrauben", {"CR-3001": 1}],
+    ["blade", "Klinge aufstecken und festschrauben", {"CR-3001": 1}],
+    ["horn_knee", "Kniehorn durch Klinge stecken, festschrauben", {}]
+  ],
+  "brackets": [
+    ["hipin", "Hüftservo an den Anschlag setzen", {}],
+    ["hip", "Servolasche festschrauben", {"CR-3001": 1}]
+  ],
+  "legs": [
+    ["cap", "Hüftkappe aufschieben, Kabelschlitz unten", {}],
+    ["cheek", "Schenkelplatte auf beide Zapfen stecken", {}],
+    ["drive", "Antriebsplatte über beide Hornarme setzen", {}],
+    ["tie", "Mitte bis zum Kopfkontakt verschrauben", {"CR-3011": 1}]
+  ],
+  "chassis": [
+    ["tunnel", "Stecker flach durch den Tunnel führen", {}],
+    ["saddles", "Alle acht Drehservos beidseitig festschrauben", {"CR-3001": 16}],
+    ["yawhorn_on", "Erst jetzt: acht Hörner aufsetzen", {}],
+    ["legs", "Sechs Beine auf die Hörner setzen", {}],
+    ["yawhorn", "Jede Hüftbrücke von oben festschrauben", {"CR-3003": 6}]
+  ],
+  "arms": [
+    ["pitch", "Armservos außen an Schultern schrauben", {"CR-3001": 2}],
+    ["shoulders", "Schultern auf die Armhörner setzen", {}],
+    ["shoulderhorn", "Schultern von oben festschrauben", {"CR-3003": 2}],
+    ["forearm", "Unterarm aufstecken, Zentralschraube eindrehen", {}],
+    ["mitten", "Schere aufstecken, quer verschrauben", {"CR-3001": 2}]
+  ],
+  "pack": [
+    ["foam", "Polster und Akkuattrappe einlegen", {}],
+    ["guard", "Schutzbügel am dicken Zapfen ausrichten", {}]
+  ],
+  "cover": [
+    ["trim", "Wangen und Fühler einstecken", {}],
+    ["panel", "Display von hinten einsetzen, Flex unten", {}],
+    ["align", "Flex umlegen, Blende samt Linse anlegen", {}],
+    ["rear", "Vorab: Schraubendreherweg durch Rückwand prüfen", {}],
+    ["bezel", "Blende von innen verschrauben", {"CR-3001": 2}]
+  ],
+  "electronics": [
+    ["flex", "Display-Flex von unten in J2", {}],
+    ["face", "Gesichtsplatine von innen festschrauben", {"CR-3001": 2}],
+    ["board", "Hauptplatine auf vier Säulen legen", {}]
+  ],
+  "cables": [
+    ["wires_l", "Linke elf Kabel nach innen führen", {}],
+    ["wires_r", "Rechte elf Kabel nach innen führen", {}],
+    ["bus", "Zuletzt Gesichtskabel J1 zu J7", {}]
+  ],
+  "close": [
+    ["cover", "Kabel freihalten und Haube absenken", {}],
+    ["deck", "Vier Senkschrauben von unten eindrehen", {"CR-3009": 4}]
+  ]
+}

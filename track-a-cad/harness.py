@@ -1,7 +1,7 @@
 """Generate neutral cable paths on a millimetre occupancy grid."""
 
 import numpy as np
-from keys import saddle_dims
+from keys import saddle_dims, stack
 from scipy.ndimage import distance_transform_edt
 from skimage.graph import MCP_Geometric
 import vtk
@@ -165,8 +165,7 @@ def endpoints(cfg):
     a_off = asv.length / 2 - asv.offset_est
     tunnel_drop = cfg["print"]["tunnel_drop"]
     exit_z = l.yaw_z - s.height / 2 + s.seat_z - tunnel_drop
-    bridge_z = l.yaw_z - s.height / 2 + s.overall + l.axial_clearance
-    arm_floor_z = bridge_z - asv.overall - l.axial_clearance
+    arm_floor_z = stack(cfg).arm_floor_z
     arm_exit_z = arm_floor_z + asv.seat_z - tunnel_drop
     for side, sign in (("L", 1), ("R", -1)):
         rows = []

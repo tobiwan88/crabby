@@ -1,48 +1,49 @@
-erp,name,model,type,supplier,url,cad,spare,note
-CR-1001,Chassis,Chassis,print,,,Chassis,0,"One print: belly, frame, saddles, pack seat"
-CR-1002,Canopy,Canopy,print,,,Canopy,0,"Print upside down, no supports"
-CR-1003,Pack guard,PackGuard,print,,,PackGuard,0,"One fat peg, fits one way"
-CR-1004,Bezel,Bezel,print,,,Bezel,0,
-CR-1005,Blush pad left,Blush1,print,,,Blush1,0,Handed by peg spacing
-CR-1006,Blush pad right,Blush-1,print,,,Blush-1,0,Handed by peg spacing
-CR-1007,Feeler,Feeler,print,,,Feeler-?1,0,
-CR-1008,Leg bridge with hip cleat,Bridge,print,,,[LR][FMR]_Bridge,0,
-CR-1009,Femur cheek with tie,FemurCheek,print,,,[LR][FMR]_Cheek,0,
-CR-1010,Femur drive plate,FemurDrive,print,,,[LR][FMR]_Drive,0,
-CR-1011,"Shin blade, removable",Tibia,print,,,[LR][FMR]_Blade1,0,"Peg and one screw, seats one way round"
-CR-1012,Foot with fixed blade,TibiaFixed,print,,,[LR][FMR]_Foot,0,One print with sole and knee cleat
-CR-1013,Hip pivot cap,HipCap,print,,,[LR][FMR]_PinHip,2,Wear untested
-CR-1014,Knee pivot pin,KneePin,print,,,[LR][FMR]_PinKnee,2,Fit before the knee servo
-CR-1015,Shoulder left,Shoulder-L,print,,,LShoulder,0,Marked L underneath
-CR-1016,Shoulder right,Shoulder-R,print,,,RShoulder,0,Marked R underneath
-CR-1017,Forearm,Arm,print,,,[LR]Arm,0,
-CR-1018,Mitten left,Mitten-L,print,,,LClaw,0,
-CR-1019,Mitten right,Mitten-R,print,,,RClaw,0,
-CR-1901,Fit coupon,FitCoupon,print,,,,0,"Fixture, print first, one in PETG and one in PLA"
-CR-1902,Hip/yaw servo gauge,AFRCGauge,print,,,,0,Fixture
-CR-1903,Knee servo gauge,KneeGauge,print,,,,0,Fixture
-CR-1904,Arm servo gauge,ArmGauge,print,,,,0,Fixture
-CR-2001,"Servo hip and yaw, JR 150 mm lead",AFRC D1708MG,buy,AFRC,https://www.hk-afrc.com/products/afrc-d1708mg-metal-gear-43g-micro-digital,[LR][FMR]_Servo(Yaw|Hip),2,Sample 3 first; verify mounting geometry. Horn and screws included
-CR-2002,Servo knee,BlueBird BMS-101DMG,buy,Blue Bird,https://www.blue-bird-model.com/products_detail/65.htm,[LR][FMR]_ServoKnee,1,Sample first; dimensions and 19T spline unverified. Horn and screws included
-CR-2003,Servo arm,EMAX ES9251 II,buy,Hyperflight,https://www.hyperflight.co.uk/products.asp?code=EMAX-ES9251&name=emax-es9251-ii-submicro-servo-0-9kg-cm-0-08s-3-8g-8mm,[LR]Servo(Yaw|Pitch),1,Sample first; dimensions unverified. Horn and screws included
-CR-3001,Screw thread-forming M1.6 x 4,M1.6x4,buy,,,,62,"Pilot 1.35 mm"
-CR-3002,Screw thread-forming M1.6 x 3,M1.6x3,buy,,,,18,
-CR-3003,Screw M2 x 6 for horns,M2x6,buy,,,,12,Bridge and shoulder ends. Match the thread to the sampled horn
-CR-3008,Display lens,Lens,buy,,,Glass,0,Envelope only
-CR-3009,Screw thread-forming M2 x 10 countersunk,M2x10 90 deg,buy,,,,6,"Deck screws. Head up to 3.8 mm, pilot 1.65 mm"
-CR-3010,Screw thread-forming M2 x 6 pan head,M2x6 plastic,buy,,,,14,"Leg tie screws. Pilot 1.65 mm, no insert"
-CR-4001,Mainboard PCBA,ecad-1s Rev A4,pcba,JLCPCB,,PCB,1,Includes hand-soldered fittings. Electronic BOM: track-c-hw-fw/ecad-1s/bom.csv
-CR-4002,Faceboard PCBA,FACE Rev C,pcba,JLCPCB,,Faceboard,1,Electronic BOM: track-c-hw-fw/ecad-face/bom.csv. SSD1315 panels use FACE D instead (ecad-face-d)
-CR-4003,OLED display,Winstar WEO012864DWPP3N00F00,buy,,,OLED,1,Qualify 40 mm tail with FACE C J2 before ordering
-CR-4004,LED 0805 warm amber,0805 amber,buy,,,AntennaLED-?1,2,"Antenna light, wiring is a proposal"
-CR-5001,"LiPo 1S 2000 mAh, protected",103450,buy,,,Pack_103450,1,Factory PCM until the on-board U11/Q1 protection passes its bench test. Verify PH2 leads and current rating
-CR-5002,Pack foam pad,Foam,buy,,,Foam,0,With dielectric guard film
-CR-5003,NTC thermistor,Semitec 103AT-2,buy,Digi-Key,https://www.digikey.de/en/products/detail/semitec-usa-corp/103AT-2/16579059,,1,"Bonded to pack, J6 pins 3 and 4"
-CR-5004,Temperature interlock,TBD,buy,,,,0,Verify fail-off before live charging
-CR-5005,Power switch with harness,C&K 7101SYZBE,buy,Digi-Key,https://www.digikey.de/de/products/detail/c-k/7101SYZBE/13113,,1,
-CR-6001,"Cable JST-SH 6-way, pre-crimped",JST-SH 6p,buy,,,,1,"A4 J7 to FACE J1, straight 1 to 6"
-CR-6002,Captive simulator lead pair,See bench-bom.csv,buy,,,,1,Bench fixture
-CR-7001,Head computer (optional),Seeed XIAO ESP32S3 Sense,buy,,,,0,Camera and microphone
-CR-7002,Audio amplifier (optional),MAX98357A module,buy,,,,0,
-CR-7003,Speaker 4 ohm (optional),TBD,buy,,,,0,
-CR-7004,"Cable JST-GH 4-way (optional)",JST-GH 4p,buy,,,,0,"A4 J8 to head: GND, 5V, TX to D7, RX from D6"
+erp,name,model,type,supplier,url,cad,spare,note,de,note_de
+CR-1001,Chassis,Chassis,print,,,Chassis,0,"One print: belly, frame, saddles, pack seat",Chassis,"Ein Druck: Boden, Rahmen, Servosättel, Akkusitz"
+CR-1002,Canopy,Canopy,print,,,Canopy,0,"Print upside down, no supports",Haube,"Kopfüber drucken, ohne Stützen"
+CR-1003,Pack guard,PackGuard,print,,,PackGuard,0,"One fat peg, fits one way",Akkubügel,"Ein dicker Zapfen, passt nur einmal"
+CR-1004,Bezel,Bezel,print,,,Bezel,0,,Blende,
+CR-1005,Blush pad left,Blush1,print,,,Blush1,0,Handed by peg spacing,Wange links,Seite am Zapfenabstand erkennbar
+CR-1006,Blush pad right,Blush-1,print,,,Blush-1,0,Handed by peg spacing,Wange rechts,Seite am Zapfenabstand erkennbar
+CR-1007,Feeler,Feeler,print,,,Feeler-?1,0,,Fühler,
+CR-1008,Leg bridge with hip cleat,Bridge,print,,,[LR][FMR]_Bridge,0,,Hüftbrücke,
+CR-1009,Femur cheek with tie,FemurCheek,print,,,[LR][FMR]_Cheek,0,,Schenkelplatte mit Säule,
+CR-1010,Femur drive plate,FemurDrive,print,,,[LR][FMR]_Drive,0,,Schenkelplatte Antrieb,
+CR-1011,"Shin blade, removable",Tibia,print,,,[LR][FMR]_Blade1,0,"Peg and one screw, seats one way round",Schienbeinklinge,"Zapfen und eine Schraube, passt nur einmal"
+CR-1012,Foot with fixed blade,TibiaFixed,print,,,[LR][FMR]_Foot,0,One print with sole and knee cleat,Fuß mit Klinge,Ein Druck mit Sohle und Knielasche
+CR-1013,Hip pivot cap,HipCap,print,,,[LR][FMR]_PinHip,2,Wear untested,Hüftkappe,Verschleiß ungeprüft
+CR-1014,Knee pivot pin,KneePin,print,,,[LR][FMR]_PinKnee,2,Fit before the knee servo,Kniezapfen,Vor dem Knieservo einsetzen
+CR-1015,Shoulder left,Shoulder-L,print,,,LShoulder,0,Marked L underneath,Schulter links,Unten mit L markiert
+CR-1016,Shoulder right,Shoulder-R,print,,,RShoulder,0,Marked R underneath,Schulter rechts,Unten mit R markiert
+CR-1017,Forearm,Arm,print,,,[LR]Arm,0,,Unterarm,
+CR-1018,Mitten left,Mitten-L,print,,,LClaw,0,,Schere links,
+CR-1019,Mitten right,Mitten-R,print,,,RClaw,0,,Schere rechts,
+CR-1901,Fit coupon,FitCoupon,print,,,,0,"Fixture, print first, one in PETG and one in PLA",Passplättchen,"Lehre, zuerst drucken: einmal PETG, einmal PLA"
+CR-1902,Hip/yaw servo gauge,AFRCGauge,print,,,,0,Fixture,Lehre Hüftservo,Lehre
+CR-1903,Knee servo gauge,KneeGauge,print,,,,0,Fixture,Lehre Knieservo,Lehre
+CR-1904,Arm servo gauge,ArmGauge,print,,,,0,Fixture,Lehre Armservo,Lehre
+CR-1905,Battery pack dummy,PackDummy,print,,,,0,"Outline of the 103450 pack, no cell. Dry fit only",Akkuattrappe,"Umriss des Akkus 103450, ohne Zelle. Nur zur Montageprobe"
+CR-1906,Horn pocket coupon,HornCoupon,print,,,,0,"Fixture, try each supplied horn in its pocket",Hornlehre,Lehre: jedes mitgelieferte Horn in seine Tasche legen
+CR-2001,"Servo hip and yaw, JR 150 mm lead",AFRC D1708MG,buy,AFRC,https://www.hk-afrc.com/products/afrc-d1708mg-metal-gear-43g-micro-digital,[LR][FMR]_Servo(Yaw|Hip),2,Sample 3 first; verify mounting geometry. Horn and screws included,Hüft- und Drehservo,Erst 3 Muster; Befestigungsmaße prüfen. Horn und Schrauben liegen bei
+CR-2002,Servo knee,BlueBird BMS-101DMG,buy,Blue Bird,https://www.blue-bird-model.com/products_detail/65.htm,[LR][FMR]_ServoKnee,1,Sample first; dimensions and 19T spline unverified. Horn and screws included,Knieservo,Erst Muster; Maße und 19er-Verzahnung ungeprüft. Horn und Schrauben liegen bei
+CR-2003,Servo arm,EMAX ES9251 II,buy,Hyperflight,https://www.hyperflight.co.uk/products.asp?code=EMAX-ES9251&name=emax-es9251-ii-submicro-servo-0-9kg-cm-0-08s-3-8g-8mm,[LR]Servo(Yaw|Pitch),1,Sample first; dimensions unverified. Horn and screws included,Armservo,Erst Muster; Maße ungeprüft. Horn und Schrauben liegen bei
+CR-3001,Screw thread-forming M1.6 x 4,M1.6x4,buy,,,,60,Pilot 1.35 mm,"Schraube M1,6×4","Kernloch 1,35 mm"
+CR-3003,Screw M2 x 6 for horns,M2x6,buy,,,,12,Bridge and shoulder ends. Match the thread to the sampled horn,Hornschraube M2×6,Brücken- und Schulterende. Gewinde zum Muster-Horn passend
+CR-3008,Display lens,Lens,buy,,,Glass,0,Envelope only,Displaylinse,Nur Hüllmaß
+CR-3009,Screw thread-forming M2 x 10 countersunk,M2x10 90 deg,buy,,,,6,"Deck screws. Head up to 3.8 mm, pilot 1.65 mm",Senkschraube M2×10,"Deckschrauben. Kopf bis 3,8 mm, Kernloch 1,65 mm"
+CR-3011,Screw thread-forming M2 x 10 pan head,M2x10 pan,buy,,,,14,"Leg tie screws. Pan head, pilot 1.65 mm, no insert",Flachkopfschraube M2×10,"Beinschrauben. Flachkopf, Kernloch 1,65 mm, ohne Einsatz"
+CR-4001,Mainboard PCBA,ecad-1s Rev A4,pcba,JLCPCB,,PCB,1,Includes hand-soldered fittings. Electronic BOM: track-c-hw-fw/ecad-1s/bom.csv,Hauptplatine,Mit handgelöteten Anbauteilen. Stückliste: track-c-hw-fw/ecad-1s/bom.csv
+CR-4002,Faceboard PCBA,FACE Rev C,pcba,JLCPCB,,Faceboard,1,Electronic BOM: track-c-hw-fw/ecad-face/bom.csv. SSD1315 panels use FACE D instead (ecad-face-d),Gesichtsplatine,Stückliste: track-c-hw-fw/ecad-face/bom.csv. SSD1315-Panels nutzen FACE D
+CR-4003,OLED display,Winstar WEO012864DWPP3N00F00,buy,,,OLED,1,Qualify 40 mm tail with FACE C J2 before ordering,OLED-Display,40 mm Flex vor der Bestellung mit FACE C J2 prüfen
+CR-4004,LED 0805 warm amber,0805 amber,buy,,,AntennaLED-?1,2,"Antenna light, wiring is a proposal",Fühler-LED,"Fühlerlicht, Verdrahtung ist ein Vorschlag"
+CR-5001,"LiPo 1S 2000 mAh, protected",103450,buy,,,Pack_103450,1,Factory PCM until the on-board U11/Q1 protection passes its bench test. Verify PH2 leads and current rating,LiPo-Akku,Werks-Schutzschaltung bis zum Prüfstand-Test. PH2-Stecker und Strom prüfen
+CR-5002,Pack foam pad,Foam,buy,,,Foam,0,With dielectric guard film,Akkupolster,Mit isolierender Schutzfolie
+CR-5003,NTC thermistor,Semitec 103AT-2,buy,Digi-Key,https://www.digikey.de/en/products/detail/semitec-usa-corp/103AT-2/16579059,,1,"Bonded to pack, J6 pins 3 and 4",Temperaturfühler,"Auf den Akku kleben, J6 Stift 3 und 4"
+CR-5004,Temperature interlock,TBD,buy,,,,0,Verify fail-off before live charging,Temperaturabschaltung,Abschaltung vor dem Laden prüfen
+CR-5005,Power switch with harness,C&K 7101SYZBE,buy,Digi-Key,https://www.digikey.de/de/products/detail/c-k/7101SYZBE/13113,,1,,Netzschalter mit Kabel,
+CR-6001,"Cable JST-SH 6-way, pre-crimped",JST-SH 6p,buy,,,,1,"A4 J7 to FACE J1, straight 1 to 6",JST-SH-Kabel 6-polig,"A4 J7 zu FACE J1, 1 zu 6 gerade"
+CR-6002,Captive simulator lead pair,bench-bom.csv,buy,,,,1,Bench fixture,Prüfkabel mit Simulator,Prüfstand
+CR-7001,Head computer (optional),Seeed XIAO ESP32S3 Sense,buy,,,,0,Camera and microphone,Kopfrechner (optional),Kamera und Mikrofon
+CR-7002,Audio amplifier (optional),MAX98357A module,buy,,,,0,,Audioverstärker (optional),
+CR-7003,Speaker 4 ohm (optional),TBD,buy,,,,0,,Lautsprecher (optional),
+CR-7004,Cable JST-GH 4-way (optional),JST-GH 4p,buy,,,,0,"A4 J8 to head: GND, 5V, TX to D7, RX from D6",JST-GH-Kabel 4-polig,"A4 J8 zum Kopf: GND, 5 V, TX an D7, RX von D6"

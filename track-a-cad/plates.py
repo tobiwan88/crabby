@@ -7,6 +7,7 @@ slices.json also holds the net grams of each part (no purge, brim or support) fo
 """
 
 import json, sys, tempfile, subprocess, shutil, zipfile, re
+from argparse import Namespace
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from collections import defaultdict
@@ -15,6 +16,7 @@ from xml.etree import ElementTree as ET
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / ".agents/skills/solidcraft-cad/scripts"))
 import slice_mass as bs
+import check_3mf
 
 folder = root / "track-a-cad/out/P1S"
 cfg = json.loads((root / "config/crabby.json").read_text())["print"]
@@ -46,21 +48,24 @@ def net_grams(gcode, slice_info, total):
     return {n: round(e / spent * total, 3) for n, e in used.items()}
 
 
-def slice_plate(plate, records, tmp):
-    dest = folder / "Projects"
-    settings = bs.flatten("process", "0.16mm Optimal @BBL X1C")
+def with_overrides(system, **values):
+    # Studio reads only the first entry from each input profile on STL import.
+    changed = sorted(k for k, v in values.items() if system.get(k) != v)
+    return {**system, **values, "different_settings_to_system": [";".join(changed)]}
+
+
+def slice_plate(plate, records, tmp, dest):
     profile = {**cfg["profiles"]["default"], **cfg["profiles"].get(plate.split("_")[0], {})}
     material = profile["material"]
     fit = cfg["materials"][material]
     preset = fit.get("filament", bs.FILAMENT[material])
     filament = bs.flatten("filament", preset)
     assert bs.MACHINE in filament["compatible_printers"], (material, "has no P1S profile")
-    filament["filament_shrink"] = [f"{fit['shrink_pct']}%"]
-    settings.update(
+    filament = with_overrides(filament, filament_shrink=[f"{fit['shrink_pct']}%"])
+    process = dict(
         wall_loops=str(profile["walls"]),
         sparse_infill_density=f"{profile['infill']}%",
         sparse_infill_pattern="gyroid",
-        curr_bed_type="Textured PEI Plate",
         enable_prime_tower="0",
         brim_type="outer_only" if profile["brim"] else "no_brim",
         brim_width=str(profile["brim"]),
@@ -70,6 +75,8 @@ def slice_plate(plate, records, tmp):
         bottom_shell_layers=str(profile["bottom"]),
         wall_generator="arachne",
     )
+    settings = with_overrides(bs.flatten("process", "0.16mm Optimal @BBL X1C"), **process)
+    settings["curr_bed_type"] = "Textured PEI Plate"
     for kind, data in [
         ("machine", bs.flatten("machine", bs.MACHINE)),
         ("process", settings),
@@ -113,6 +120,9 @@ def slice_plate(plate, records, tmp):
             conf["printer_settings_id"] == bs.MACHINE
             and conf["filament_settings_id"][0] == preset
         ), (conf["printer_settings_id"], conf["filament_settings_id"])
+        for key, value in process.items():
+            if conf[key] != value:
+                raise ValueError((plate, key, value, conf[key]))
         model = ET.fromstring(f.read("3D/3dmodel.model"))
         assert len(model.findall(".//{*}build/{*}item")) == len(records)
         assert f.getinfo("Metadata/plate_1.gcode").file_size > 10000
@@ -132,12 +142,12 @@ def slice_plate(plate, records, tmp):
             ), plate
         assert "; FEATURE: Support" not in gcode, plate
         assert conf["filament_shrink"] == filament["filament_shrink"], conf["filament_shrink"]
-        assert float(conf["xy_hole_compensation"]) == fit["hole_comp"]
         slice_info = f.read("Metadata/slice_info.config").decode()
         assert conf["curr_bed_type"] == "Textured PEI Plate" and conf[
             "layer_height"
         ] == str(cfg["layer"])
-    assert len(info["objects"]) == len(records)
+    if sorted(o["name"] for o in info["objects"]) != sorted(Path(i).name for i in inputs):
+        raise ValueError(f"{plate}: sliced objects differ from manifest")
     for o in info["objects"]:
         b = o["bbox"]
         assert (
@@ -160,18 +170,45 @@ def slice_plate(plate, records, tmp):
         warning=info.get("warning_message", ""),
     )
     print({k: v for k, v in result.items() if k not in ("net_g", "volume_mm3")}, "net", round(sum(net.values()), 2), flush=True)
-    shutil.copyfile(tmp / "project.3mf", dest / (plate + ".3mf"))
+    project = dest / (plate + ".3mf")
+    shutil.copyfile(tmp / "project.3mf", project)
+    refresh = tmp / "refresh"
+    refresh.mkdir()
+    check_3mf.check(project, refresh, Namespace(machine=bs.MACHINE, filament=preset))
     return result
 
 
-if __name__ == "__main__":
+def rebuild(stage):
+    projects = stage / "Projects"
+    projects.mkdir()
+
     def job(item):
         with tempfile.TemporaryDirectory() as work:
-            return slice_plate(*item, Path(work))
+            return slice_plate(*item, Path(work), projects)
 
-    dest = folder / "Projects"
-    shutil.rmtree(dest, ignore_errors=True)
-    dest.mkdir()
+    if not groups:
+        raise ValueError("Empty print manifest")
     with ThreadPoolExecutor(4) as pool:
         results = list(pool.map(job, sorted(groups.items())))
-    (folder / "slices.json").write_text(json.dumps(results, indent=2) + "\n")
+    slices = stage / "slices.json"
+    slices.write_text(json.dumps(results, indent=2) + "\n")
+
+    # Publish only after every project has survived a preset refresh.
+    dest = folder / "Projects"
+    previous = stage / "previous"
+    if dest.exists():
+        dest.rename(previous)
+    try:
+        projects.rename(dest)
+        slices.replace(folder / "slices.json")
+    except BaseException:
+        if dest.exists():
+            dest.rename(projects)
+        if previous.exists():
+            previous.rename(dest)
+        raise
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(dir=folder) as stage:
+        rebuild(Path(stage))

@@ -28,7 +28,7 @@ def bed_orientation(n, cfg=None):
     if n.endswith("Blade1"):
         return "03_Links", "X", -90
     if n.endswith("Arm"):
-        return "03_Links", "Y", 90
+        return "03_Links", "Y", 90 if n[0] == "L" else -90  # horn pocket up
     if n.endswith("Bridge"):
         return "03_Links", "X", 90  # on its side: no support, layers along the beam
     if n.endswith("Shoulder"):
@@ -96,6 +96,8 @@ def export_parts(local_shapes, printed, out, cfg, fixture_parts):
         ("ArmGauge", "00A_Fit"),
         ("FitCoupon", "00A_Fit"),
         ("FitCoupon", "00B_Fit"),
+        ("PackDummy", "00A_Fit"),
+        ("HornCoupon", "00A_Fit"),
     ):
         write(n, cq.importers.importStep(str(out / (n + ".step"))).val(), plate)
     (dest.parent / "manifest.json").write_text(json.dumps(records, indent=2) + "\n")

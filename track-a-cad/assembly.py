@@ -5,7 +5,7 @@ import math, json, csv, sys
 from types import SimpleNamespace
 import cadquery as cq
 from functools import cache, partial
-from keys import saddle_dims, text_segments, arrow_segments, transform, bars
+from keys import saddle_dims, stack, text_segments, arrow_segments, transform, bars
 
 root = Path(__file__).resolve().parent
 out = root / "out"
@@ -26,6 +26,9 @@ b, l, s, ks, asv, p, d, a, pv = (
 )
 hw = SimpleNamespace(**cfg["hardware"])
 pr = SimpleNamespace(**cfg["print"])
+hn = SimpleNamespace(**{k: SimpleNamespace(**v) for k, v in cfg["horn"].items() if k != "_"})
+st = stack(cfg)
+wr = SimpleNamespace(**cfg["arm"]["wrist"])
 local_shapes = {}
 model = cq.Assembly(name="CRABBY")
 parts = {}
@@ -239,6 +242,13 @@ seat = box(p.x, p.y, seat_h, 1).cut(
 place("PackSeat", seat, (0, p.dy, seat_z - seat_h / 2), rim)
 place("Pack_" + p.model, box(p.x, p.y, p.height, 1), (0, p.dy, p.z + p.height / 2), steel)
 place("Foam", box(p.x, p.y, p.pad), (0, p.dy, seat_z + p.pad / 2), dark)
+# Printed stand-in for the dry fit: pack outline, "+" at the lead end, no cell.
+dummy = box(p.x, p.y, p.height, 1)
+plus, _ = text_segments("+", 2 * pr.label_h, pr.label_stroke + 0.4)
+dummy = dummy.cut(
+    bars(transform(plus, -p.x / 2 + 7, p.y / 2 - 7), pr.label_stroke + 0.4, p.height / 2 - pr.label_depth, p.height)
+)
+cq.exporters.export(dummy, str(out / "PackDummy.step"))
 # Packaging allowances only. Guard Z is its underside, tails include solder.
 # The protected pack envelope includes its factory PCM.
 gx, gy, gz = p.guard
@@ -348,6 +358,12 @@ bezel = bezel.cut(
 # The dark mask and lit pixels are visual proxies for the front surface.
 aperture = box(b.window_x, 2 * (b.bezel[1] + b.glass[1]), b.window_z, b.wall, "Y")
 bezel = bezel.cut(aperture.translate((0, 0, b.active_dz)))
+# Keep the panel pocket referenced to the canopy, independent of the front skin.
+face_diameter, face_length, face_head, face_head_h = pr.hardware["ear"]
+assert face_diameter < pr.bezel_clear < face_head <= cl.driver_d
+assert 0 < face_length - b.cap_wall <= pr.bezel_pilot_depth - pr.bezel_bottom_gap
+assert pr.bezel_pilot_depth + pr.bezel_skin <= b.bezel[1]
+assert pr.bezel_screw_x - pr.shin_pilot / 2 >= px / 2 + clear + pr.bezel_skin
 bezel_pilots = [
     cylinder(pr.shin_pilot / 2, pr.bezel_pilot_depth * 2, (0, 1, 0)).translate(
         (sx_ * pr.bezel_screw_x, b.bezel[1] / 2, pr.bezel_screw_dz)
@@ -355,10 +371,12 @@ bezel_pilots = [
     for sx_ in (-1, 1)
 ]
 place("Bezel", bezel.cut(*bezel_pilots), (0, back - b.bezel[1] / 2, fz), palette.peach)
-for sx_ in (-1, 1):
+assert parts["Panel"].intersect(parts["Bezel"]).Volume() < 1e-3
+bezel_axes = [(sx * pr.bezel_screw_x, fz + pr.bezel_screw_dz) for sx in (-1, 1)]
+for x, z in bezel_axes:
     canopy_cut.append(
         cylinder(pr.bezel_clear / 2, 4 * b.cap_wall, (0, 1, 0)).translate(
-            (sx_ * pr.bezel_screw_x, back, fz + pr.bezel_screw_dz)
+            (x, back, z)
         )
     )
 place(
@@ -451,6 +469,10 @@ face_pcb = box(fbx, fby, fbz).cut(
         ((nx0 + nx1) / 2 + 0.5, 0, nz0 + (nz1 - nz0) / 2 - fcz)
     )
 )
+face_pcb = face_pcb.cut(*[
+    cylinder(fb.hole / 2, 2 * fby, (0, 1, 0)).translate((x, 0, z - fcz))
+    for x, z in fb.posts
+])
 place("Faceboard", face_pcb, (0, fb.face_y + fby / 2, fcz), "16684e")
 rx0, rx1, rz0, rz1 = fb.rib
 front = -b.cap_y / 2
@@ -507,6 +529,12 @@ place("OLEDFlex", flex, (0, 0, 0), "bf772c")
 # The hole pattern is deliberately not mirror-symmetric (poka-yoke): the board only fits one way round.
 # Two posts take screws, the other two are plain rests.
 assert all(q in fb.posts for q in fb.screws)
+assert face_diameter < fb.hole < face_head
+assert 0 < face_length - fby <= fb.pilot_depth - pr.bezel_bottom_gap
+# Bore from the mid-plane through the whole rear crown, including its chamfer.
+port_radius = cl.driver_d / 2 + pr.rear_port_clearance
+for x, z in bezel_axes + fb.screws:
+    canopy_cut.append(cq.Solid.makeCylinder(port_radius, b.cap_y, (x, 0, z), (0, 1, 0)))
 mid_z = fb.bottom_z + fbz / 2
 for mirror_x, mirror_z in ((True, False), (False, True), (True, True)):
     turned = [(-x if mirror_x else x, 2 * mid_z - z if mirror_z else z) for x, z in fb.posts]
@@ -529,7 +557,7 @@ for px_, pz_ in fb.posts:
     canopy_add.append(post.intersect(canopy_inner))
 
 
-def make_servo(sv):
+def make_servo(sv, horn):
     unit = box(sv.length, sv.width, sv.height).translate((0, 0, sv.height / 2))
     tabs = box(sv.ear_span, sv.width, sv.ear_t_est, sv.width / 2 - 0.1).translate(
         (0, 0, sv.seat_z + sv.ear_t_est / 2)
@@ -540,9 +568,9 @@ def make_servo(sv):
                 (sign * sv.ear_pitch / 2, 0, sv.seat_z + sv.ear_t_est / 2)
             )
         )
-    reach = sv.overall - sv.height
     off = sv.length / 2 - sv.offset_est
-    shaft = cylinder(sv.spline / 2, reach).translate((off, 0, sv.height + reach / 2))
+    boss_top = sv.height + sv.boss_h_est
+    shaft = cylinder(sv.spline / 2, horn.spline_len).translate((off, 0, boss_top + horn.spline_len / 2))
     boss = cylinder(sv.boss_d_est / 2, sv.boss_h_est).translate(
         (off, 0, sv.height + sv.boss_h_est / 2)
     )
@@ -554,45 +582,77 @@ def make_servo(sv):
         .rotate((0, 0, 0), (1, 0, 0), -90)
         .rotate((0, 0, 0), (0, 1, 0), -90)
     )
-    # Fit envelopes only. The circular bore reserves spline clearance.
-    horn_z = sv.height + sv.boss_h_est + sv.horn_slip
-    horn_len = sv.overall + l.axial_clearance - horn_z
-    horn = cylinder(sv.horn_d_est / 2, horn_len).cut(
-        cylinder(sv.spline / 2 + sv.horn_slip, horn_len * 2)
-    )
-    horn_center = horn_z + horn_len / 2
-    # The drive-side knee blade rotates independently. Limit the flange to
-    # half of the axial allowance and carry the narrow adapter through the pilot.
-    relief = l.axial_clearance / 2
-    knee_len = horn_len - relief
-    knee_horn = cylinder(sv.horn_d_est / 2, knee_len).cut(
-        cylinder(sv.spline / 2 + sv.horn_slip, knee_len).translate(
-            (0, 0, -sv.horn_slip)
-        )
-    )
-    return SimpleNamespace(
-        cfg=sv,
-        off=off,
-        vendor=vendor,
-        yaw=yaw,
-        pitch=pitch,
-        horn=horn,
-        horn_center=horn_center,
-        knee_horn=knee_horn,
-        relief=relief,
-    )
+    return SimpleNamespace(cfg=sv, off=off, vendor=vendor, yaw=yaw, pitch=pitch, boss_top=boss_top)
 
 
-s_afrc = make_servo(s)
-s_knee = make_servo(ks)
-s_arm = make_servo(asv)
-bridge_z = l.yaw_z - s.height / 2 + s.overall + l.axial_clearance
+def turned(sh, axis, angle):
+    return sh.rotate((0, 0, 0), axis, angle)
+
+
+def horn_shape(h, sv):
+    """Supplied horn: hub over the spline, one arm at its outer end. Axis +z, arm toward +x,
+    z=0 is the face toward the servo, `slip` above the boss."""
+    assert h.hub_h - h.spline_len >= 1.0, "No material above the spline for the centre screw"
+    assert h.hub_d / 2 - sv.spline / 2 - h.slip >= 0.8, "Thin horn hub"
+    assert h.reach - h.hub_d / 2 >= 2, "Horn arm too short to carry torque"
+    horn = cylinder(h.hub_d / 2, h.hub_h).translate((0, 0, h.hub_h / 2))
+    horn = horn.fuse(cuboid(0, h.reach, -h.width / 2, h.width / 2, h.hub_h - h.arm_t, h.hub_h))
+    bore = cylinder(sv.spline / 2 + h.slip, h.spline_len).translate((0, 0, h.spline_len / 2))
+    screw = cylinder(1.1, 2 * h.hub_h).translate((0, 0, h.hub_h))
+    horn = horn.cut(bore, screw).clean()
+    assert len(horn.Solids()) == 1, "Horn arm must join the hub"
+    return horn
+
+
+def horn_pocket(h):
+    """Pocket in the driven face (z=0, material toward +z) for the hub end and the arm."""
+    w = h.width / 2 + h.slip
+    disc = cylinder(h.hub_d / 2 + h.slip, h.pocket_depth + 0.01).translate((0, 0, (h.pocket_depth - 0.01) / 2))
+    return disc.fuse(cuboid(0, h.reach + h.slip, -w, w, -0.01, h.pocket_depth)).clean()
+
+
+def engagement(h, boss_to_face):
+    """Axial overlap of horn arm and pocket. boss_to_face: servo boss to the driven face."""
+    depth = h.slip + h.hub_h - boss_to_face
+    assert 1.0 <= depth <= h.pocket_depth - 0.049, ("Horn engagement out of range", depth)
+    return depth
+
+
+s_afrc = make_servo(s, hn.hip)
+s_knee = make_servo(ks, hn.knee)
+s_arm = make_servo(asv, hn.arm)
+assert hn.hip.spline_len == hn.yaw.spline_len
+assert abs(s_afrc.boss_top + hn.hip.spline_len - s.overall) < 1e-6  # overall includes the spline
+assert abs(s_knee.boss_top - ks.overall) < 1e-6 and abs(s_arm.boss_top - asv.overall) < 1e-6  # ends at the boss
+horn_hip = horn_shape(hn.hip, s)
+horn_yaw = horn_shape(hn.yaw, s)
+horn_knee = horn_shape(hn.knee, ks)
+horn_arm = horn_shape(hn.arm, asv)
+bridge_z = st.bridge_z
 cap = b.floor - hw.rail_t / 2
-floor_z = l.yaw_z - s.height / 2
+floor_z = st.floor_z
 support_h = floor_z - b.floor
-arm_floor_z = bridge_z - asv.overall - l.axial_clearance
+arm_floor_z = st.arm_floor_z
 arm_yaw_z = arm_floor_z + asv.height / 2
 arm_support_h = arm_floor_z - b.floor
+engagement(hn.yaw, bridge_z - floor_z - s_afrc.boss_top)
+engagement(hn.arm, bridge_z - arm_floor_z - s_arm.boss_top)
+engagement(hn.hip, l.gap / 2 - (s_afrc.boss_top - s.overall / 2))
+engagement(hn.knee, l.gap / 2 - (s_knee.boss_top - ks.overall / 2))
+assert abs(l.blade_bore - hn.knee.hub_d - 0.6) < 1e-6, "Blade bore must pass the knee horn hub"
+assert (l.width - l.blade_bore) / 2 >= 1.2 - 1e-6, "Thin blade around the knee horn hub"
+couplings = []  # (horn item, driven item, point on the axis, axis direction, horn config key)
+# Printed fit coupon with the four horn pockets: H hip, Y yaw, K knee, A arm.
+coupon = cuboid(0, 32, 0, 26, 0, l.cheek)
+for i, (mark, h) in enumerate((("H", hn.hip), ("Y", hn.yaw), ("K", hn.knee), ("A", hn.arm))):
+    cx, cy = 4.5 + 16 * (i % 2), 7.5 + 13 * (i // 2)
+    pocket = horn_pocket(h).mirror("XY").translate((cx, cy, l.cheek))
+    hole = cylinder(1.1, 3 * l.cheek).translate((cx, cy, 0))
+    segs, _ = text_segments(mark, pr.label_h, pr.label_stroke)
+    segs = transform(segs, cx + 8, cy - 4.5)
+    coupon = coupon.cut(pocket, hole, bars(segs, pr.label_stroke, l.cheek - pr.label_depth, l.cheek + 1))
+assert len(coupon.Solids()) == 1
+cq.exporters.export(coupon, str(out / "HornCoupon.step"))
 
 
 # Yaw saddles share the ear datum and sit against a full-width bottom.
@@ -796,9 +856,13 @@ for side, sign in [("L", 1), ("R", -1)]:
                 ((cb.xmin + cb.xmax) / 2, (cb.ymin - r) / 2, (cb.zmin + cb.zmax) / 2)
             )
         ).clean()
+        before = bracket.Volume()
+        bracket = bracket.cut(horn_pocket(hn.yaw).translate((0, 0, bridge_z))).clean()
+        assert bracket.Volume() < before and len(bracket.Solids()) == 1, "Bridge horn pocket"
         assert len(bracket.Solids()) == 1, "Bridge and UpperCleat must touch"
         local("Bridge", bracket, 0, 0, 0, dark)
-        local("HornYaw", s_afrc.horn, 0, 0, floor_z + s_afrc.horn_center, gold)
+        local("HornYaw", horn_yaw, 0, 0, floor_z + s_afrc.boss_top + hn.yaw.slip, gold)
+        couplings.append((key + "_HornYaw", key + "_Bridge", (X, Y, bridge_z), (0, 0, 1), "yaw"))
         station_id = side + str("FMR".index(label) + 1)  # L1..L3 / R1..R3, front to rear
         # Shelf faces away from the deck posts: front and rear stations mirror each other.
         shelf_side = sign * (-q if q else 1)
@@ -818,39 +882,43 @@ for side, sign in [("L", 1), ("R", -1)]:
             shell,
         )
         knee = l.coxa + l.femur
-        for label, offset, sv in [("Hip", l.coxa, s_afrc), ("Knee", knee, s_knee)]:
+        # Both leg horns drive the drive plate. The knee horn hub passes through the blade bore.
+        for label, offset, sv, h, horn in [
+            ("Hip", l.coxa, s_afrc, hn.hip, horn_hip),
+            ("Knee", knee, s_knee, hn.knee, turned(horn_knee, (0, 0, 1), 180)),
+        ]:
             is_knee = label == "Knee"
             local(
                 "Horn" + label,
-                (sv.knee_horn if is_knee else sv.horn).rotate(
-                    (0, 0, 0), (1, 0, 0), -90
-                ),
+                turned(horn, (1, 0, 0), -90),
                 offset,
-                -sv.cfg.overall / 2
-                + sv.horn_center
-                - (sv.relief / 2 if is_knee else 0),
+                sv.boss_top - sv.cfg.overall / 2 + h.slip,
                 z,
                 gold,
+            )
+            couplings.append(
+                (key + "_Horn" + label, key + "_Drive",
+                 (X + offset * cs, Y + offset * sn, z), (-sn, cs, 0), label.lower())
             )
             local("Servo" + label, sv.pitch, offset, 0, z, black)
             local("Pin" + label, knee_pin if is_knee else hip_cap, offset, 0, z, rim)
-            # Reserve coaxial horn adapter space, leaving the motor face clear.
-            start = sv.cfg.overall / 2 + l.axial_clearance - (sv.relief if is_knee else 0)
-            end = l.gap / 2 + l.cheek
-            local(
-                "Hub" + label,
-                cylinder(1, end - start, (0, 1, 0)),
-                offset,
-                (start + end) / 2,
-                z,
-                gold,
-            )
         local(
             "Cheek", yplane(sc("FemurCheek")), l.coxa + l.femur / 2, -cheek_y, z, rim
         )
+        drive = yplane(sc("FemurDrive"))
+        # Horn pockets at both ends, cut from the gap side. Arms point at each other.
+        dbb = drive.BoundingBox()
+        for sx, h, spin in ((-1, hn.hip, 0), (1, hn.knee, 180)):
+            assert dbb.ylen - h.pocket_depth >= 1.2 - 1e-6, "Drive plate too thin behind the horn pocket"
+            assert l.femur / 2 - h.reach - h.slip - (pr.tie_width / 2 + pr.tenon_gap) >= 1.2, "Horn pocket runs into the tenon pocket"
+            pocket = turned(turned(horn_pocket(h), (0, 0, 1), spin), (1, 0, 0), -90)
+            before = drive.Volume()
+            drive = drive.cut(pocket.translate((sx * l.femur / 2, dbb.ymin, 0))).clean()
+            assert before - drive.Volume() > 0.5 * h.width * h.pocket_depth, "Horn pocket missed the plate"
+        assert len(drive.Solids()) == 1, "Drive plate must stay one piece"
         local(
             "Drive",
-            yplane(sc("FemurDrive")),
+            drive,
             l.coxa + l.femur / 2,
             l.gap / 2 + l.cheek,
             z,
@@ -924,20 +992,32 @@ for side, sign in [("L", 1), ("R", -1)]:
     assert len(bracket.Solids()) == 1, "Shoulder and ArmHanger must touch"
     # Handed part: L / R debossed on the hidden underside, mid-way between the bores.
     segs, _ = text_segments(side, pr.label_h, pr.label_stroke)
-    segs = transform(segs, x, a.y - a.reach / 2, 90 if sign > 0 else -90)
+    # Between the horn pocket and the hanger.
+    mark_y = a.y - (hn.arm.reach + hn.arm.slip + a.reach - asv.width / 2) / 2
+    segs = transform(segs, x, mark_y, 90 if sign > 0 else -90)
     before = bracket.Volume()
     bracket = bracket.cut(bars(segs, pr.label_stroke, bridge_z - 1, bridge_z + pr.label_depth))
     expect = bars(segs, pr.label_stroke, 0, pr.label_depth).Volume()
     assert abs(before - bracket.Volume() - expect) < 0.01 * expect, "Shoulder mark must sit in the plate"
+    before = bracket.Volume()
+    bracket = bracket.cut(turned(horn_pocket(hn.arm), (0, 0, 1), -90).translate((x, a.y, bridge_z))).clean()
+    assert bracket.Volume() < before and len(bracket.Solids()) == 1, "Shoulder horn pocket"
     place(side + "Shoulder", bracket, (0, 0, 0), shell)
-    ax = x + sign * (asv.overall / 2 + l.axial_clearance + l.web / 2)
-    place(side + "HornYaw", s_arm.horn, (x, a.y, arm_floor_z + s_arm.horn_center), gold)
+    ax = sign * st.forearm_x
+    place(side + "HornYaw", turned(horn_arm, (0, 0, 1), -90),
+          (x, a.y, arm_floor_z + s_arm.boss_top + hn.arm.slip), gold)
+    couplings.append((side + "HornYaw", side + "Shoulder", (x, a.y, bridge_z), (0, 0, 1), "arm"))
+    # The pitch horn arm points along the raised forearm.
+    angle = math.radians(a.raise_deg)
+    spin = math.degrees(math.atan2(-math.cos(angle), -sign * math.sin(angle)))
+    lever = lambda sh: turned(turned(sh, (0, 0, 1), spin), (0, 1, 0), sign * 90)
     place(
         side + "HornPitch",
-        s_arm.horn.rotate((0, 0, 0), (0, 1, 0), sign * 90),
-        (x + sign * (s_arm.horn_center - asv.overall / 2), a.y - a.reach, a.z),
+        lever(horn_arm),
+        (x + sign * (s_arm.boss_top - asv.overall / 2 + hn.arm.slip), a.y - a.reach, a.z),
         gold,
     )
+    couplings.append((side + "HornPitch", side + "Arm", (x, a.y - a.reach, a.z), (sign, 0, 0), "arm"))
     place(side + "Riser", riser, (x, a.y, b.floor + b.tray / 2), shell)
     place(
         side + "Pedestal",
@@ -954,7 +1034,6 @@ for side, sign in [("L", 1), ("R", -1)]:
         shell,
     )
     # Tapered rounded forearm link, clipped flush with the flat back of the pincer.
-    angle = math.radians(a.raise_deg)
     wrist_y = -a.forearm * math.cos(angle)
     wrist_z = a.forearm * math.sin(angle)
     r0, r1 = a.arm_width / 2, a.wrist_width / 2
@@ -968,7 +1047,7 @@ for side, sign in [("L", 1), ("R", -1)]:
         .lineTo(r0 * sin_t, -r0 * cos_t)
         .threePointArc((r0, 0), (r0 * sin_t, r0 * cos_t))
         .close()
-        .extrude(l.web / 2, both=True)
+        .extrude(a.web / 2, both=True)
         .val()
     )
     link = link.rotate((0, 0, 0), (1, 0, 0), -a.raise_deg)
@@ -977,12 +1056,43 @@ for side, sign in [("L", 1), ("R", -1)]:
             (0, wrist_y - a.forearm / 2, wrist_z)
         )
     )
-    link = link.cut(cylinder(l.bore / 2, l.web * 2, (1, 0, 0)))
+    link = link.cut(cylinder(l.bore / 2, a.web * 2, (1, 0, 0)))
+    before = link.Volume()
+    link = link.cut(lever(horn_pocket(hn.arm)).translate((-sign * a.web / 2, 0, 0))).clean()
+    assert link.Volume() < before and len(link.Solids()) == 1, "Forearm horn pocket"
+    assert a.web - hn.arm.pocket_depth >= 1.2 - 1e-6, "Forearm too thin behind the horn pocket"
+    screw_y = -wr.screw_back
+    tongue = cuboid(-a.web / 2, a.web / 2, wrist_y - wr.tongue_len, wrist_y + 0.5,
+                    wrist_z - wr.tongue_h / 2, wrist_z + wr.tongue_h / 2)
+    # Thread-forming pilot: the screw cuts its thread in the tongue and in the far wall.
+    tongue = tongue.cut(
+        cylinder(pr.shin_pilot / 2, a.web * 3, (1, 0, 0)).translate((0, wrist_y + screw_y, wrist_z))
+    )
+    link = link.fuse(tongue).clean()
+    assert len(link.Solids()) == 1, "Wrist tongue must join the forearm"
     place(side + "Arm", link, (ax, a.y - a.reach, a.z), rim)
     claw = yplane(sc("Mitten"))
     if sign < 0:
         claw = claw.mirror("YZ")
     claw = claw.rotate((0, 0, 0), (0, 1, 0), -sign * a.tilt_deg)
+    # Slot for the forearm tongue, then the screw from the outer side: counterbore, clearance
+    # hole through the near wall, pilot in the far wall.
+    half = a.web / 2 + wr.gap
+    seat = half + wr.wall
+    tip = seat - pr.hardware["ear"][1]  # screw tip, measured from the tongue middle
+    in_wall = max(0, -half - tip)
+    engaged = a.web / 2 - max(-a.web / 2, tip) + in_wall
+    assert engaged >= 2.5, ("Wrist screw engagement too short", engaged)
+    assert in_wall <= wr.pilot_depth - 0.3, "Wrist screw bottoms out"
+    assert wr.tongue_len - wr.screw_back - pr.shin_pilot / 2 >= 1.2, "Thin tongue tip"
+    at = lambda x: cq.Vector(sign * x, screw_y, 0)
+    claw = claw.cut(
+        cuboid(-half, half, -wr.tongue_len - 0.3, 0.1, -wr.tongue_h / 2 - wr.gap, wr.tongue_h / 2 + wr.gap),
+        cq.Solid.makeCylinder(wr.cbore_d / 2, a.claw_width, at(seat), cq.Vector(sign, 0, 0)),
+        cq.Solid.makeCylinder(pr.shin_clear / 2, wr.wall + 0.1, at(half - 0.05), cq.Vector(sign, 0, 0)),
+        cq.Solid.makeCylinder(pr.shin_pilot / 2, wr.pilot_depth, at(-half + 0.01), cq.Vector(-sign, 0, 0)),
+    ).clean()
+    assert len(claw.Solids()) == 1, "Mitten must stay one piece"
     place(side + "Claw", claw, (ax, a.y - a.reach + wrist_y, a.z + wrist_z), dark)
 # One-piece chassis: belly, pack seat, rails, risers and yaw saddles. The belly underside is
 # brought down to the rail underside so the print has a flat bed face and nothing to glue.
@@ -1182,12 +1292,29 @@ for x, y in bolts:
     driver = cq.Solid.makeCylinder(cl.driver_d / 2, cone_z, cq.Vector(x, y, 0))
     for n, obj in parts.items():
         assert driver.intersect(obj).Volume() < 1e-3, ("Deck screw blocked by", n)
-for sx_ in (-1, 1):
-    head_d = pr.hardware["ear"][2] + 0.4
-    driver = cylinder(head_d / 2, 20, (0, 1, 0)).translate(
-        (sx_ * pr.bezel_screw_x, back + b.cap_wall + 10.05, fz + pr.bezel_screw_dz)
-    )
-    assert driver.intersect(parts["Canopy"]).Volume() < 1e-3, "Bezel screw head blocked"
+bezel_heads = []
+for x, z in bezel_axes:
+    seat = (x, back + b.cap_wall, z)
+    driver = cq.Solid.makeCylinder(cl.driver_d / 2, b.cap_y, seat, (0, 1, 0))
+    assert driver.intersect(parts["Canopy"]).Volume() < 1e-3, "Bezel driver blocked"
+    bezel_heads.append(cq.Solid.makeCylinder(face_head / 2, face_head_h, seat, (0, 1, 0)))
+# The populated face goes in next, while the canopy is still off the deck.
+cover_parts = {n: obj for n, obj in parts.items() if n.startswith(
+    ("Canopy", "Bezel", "Face", "ToFSensor", "OLEDFlex", "Panel", "Feeler", "Blush", "AntennaLED")
+)}
+for x, z in fb.screws:
+    seat = (x, fb.face_y + fby, z)
+    driver = cq.Solid.makeCylinder(cl.driver_d / 2, b.cap_y, seat, (0, 1, 0))
+    shank = cq.Solid.makeCylinder(face_diameter / 2, fby, seat, (0, -1, 0))
+    pilot = cq.Solid.makeCylinder(pr.pilot_side / 2, face_length - fby, (x, fb.face_y, z), (0, -1, 0))
+    path = driver.fuse(shank, pilot)
+    for name, obj in cover_parts.items():
+        assert path.intersect(obj).Volume() < 1e-3, ("Faceboard screw blocked", x, z, name)
+    for head in bezel_heads:
+        assert path.intersect(head).Volume() < 1e-3, "Bezel screw blocks Faceboard screw"
+for head in bezel_heads:
+    for name, obj in cover_parts.items():
+        assert head.intersect(obj).Volume() < 1e-3, ("Bezel screw blocked", name)
 # Poka-yoke: a shin blade turned over meets the peg with its smaller screw hole.
 blade = parts["LM_Blade1"]
 mid = blade.BoundingBox()
@@ -1245,6 +1372,10 @@ if face_d:
     print("FACE D nominal solid fit passed")
     sys.exit(0)
 
+from fits import measure, drive_train
+
+(out / "fits.json").write_text(json.dumps(measure(parts, local_shapes, cfg), indent=2) + "\n")
+(out / "couplings.json").write_text(json.dumps(drive_train(parts, couplings, cfg), indent=2) + "\n")
 (out / "polymer_cm3.json").write_text(json.dumps(printed, indent=2) + "\n")
 # Every modelled item, for scripts/parts.py (ERP numbers, BOM, assembly list).
 (out / "instances.json").write_text(json.dumps(sorted(parts)) + "\n")
